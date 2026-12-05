@@ -1,5 +1,5 @@
 {
-  description = "<project>";
+  description = "dovetail";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -17,7 +17,13 @@
     {
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
-          packages = [ ];
+          packages = with pkgs; [
+            go
+            postgresql
+            sqlite
+            govulncheck
+          ];
+          GOTOOLCHAIN = "local";
         };
       });
 
