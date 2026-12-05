@@ -3,24 +3,32 @@ package cli
 import (
 	"fmt"
 
-	"github.com/awalvie/dovetail/internal/catalog"
-	"github.com/awalvie/dovetail/internal/catalog/sqlite"
 	"github.com/awalvie/dovetail/internal/render"
 	"github.com/spf13/cobra"
 )
 
 func newShowCmd() *cobra.Command {
-	return &cobra.Command{
-		Use:     "show <table> <sqlite-file>",
-		Short:   "Print the columns and relations of a table",
+	var flags connFlags
+	cmd := &cobra.Command{
+		Use:   "show <table> [url-or-sqlite-file]",
+		Short: "Print the columns and relations of a table",
+		Long: "Print the columns and relations of a table.\n\n" +
+			"The database is the argument, else $DATABASE_URL, else DATABASE_URL in ./.env.",
 		Example: "  dovetail show users app.db",
-		Args:    cobra.ExactArgs(2),
+		Args:    cobra.RangeArgs(1, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			name, conn := args[0], args[1]
-			var reader catalog.Reader = sqlite.Reader{}
-			s, err := reader.Read(cmd.Context(), conn)
+			name := args[0]
+			c, err := connect(args[1:], flags)
 			if err != nil {
-				return err
+				return redactErr(err)
+			}
+			reader, err := readerFor(c)
+			if err != nil {
+				return redactErr(err)
+			}
+			s, err := reader.Read(cmd.Context(), c.DSN)
+			if err != nil {
+				return redactErr(err)
 			}
 			found := s.Find(name)
 			switch len(found) {
@@ -33,4 +41,6 @@ func newShowCmd() *cobra.Command {
 			}
 		},
 	}
+	flags.add(cmd)
+	return cmd
 }
