@@ -1,0 +1,10 @@
+users
+
+COLUMN           TYPE     NULL  PK
+id               INTEGER  no    yes
+email            TEXT     no
+display_name     TEXT     no
+primary_team_id  bigint   yes
+invited_by_id    bigint   yes
+created_at       TEXT     no
+deleted_at       TEXT     yes

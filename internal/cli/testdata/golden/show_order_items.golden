@@ -1,0 +1,8 @@
+order_items
+
+COLUMN       TYPE      NULL  PK
+order_id     bigint    no    yes
+line_no      smallint  no    yes
+variant_id   bigint    no
+quantity     INTEGER   no
+price_cents  INTEGER   no

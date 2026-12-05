@@ -1,0 +1,6 @@
+LegacyImport
+
+COLUMN        TYPE     NULL  PK
+RowId         INTEGER  no    yes
+Customer Ref  TEXT     yes
+InvoiceNo     TEXT     yes

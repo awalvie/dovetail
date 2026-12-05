@@ -1,0 +1,33 @@
+products
+
+COLUMN                     TYPE           NULL  PK
+id                         INTEGER        no    yes
+seller_id                  bigint         no
+category_id                INTEGER        no
+sku                        TEXT           no
+title                      TEXT           no
+subtitle                   TEXT           yes
+description_markdown       TEXT           yes
+brand                      TEXT           yes
+model_number               TEXT           yes
+gtin                       TEXT           yes
+price_cents                INTEGER        no
+compare_at_price_cents     INTEGER        yes
+currency                   char(3)        no
+tax_rate                   numeric(5, 4)  no
+price_with_tax_cents       INTEGER        yes
+weight_grams               INTEGER        yes
+length_mm                  INTEGER        yes
+width_mm                   INTEGER        yes
+height_mm                  INTEGER        yes
+stock_quantity             INTEGER        no
+low_stock_threshold        INTEGER        no
+is_digital                 boolean        no
+is_published               boolean        no
+requires_age_verification  boolean        no
+search_vector              TEXT           yes
+metadata                   TEXT           no
+created_by_id              bigint         yes
+updated_by_id              bigint         yes
+created_at                 TEXT           no
+updated_at                 TEXT           no
