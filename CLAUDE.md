@@ -1,12 +1,20 @@
-# <project>
+# Dovetail
 
-<What this repo is, in one sentence.>
+Dovetail shows the schema of a live database as a diagram in the terminal (Go).
 
 ## Commands
 
-- Dev shell: `nix develop`
+- Dev shell: `nix develop` (Go, PostgreSQL, sqlite3, govulncheck)
+- Test: `nix develop -c go test ./...`
+- Update golden files: `nix develop -c go test ./... -update`, then review the diff
+- Vulnerability scan: `nix develop -c govulncheck ./...`
 
 ## Conventions
+
+- `internal/schema`: database-neutral model, tables keyed by catalog id.
+- `internal/catalog`: `Reader` interface (connection to schema model); one sub-package per database.
+- `internal/render`: text output. `internal/cli`: Cobra commands. `cmd/dovetail`: main, wraps the root command with `fang`.
+- `internal/golden`, `internal/fixture`: test helpers. Tests check CLI output against golden files.
 
 ## Gotchas
 
