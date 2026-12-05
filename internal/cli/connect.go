@@ -44,17 +44,24 @@ func connect(cmd *cobra.Command, args []string, f connFlags) (c conn.Connection,
 
 // readSchema connects and reads the schema, hiding passwords in errors.
 func readSchema(cmd *cobra.Command, args []string, f connFlags) (*schema.Schema, error) {
+	s, _, err := loadSchema(cmd, args, f)
+	return s, err
+}
+
+// loadSchema is readSchema that also returns the connection as it is safe
+// to show: no password.
+func loadSchema(cmd *cobra.Command, args []string, f connFlags) (*schema.Schema, string, error) {
 	c, cleanup, err := connect(cmd, args, f)
 	if err != nil {
-		return nil, redactErr(err)
+		return nil, "", redactErr(err)
 	}
 	defer cleanup()
 	reader, err := readerFor(c)
 	if err != nil {
-		return nil, redactErr(err)
+		return nil, "", redactErr(err)
 	}
 	s, err := reader.Read(cmd.Context(), c.DSN)
-	return s, redactErr(err)
+	return s, conn.Redact(c.Display), redactErr(err)
 }
 
 func connectArgs(args []string, f connFlags) (conn.Connection, error) {

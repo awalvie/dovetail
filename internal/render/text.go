@@ -27,15 +27,21 @@ func table(rows [][]string) string {
 }
 
 // ColumnsText prints the columns of a table, with a header line.
-func ColumnsText(t *schema.Table) string {
+func ColumnsText(t *schema.Table) string { return columns(t, "yes", "no", "yes") }
+
+// ColumnsMarked is ColumnsText with short marks: "?" for a nullable
+// column and "PK" for a primary key column.
+func ColumnsMarked(t *schema.Table) string { return columns(t, "?", "", "PK") }
+
+func columns(t *schema.Table, nullable, notNull, pkMark string) string {
 	rows := [][]string{{"COLUMN", "TYPE", "NULL", "PK"}}
 	for _, c := range t.Columns {
-		null, pk := "no", ""
+		null, pk := notNull, ""
 		if c.Nullable {
-			null = "yes"
+			null = nullable
 		}
 		if c.PKPos > 0 {
-			pk = "yes"
+			pk = pkMark
 		}
 		typ := c.Type
 		if typ == "" {
@@ -114,7 +120,11 @@ func IndexesText(t *schema.Table) string {
 		if ix.Partial {
 			note = "partial"
 		}
-		rows = append(rows, []string{ix.Name, kind, cols, note})
+		name := ix.Name
+		if name == kind {
+			name = "" // SQLite names the key "PRIMARY KEY"
+		}
+		rows = append(rows, []string{name, kind, cols, note})
 	}
 	return table(rows)
 }

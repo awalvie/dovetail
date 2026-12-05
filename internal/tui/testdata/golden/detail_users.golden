@@ -1,0 +1,40 @@
+ dovetail  ·  test.db                                                                                                   
+┏━ Tables 1/36 ━━━━━━━━━━━━┓┌─ users  ·  table  ·  2 parents  ·  19 children  ·  1-36/43 ──────────────────────────────┐
+┃/ users                   ┃│Table                                                                                     │
+┃                          ┃│  table, rows ~3                                                                          │
+┃▶ users             ◆19 ~3┃│                                                                                          │
+┃                          ┃│Columns                                                                                   │
+┃                          ┃│  COLUMN           TYPE     NULL  PK                                                      │
+┃                          ┃│  id               INTEGER        PK                                                      │
+┃                          ┃│  email            TEXT                                                                   │
+┃                          ┃│  display_name     TEXT                                                                   │
+┃                          ┃│  primary_team_id  bigint   ?                                                             │
+┃                          ┃│  invited_by_id    bigint   ?                                                             │
+┃                          ┃│  created_at       TEXT                                                                   │
+┃                          ┃│  deleted_at       TEXT     ?                                                             │
+┃                          ┃│                                                                                          │
+┃                          ┃│Indexes                                                                                   │
+┃                          ┃│                            PRIMARY KEY  (id)                                             │
+┃                          ┃│  sqlite_autoindex_users_1  UNIQUE       (email)                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│Parents                                                                                   │
+┃                          ┃│  COLUMNS          TABLE       ON DELETE  ROWS  NOTES                                     │
+┃                          ┃│  primary_team_id  teams (id)  NO ACTION  ?                                               │
+┃                          ┃│  invited_by_id    users (id)  SET NULL   ~3                                              │
+┃                          ┃│                                                                                          │
+┃                          ┃│Children                                                                                  │
+┃                          ┃│  COLUMNS  TABLE                      ON DELETE  ROWS  NOTES                              │
+┃                          ┃│  id       addresses (user_id)        CASCADE    ?                                        │
+┃                          ┃│  id       api_keys (user_id)         CASCADE    ?                                        │
+┃                          ┃│  id       attachments (uploader_id)  NO ACTION  ?                                        │
+┃                          ┃│  id       carts (user_id)            CASCADE    ?                                        │
+┃                          ┃│  id       comments (author_id)       NO ACTION  ?                                        │
+┃                          ┃│  id       employees (user_id)        NO ACTION  ?     one-to-one                         │
+┃                          ┃│  id       events (actor_id)          NO ACTION  ?                                        │
+┃                          ┃│  id       messages (recipient_id)    NO ACTION  ?                                        │
+┃                          ┃│  id       messages (sender_id)       NO ACTION  ?                                        │
+┃                          ┃│  id       orders (buyer_id)          NO ACTION  ?                                        │
+┃                          ┃│  id       products (created_by_id)   NO ACTION  ?                                        │
+┃◆N = hub table            ┃│  id       products (updated_by_id)   NO ACTION  ?                                        │
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
+ j/k move  d detail  / filter  esc clear filter  c diagram  [ hide list  space menu  ? help  q quit

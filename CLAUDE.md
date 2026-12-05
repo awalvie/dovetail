@@ -6,6 +6,7 @@ Dovetail shows the schema of a live database as a diagram in the terminal (Go).
 
 - Dev shell: `nix develop` (Go, PostgreSQL, sqlite3, govulncheck)
 - Test: `nix develop -c go test ./...`
+- TUI: `internal/tui` (Bubble Tea v2). Tests send messages and compare `View()` with golden files in `internal/tui/testdata/golden`
 - Update golden files: `nix develop -c go test ./... -update`, then review the diff
 - Vulnerability scan: `nix develop -c govulncheck ./...`
 

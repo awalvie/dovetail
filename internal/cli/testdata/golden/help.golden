@@ -1,7 +1,15 @@
-Show the schema of a live database in the terminal
+Show the schema of a live database in the terminal.
+
+With no command, dovetail opens the table view. The database is the argument,
+else $DATABASE_URL, else DATABASE_URL in ./.env.
 
 Usage:
+  dovetail [postgres-url | sqlite-file] [flags]
   dovetail [command]
+
+Examples:
+  dovetail app.db
+  dovetail postgres://localhost/app
 
 Available Commands:
   completion  Generate the autocompletion script for the specified shell
@@ -10,8 +18,10 @@ Available Commands:
   show        Print the columns and relations of a table
 
 Flags:
-      --demo      use the built-in sample database; needs no connection
-  -h, --help      help for dovetail
-  -v, --version   version for dovetail
+      --demo          use the built-in sample database; needs no connection
+  -h, --help          help for dovetail
+  -w, --no-password   never prompt for a password
+  -W, --password      always prompt for a password
+  -v, --version       version for dovetail
 
 Use "dovetail [command] --help" for more information about a command.

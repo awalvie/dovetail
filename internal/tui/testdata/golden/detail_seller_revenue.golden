@@ -1,0 +1,40 @@
+ dovetail  ·  test.db                                                                                                   
+┏━ Tables 1/36 ━━━━━━━━━━━━┓┌─ seller_revenue  ·  view ────────────────────────────────────────────────────────────────┐
+┃/ seller_revenue          ┃│Table                                                                                     │
+┃                          ┃│  view, rows ?                                                                            │
+┃▶ seller_revenue      view┃│                                                                                          │
+┃                          ┃│Columns                                                                                   │
+┃                          ┃│  COLUMN         TYPE     NULL  PK                                                        │
+┃                          ┃│  seller_id      INTEGER  ?                                                               │
+┃                          ┃│  legal_name     TEXT     ?                                                               │
+┃                          ┃│  revenue_cents  -        ?                                                               │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃◆N = hub table            ┃│                                                                                          │
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
+ j/k move  d detail  / filter  esc clear filter  c diagram  [ hide list  space menu  ? help  q quit

@@ -1,0 +1,40 @@
+ dovetail  ·  test.db                                                                                                   
+┏━ Tables 36 ━━━━━━━━━━━━━━┓┌─ addresses  ·  table  ·  1 parent  ·  2 children ────────────────────────────────────────┐
+┃/ filter                  ┃│Table                                                                                     │
+┃                          ┃│  table, rows ?                                                                           │
+┃▶ addresses              ?┃│                                                                                          │
+┃  api_keys               ?┃│Columns                                                                                   │
+┃  attachments            ?┃│  COLUMN       TYPE     NULL  PK                                                          │
+┃  cart_items             ?┃│  id           INTEGER        PK                                                          │
+┃  carts                  ?┃│  user_id      bigint                                                                     │
+┃  categories             ?┃│  line1        TEXT                                                                       │
+┃  comments               ?┃│  line2        TEXT     ?                                                                 │
+┃  employees              ?┃│  pos┏━ Keys ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓                                  │
+┃  events                 ?┃│  cit┃ t / d    focus the table list / the detail pane ┃                                  │
+┃  invoices               ?┃│  cou┃                                                 ┃                                  │
+┃  messages               ?┃│     ┃ Table list                                      ┃                                  │
+┃  order_items            ?┃│Index┃ j / k    move down / up                         ┃                                  │
+┃  orders                 ?┃│    P┃ g / G    first / last table                     ┃                                  │
+┃  payments               ?┃│     ┃ /        filter by name                         ┃                                  │
+┃  payouts                ?┃│Paren┃ esc      clear the filter                       ┃                                  │
+┃  permissions            ?┃│  COL┃                                                 ┃                                  │
+┃  product_tags           ?┃│  use┃ Everywhere                                      ┃                                  │
+┃  product_variants       ?┃│     ┃ c        swap detail mode and diagram           ┃                                  │
+┃  products               ?┃│Child┃ [        show or hide the table list            ┃                                  │
+┃  refunds                ?┃│  COL┃ space    command menu                           ┃  NOTES                           │
+┃  reviews                ?┃│  id ┃ ?        this help                              ┃                                  │
+┃  role_permissions       ?┃│  id ┃ q        quit                                   ┃                                  │
+┃  roles                  ?┃│     ┃                                                 ┃                                  │
+┃  seller_revenue      view┃│     ┃ esc closes this help                            ┃                                  │
+┃  sellers                ?┃│     ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛                                  │
+┃  shipment_items         ?┃│                                                                                          │
+┃  shipments              ?┃│                                                                                          │
+┃  tags                   ?┃│                                                                                          │
+┃  team_members           ?┃│                                                                                          │
+┃  teams                  ?┃│                                                                                          │
+┃  user_profiles          ?┃│                                                                                          │
+┃  user_roles             ?┃│                                                                                          │
+┃  users             ◆19 ~3┃│                                                                                          │
+┃◆N = hub table            ┃│                                                                                          │
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
+ esc close

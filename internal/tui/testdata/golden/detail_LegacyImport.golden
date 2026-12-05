@@ -1,0 +1,40 @@
+ dovetail  ·  test.db                                                                                                   
+┏━ Tables 1/36 ━━━━━━━━━━━━┓┌─ LegacyImport  ·  table  ·  0 parents  ·  0 children ────────────────────────────────────┐
+┃/ LegacyImport            ┃│Table                                                                                     │
+┃                          ┃│  table, rows ?                                                                           │
+┃▾ isolated                ┃│                                                                                          │
+┃▶ LegacyImport           ?┃│Columns                                                                                   │
+┃                          ┃│  COLUMN        TYPE     NULL  PK                                                         │
+┃                          ┃│  RowId         INTEGER        PK                                                         │
+┃                          ┃│  Customer Ref  TEXT     ?                                                                │
+┃                          ┃│  InvoiceNo     TEXT     ?                                                                │
+┃                          ┃│                                                                                          │
+┃                          ┃│Indexes                                                                                   │
+┃                          ┃│    PRIMARY KEY  (RowId)                                                                  │
+┃                          ┃│                                                                                          │
+┃                          ┃│Relations                                                                                 │
+┃                          ┃│  No relations: isolated table.                                                           │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃◆N = hub table            ┃│                                                                                          │
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
+ j/k move  d detail  / filter  esc clear filter  c diagram  [ hide list  space menu  ? help  q quit

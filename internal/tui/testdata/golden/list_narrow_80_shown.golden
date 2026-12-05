@@ -1,0 +1,30 @@
+ dovetail  ·  test.db                                                           
+┏━ Tables 36 ━━━━━━━━━━━━━━┓┌─ addresses  ·  table  ·  1 parent  ·  2 childre…─┐
+┃/ filter                  ┃│Table                                             │
+┃                          ┃│  table, rows ?                                   │
+┃▶ addresses              ?┃│                                                  │
+┃  api_keys               ?┃│Columns                                           │
+┃  attachments            ?┃│  COLUMN       TYPE     NULL  PK                  │
+┃  cart_items             ?┃│  id           INTEGER        PK                  │
+┃  carts                  ?┃│  user_id      bigint                             │
+┃  categories             ?┃│  line1        TEXT                               │
+┃  comments               ?┃│  line2        TEXT     ?                         │
+┃  employees              ?┃│  postal_code  TEXT                               │
+┃  events                 ?┃│  city         TEXT                               │
+┃  invoices               ?┃│  country      char(2)                            │
+┃  messages               ?┃│                                                  │
+┃  order_items            ?┃│Indexes                                           │
+┃  orders                 ?┃│    PRIMARY KEY  (id)                             │
+┃  payments               ?┃│                                                  │
+┃  payouts                ?┃│Parents                                           │
+┃  permissions            ?┃│  COLUMNS  TABLE       ON DELETE  ROWS  NOTES     │
+┃  product_tags           ?┃│  user_id  users (id)  CASCADE    ~3              │
+┃  product_variants       ?┃│                                                  │
+┃  products               ?┃│Children                                          │
+┃  refunds                ?┃│  COLUMNS  TABLE                         ON DELET…│
+┃  reviews                ?┃│  id       orders (billing_address_id)   NO ACTIO…│
+┃  role_permissions       ?┃│  id       orders (shipping_address_id)  NO ACTIO…│
+┃  roles                  ?┃│                                                  │
+┃◆N = hub table            ┃│                                                  │
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────┘
+ j/k move  d detail  / filter  c diagram  [ hide list  space menu  ? help

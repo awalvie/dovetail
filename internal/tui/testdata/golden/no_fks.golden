@@ -1,0 +1,30 @@
+ dovetail  ·  test.db                                                                                                   
+┏━ Tables 2 ━━━━━━━━━━━━━━━┓┌─ a  ·  table  ·  0 parents  ·  0 children ───────────────────────────────────────────────┐
+┃/ filter                  ┃│Table                                                                                     │
+┃                          ┃│  table, rows ?                                                                           │
+┃▾ isolated                ┃│                                                                                          │
+┃▶ a                      ?┃│Columns                                                                                   │
+┃  b                      ?┃│  COLUMN  TYPE  NULL  PK                                                                  │
+┃                          ┃│  id      int                                                                             │
+┃                          ┃│                                                                                          │
+┃                          ┃│Relations                                                                                 │
+┃                          ┃│  No relations: isolated table.                                                           │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃No foreign keys.          ┃│                                                                                          │
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
+ j/k move  d detail  / filter  c diagram  [ hide list  space menu  ? help  q quit
