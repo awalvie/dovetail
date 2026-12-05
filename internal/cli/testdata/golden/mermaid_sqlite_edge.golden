@@ -1,0 +1,33 @@
+erDiagram
+    ghost_child {
+        INTEGER id PK
+        INTEGER ghost_id FK
+    }
+    implicit_child {
+        INTEGER id PK
+        INTEGER parent_id FK
+    }
+    loose_child {
+        INTEGER id PK
+        TEXT tag FK
+    }
+    one_expr {
+        INTEGER parent_id FK
+    }
+    one_full {
+        INTEGER code FK
+    }
+    one_partial {
+        INTEGER parent_id FK
+    }
+    parent {
+        INTEGER id PK
+        TEXT code
+        TEXT email
+        TEXT tag
+    }
+    parent |o--o{ implicit_child : "parent_id"
+    parent |o--o{ loose_child : "tag"
+    parent |o--o{ one_expr : "parent_id"
+    parent |o--o| one_full : "code"
+    parent |o--o{ one_partial : "parent_id"

@@ -14,6 +14,8 @@ func NewRootCmd(version string) *cobra.Command {
 		SilenceUsage:  true,
 		SilenceErrors: true,
 	}
+	addDemoFlag(root)
 	root.AddCommand(newShowCmd())
+	root.AddCommand(newExportCmd())
 	return root
 }

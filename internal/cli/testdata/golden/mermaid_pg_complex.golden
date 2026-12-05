@@ -1,0 +1,356 @@
+erDiagram
+    addresses {
+        bigint id PK
+        bigint user_id FK
+        text line1
+        text line2
+        text postal_code
+        text city
+        character_2 country
+    }
+    api_keys {
+        bigint id PK
+        bigint user_id FK
+        bytea token_hash
+        timestamp_with_time_zone last_used_at
+        timestamp_with_time_zone expires_at
+    }
+    attachments {
+        bigint id PK
+        text target_type
+        bigint target_id
+        bigint uploader_id FK
+        text file_key
+    }
+    "audit.event_notes" {
+        bigint id PK
+        bigint event_id FK
+        timestamp_with_time_zone occurred_at FK
+        text note
+    }
+    "audit.events" {
+        bigint id PK
+        bigint actor_id FK
+        text action
+        text entity_type
+        bigint entity_id
+        jsonb payload
+        timestamp_with_time_zone occurred_at PK
+    }
+    "billing.LegacyImport" {
+        integer RowId PK
+        text Customer_Ref
+        text InvoiceNo
+    }
+    "billing.invoices" {
+        bigint id PK
+        bigint order_id FK
+        bigint seller_id FK
+        billing_invoice_status status
+        integer total_cents
+        timestamp_with_time_zone issued_at
+    }
+    "billing.payments" {
+        bigint id PK
+        bigint invoice_id FK
+        text provider
+        text provider_ref
+        integer amount_cents
+        timestamp_with_time_zone captured_at
+    }
+    "billing.payouts" {
+        bigint id PK
+        bigint seller_id FK
+        integer amount_cents
+        daterange period
+    }
+    "billing.refunds" {
+        bigint id PK
+        bigint payment_id FK
+        bigint approved_by FK
+        integer amount_cents
+        text reason
+    }
+    "billing.settings" {
+        text key PK
+        character_3 currency
+    }
+    cars {
+        bigint id
+        text plate
+        smallint doors
+    }
+    cart_items {
+        bigint cart_id PK, FK
+        bigint variant_id PK, FK
+        integer quantity
+    }
+    carts {
+        bigint id PK
+        bigint user_id FK
+        uuid session_id
+        timestamp_with_time_zone created_at
+    }
+    categories {
+        integer id PK
+        integer parent_id FK
+        text slug
+        text name
+    }
+    comments {
+        bigint id PK
+        bigint review_id FK
+        bigint parent_id FK
+        bigint author_id FK
+        text body
+    }
+    employees {
+        bigint id PK
+        bigint user_id FK
+        bigint manager_id FK
+        text title
+    }
+    feature_flags {
+        text key PK
+        boolean enabled
+        jsonb rules
+    }
+    messages {
+        bigint id PK
+        bigint sender_id FK
+        bigint recipient_id FK
+        bigint order_id FK
+        text body
+    }
+    order_items {
+        bigint order_id PK, FK
+        smallint line_no PK
+        bigint variant_id FK
+        integer quantity
+        integer price_cents
+    }
+    orders {
+        bigint id PK
+        bigint buyer_id FK
+        bigint cart_id FK
+        bigint billing_address_id FK
+        bigint shipping_address_id FK
+        public_order_status status
+        timestamp_with_time_zone placed_at
+    }
+    permissions {
+        smallint id PK
+        text code
+    }
+    product_tags {
+        bigint product_id PK, FK
+        integer tag_id PK, FK
+    }
+    product_variants {
+        bigint id PK
+        bigint product_id FK
+        text option_name
+        integer price_cents
+    }
+    products {
+        bigint id PK
+        bigint seller_id FK
+        integer category_id FK
+        text sku
+        text title
+        text subtitle
+        text description_markdown
+        text brand
+        text model_number
+        text gtin
+        integer price_cents
+        integer compare_at_price_cents
+        character_3 currency
+        numeric_5_4 tax_rate
+        integer price_with_tax_cents
+        integer weight_grams
+        integer length_mm
+        integer width_mm
+        integer height_mm
+        integer stock_quantity
+        integer low_stock_threshold
+        boolean is_digital
+        boolean is_published
+        boolean requires_age_verification
+        tsvector search_vector
+        jsonb metadata
+        bigint created_by_id FK
+        bigint updated_by_id FK
+        timestamp_with_time_zone created_at
+        timestamp_with_time_zone updated_at
+    }
+    "public.settings" {
+        text key PK
+        text value
+    }
+    reviews {
+        bigint id PK
+        bigint product_id FK
+        bigint author_id FK
+        smallint rating
+        text body
+    }
+    role_permissions {
+        smallint role_id PK, FK
+        smallint permission_id PK, FK
+    }
+    roles {
+        smallint id PK
+        text name
+    }
+    schema_migrations {
+        bigint version PK
+        timestamp_with_time_zone applied_at
+    }
+    sellers {
+        bigint id PK
+        bigint owner_id FK
+        bigint team_id FK
+        text legal_name
+        text vat_number
+        timestamp_with_time_zone verified_at
+    }
+    shipment_items {
+        bigint shipment_id PK, FK
+        bigint order_id PK, FK
+        smallint line_no PK, FK
+        integer quantity
+    }
+    shipments {
+        bigint id PK
+        bigint order_id FK
+        text carrier
+        text tracking_ref
+        timestamp_with_time_zone shipped_at
+    }
+    tags {
+        integer id PK
+        text name
+    }
+    team_members {
+        bigint team_id PK, FK
+        bigint user_id PK, FK
+        timestamp_with_time_zone joined_at
+    }
+    teams {
+        bigint id PK
+        text name
+        bigint lead_id FK
+    }
+    teams_archive {
+        bigint id PK
+    }
+    tenant_replies {
+        bigint id PK
+        bigint tenant_id FK
+        bigint ticket_id FK
+    }
+    tenant_tickets {
+        bigint tenant_id PK, FK
+        bigint id PK
+    }
+    tenants {
+        bigint id PK
+    }
+    ticket_queues {
+        bigint id PK
+        text name
+    }
+    tickets {
+        bigint id PK
+        bigint queue_id FK
+        bigint assignee_id FK
+        bigint reporter_id FK
+        bigint team_id FK
+        text ref
+        timestamp_with_time_zone closed_at
+    }
+    user_profiles {
+        bigint user_id PK, FK
+        text bio
+        text avatar_url
+        text locale
+    }
+    user_roles {
+        bigint user_id FK
+        smallint role_id FK
+        bigint team_id FK
+    }
+    users {
+        bigint id PK
+        text email
+        text display_name
+        bigint primary_team_id FK
+        bigint invited_by_id FK
+        timestamp_with_time_zone created_at
+        timestamp_with_time_zone deleted_at
+    }
+    vehicles {
+        bigint id
+        text plate
+    }
+    users ||--o{ addresses : "addresses_user_id_fkey"
+    users ||--o{ api_keys : "api_keys_user_id_fkey"
+    users ||--o{ attachments : "attachments_uploader_id_fkey"
+    "audit.events" ||--o{ "audit.event_notes" : "event_notes_event_id_occurred_at_fkey"
+    users |o--o{ "audit.events" : "events_actor_id_fkey"
+    orders ||--o| "billing.invoices" : "invoices_order_id_fkey"
+    sellers ||--o{ "billing.invoices" : "invoices_seller_id_fkey"
+    "billing.invoices" ||--o{ "billing.payments" : "payments_invoice_id_fkey"
+    sellers ||--o{ "billing.payouts" : "payouts_seller_id_fkey"
+    employees |o--o{ "billing.refunds" : "refunds_approved_by_fkey"
+    "billing.payments" ||--o{ "billing.refunds" : "refunds_payment_id_fkey"
+    carts ||--o{ cart_items : "cart_items_cart_id_fkey"
+    product_variants ||--o{ cart_items : "cart_items_variant_id_fkey"
+    users |o--o{ carts : "carts_user_id_fkey"
+    categories |o--o{ categories : "categories_parent_id_fkey"
+    users ||--o{ comments : "comments_author_id_fkey"
+    comments |o--o{ comments : "comments_parent_id_fkey"
+    reviews ||--o{ comments : "comments_review_id_fkey"
+    employees |o--o{ employees : "employees_manager_id_fkey"
+    users ||--o| employees : "employees_user_id_fkey"
+    orders |o--o{ messages : "messages_order_id_fkey"
+    users ||--o{ messages : "messages_recipient_id_fkey"
+    users ||--o{ messages : "messages_sender_id_fkey"
+    orders ||--o{ order_items : "order_items_order_id_fkey"
+    product_variants ||--o{ order_items : "order_items_variant_id_fkey"
+    addresses ||--o{ orders : "orders_billing_address_id_fkey"
+    users ||--o{ orders : "orders_buyer_id_fkey"
+    carts |o--o| orders : "orders_cart_id_fkey"
+    addresses |o--o{ orders : "orders_shipping_address_id_fkey"
+    products ||--o{ product_tags : "product_tags_product_id_fkey"
+    tags ||--o{ product_tags : "product_tags_tag_id_fkey"
+    products ||--o{ product_variants : "product_variants_product_id_fkey"
+    categories ||--o{ products : "products_category_id_fkey"
+    users |o--o{ products : "products_created_by_id_fkey"
+    sellers ||--o{ products : "products_seller_id_fkey"
+    users |o--o{ products : "products_updated_by_id_fkey"
+    users ||--o{ reviews : "reviews_author_id_fkey"
+    products ||--o{ reviews : "reviews_product_id_fkey"
+    permissions ||--o{ role_permissions : "role_permissions_permission_id_fkey"
+    roles ||--o{ role_permissions : "role_permissions_role_id_fkey"
+    users ||--o{ sellers : "sellers_owner_id_fkey"
+    teams |o--o{ sellers : "sellers_team_id_fkey"
+    order_items ||--o{ shipment_items : "shipment_items_order_id_line_no_fkey"
+    shipments ||--o{ shipment_items : "shipment_items_shipment_id_fkey"
+    orders ||--o{ shipments : "shipments_order_id_fkey"
+    teams ||--o{ team_members : "team_members_team_id_fkey"
+    users ||--o{ team_members : "team_members_user_id_fkey"
+    users |o--o{ teams : "teams_lead_id_fkey"
+    tenant_tickets |o--o{ tenant_replies : "tenant_replies_tenant_id_ticket_id_fkey"
+    tenants ||--o{ tenant_tickets : "tenant_tickets_tenant_id_fkey"
+    users |o--o{ tickets : "tickets_assignee_id_fkey"
+    ticket_queues ||--o{ tickets : "tickets_queue_id_fkey"
+    users |o--o{ tickets : "tickets_reporter_id_fkey"
+    teams_archive |o--o{ tickets : "tickets_team_fk"
+    users ||--o| user_profiles : "user_profiles_user_id_fkey"
+    roles ||--o{ user_roles : "user_roles_role_id_fkey"
+    teams |o--o{ user_roles : "user_roles_team_id_fkey"
+    users ||--o{ user_roles : "user_roles_user_id_fkey"
+    users |o--o{ users : "users_invited_by_id_fkey"
+    teams |o--o{ users : "users_primary_team_fk"

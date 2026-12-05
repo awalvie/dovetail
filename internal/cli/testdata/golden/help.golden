@@ -5,10 +5,12 @@ Usage:
 
 Available Commands:
   completion  Generate the autocompletion script for the specified shell
+  export      Print the whole schema as a diagram in another format
   help        Help about any command
   show        Print the columns and relations of a table
 
 Flags:
+      --demo      use the built-in sample database; needs no connection
   -h, --help      help for dovetail
   -v, --version   version for dovetail
 

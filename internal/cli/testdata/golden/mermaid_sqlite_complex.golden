@@ -1,0 +1,298 @@
+erDiagram
+    LegacyImport {
+        INTEGER RowId PK
+        TEXT Customer_Ref
+        TEXT InvoiceNo
+    }
+    addresses {
+        INTEGER id PK
+        bigint user_id FK
+        TEXT line1
+        TEXT line2
+        TEXT postal_code
+        TEXT city
+        char_2 country
+    }
+    api_keys {
+        INTEGER id PK
+        bigint user_id FK
+        BLOB token_hash
+        TEXT last_used_at
+        TEXT expires_at
+    }
+    attachments {
+        INTEGER id PK
+        TEXT target_type
+        bigint target_id
+        bigint uploader_id FK
+        TEXT file_key
+    }
+    cart_items {
+        bigint cart_id PK, FK
+        bigint variant_id PK, FK
+        INTEGER quantity
+    }
+    carts {
+        INTEGER id PK
+        bigint user_id FK
+        TEXT session_id
+        TEXT created_at
+    }
+    categories {
+        INTEGER id PK
+        INTEGER parent_id FK
+        TEXT slug
+        TEXT name
+    }
+    comments {
+        INTEGER id PK
+        bigint review_id FK
+        bigint parent_id FK
+        bigint author_id FK
+        TEXT body
+    }
+    employees {
+        INTEGER id PK
+        bigint user_id FK
+        bigint manager_id FK
+        TEXT title
+    }
+    events {
+        INTEGER id PK
+        bigint actor_id FK
+        TEXT action
+        TEXT entity_type
+        bigint entity_id
+        TEXT payload
+        TEXT occurred_at PK
+    }
+    feature_flags {
+        TEXT key PK
+        boolean enabled
+        TEXT rules
+    }
+    invoices {
+        INTEGER id PK
+        bigint order_id FK
+        bigint seller_id FK
+        TEXT status
+        INTEGER total_cents
+        TEXT issued_at
+    }
+    messages {
+        INTEGER id PK
+        bigint sender_id FK
+        bigint recipient_id FK
+        bigint order_id FK
+        TEXT body
+    }
+    order_items {
+        bigint order_id PK, FK
+        smallint line_no PK
+        bigint variant_id FK
+        INTEGER quantity
+        INTEGER price_cents
+    }
+    orders {
+        INTEGER id PK
+        bigint buyer_id FK
+        bigint cart_id FK
+        bigint billing_address_id FK
+        bigint shipping_address_id FK
+        TEXT status
+        TEXT placed_at
+    }
+    payments {
+        INTEGER id PK
+        bigint invoice_id FK
+        TEXT provider
+        TEXT provider_ref
+        INTEGER amount_cents
+        TEXT captured_at
+    }
+    payouts {
+        INTEGER id PK
+        bigint seller_id FK
+        INTEGER amount_cents
+        TEXT period
+    }
+    permissions {
+        INTEGER id PK
+        TEXT code
+    }
+    product_tags {
+        bigint product_id PK, FK
+        INTEGER tag_id PK, FK
+    }
+    product_variants {
+        INTEGER id PK
+        bigint product_id FK
+        TEXT option_name
+        INTEGER price_cents
+    }
+    products {
+        INTEGER id PK
+        bigint seller_id FK
+        INTEGER category_id FK
+        TEXT sku
+        TEXT title
+        TEXT subtitle
+        TEXT description_markdown
+        TEXT brand
+        TEXT model_number
+        TEXT gtin
+        INTEGER price_cents
+        INTEGER compare_at_price_cents
+        char_3 currency
+        numeric_5_4 tax_rate
+        INTEGER price_with_tax_cents
+        INTEGER weight_grams
+        INTEGER length_mm
+        INTEGER width_mm
+        INTEGER height_mm
+        INTEGER stock_quantity
+        INTEGER low_stock_threshold
+        boolean is_digital
+        boolean is_published
+        boolean requires_age_verification
+        TEXT search_vector
+        TEXT metadata
+        bigint created_by_id FK
+        bigint updated_by_id FK
+        TEXT created_at
+        TEXT updated_at
+    }
+    refunds {
+        INTEGER id PK
+        bigint payment_id FK
+        bigint approved_by FK
+        INTEGER amount_cents
+        TEXT reason
+    }
+    reviews {
+        INTEGER id PK
+        bigint product_id FK
+        bigint author_id FK
+        smallint rating
+        TEXT body
+    }
+    role_permissions {
+        smallint role_id PK, FK
+        smallint permission_id PK, FK
+    }
+    roles {
+        INTEGER id PK
+        TEXT name
+    }
+    schema_migrations {
+        bigint version PK
+        TEXT applied_at
+    }
+    sellers {
+        INTEGER id PK
+        bigint owner_id FK
+        bigint team_id FK
+        TEXT legal_name
+        TEXT vat_number
+        TEXT verified_at
+    }
+    shipment_items {
+        bigint shipment_id PK, FK
+        bigint order_id PK, FK
+        smallint line_no PK, FK
+        INTEGER quantity
+    }
+    shipments {
+        INTEGER id PK
+        bigint order_id FK
+        TEXT carrier
+        TEXT tracking_ref
+        TEXT shipped_at
+    }
+    tags {
+        INTEGER id PK
+        TEXT name
+    }
+    team_members {
+        bigint team_id PK, FK
+        bigint user_id PK, FK
+        TEXT joined_at
+    }
+    teams {
+        INTEGER id PK
+        TEXT name
+        bigint lead_id FK
+    }
+    user_profiles {
+        bigint user_id PK, FK
+        TEXT bio
+        TEXT avatar_url
+        TEXT locale
+    }
+    user_roles {
+        bigint user_id FK
+        smallint role_id FK
+        bigint team_id FK
+    }
+    users {
+        INTEGER id PK
+        TEXT email
+        TEXT display_name
+        bigint primary_team_id FK
+        bigint invited_by_id FK
+        TEXT created_at
+        TEXT deleted_at
+    }
+    users ||--o{ addresses : "user_id"
+    users ||--o{ api_keys : "user_id"
+    users ||--o{ attachments : "uploader_id"
+    carts ||--o{ cart_items : "cart_id"
+    product_variants ||--o{ cart_items : "variant_id"
+    users |o--o{ carts : "user_id"
+    categories |o--o{ categories : "parent_id"
+    reviews ||--o{ comments : "review_id"
+    comments |o--o{ comments : "parent_id"
+    users ||--o{ comments : "author_id"
+    users ||--o| employees : "user_id"
+    employees |o--o{ employees : "manager_id"
+    users |o--o{ events : "actor_id"
+    orders ||--o| invoices : "order_id"
+    sellers ||--o{ invoices : "seller_id"
+    users ||--o{ messages : "sender_id"
+    users ||--o{ messages : "recipient_id"
+    orders |o--o{ messages : "order_id"
+    orders ||--o{ order_items : "order_id"
+    product_variants ||--o{ order_items : "variant_id"
+    users ||--o{ orders : "buyer_id"
+    carts |o--o| orders : "cart_id"
+    addresses ||--o{ orders : "billing_address_id"
+    addresses |o--o{ orders : "shipping_address_id"
+    invoices ||--o{ payments : "invoice_id"
+    sellers ||--o{ payouts : "seller_id"
+    products ||--o{ product_tags : "product_id"
+    tags ||--o{ product_tags : "tag_id"
+    products ||--o{ product_variants : "product_id"
+    sellers ||--o{ products : "seller_id"
+    categories ||--o{ products : "category_id"
+    users |o--o{ products : "created_by_id"
+    users |o--o{ products : "updated_by_id"
+    payments ||--o{ refunds : "payment_id"
+    employees |o--o{ refunds : "approved_by"
+    products ||--o{ reviews : "product_id"
+    users ||--o{ reviews : "author_id"
+    roles ||--o{ role_permissions : "role_id"
+    permissions ||--o{ role_permissions : "permission_id"
+    users ||--o{ sellers : "owner_id"
+    teams |o--o{ sellers : "team_id"
+    shipments ||--o{ shipment_items : "shipment_id"
+    order_items ||--o{ shipment_items : "order_id, line_no"
+    orders ||--o{ shipments : "order_id"
+    teams ||--o{ team_members : "team_id"
+    users ||--o{ team_members : "user_id"
+    users |o--o{ teams : "lead_id"
+    users |o--o| user_profiles : "user_id"
+    users ||--o{ user_roles : "user_id"
+    roles ||--o{ user_roles : "role_id"
+    teams |o--o{ user_roles : "team_id"
+    teams |o--o{ users : "primary_team_id"
+    users |o--o{ users : "invited_by_id"

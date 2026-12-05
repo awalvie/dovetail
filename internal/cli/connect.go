@@ -9,6 +9,7 @@ import (
 	"github.com/awalvie/dovetail/internal/catalog/postgres"
 	"github.com/awalvie/dovetail/internal/catalog/sqlite"
 	"github.com/awalvie/dovetail/internal/conn"
+	"github.com/awalvie/dovetail/internal/schema"
 	"github.com/spf13/cobra"
 )
 
@@ -23,8 +24,40 @@ func (f *connFlags) add(cmd *cobra.Command) {
 // prompter is replaced in tests.
 var prompter conn.Prompter = conn.TerminalPrompter{}
 
-// connect resolves the connection from args, $DATABASE_URL and ./.env.
-func connect(args []string, f connFlags) (conn.Connection, error) {
+// addDemoFlag adds --demo to the root command, for every command below it.
+func addDemoFlag(root *cobra.Command) {
+	root.PersistentFlags().Bool("demo", false, "use the built-in sample database; needs no connection")
+}
+
+// connect resolves the connection from --demo, args, $DATABASE_URL and
+// ./.env. Call cleanup when done with the connection.
+func connect(cmd *cobra.Command, args []string, f connFlags) (c conn.Connection, cleanup func(), err error) {
+	if demo, _ := cmd.Flags().GetBool("demo"); demo {
+		if len(args) > 0 {
+			return c, nil, errors.New("--demo takes no database argument")
+		}
+		return conn.Demo()
+	}
+	c, err = connectArgs(args, f)
+	return c, func() {}, err
+}
+
+// readSchema connects and reads the schema, hiding passwords in errors.
+func readSchema(cmd *cobra.Command, args []string, f connFlags) (*schema.Schema, error) {
+	c, cleanup, err := connect(cmd, args, f)
+	if err != nil {
+		return nil, redactErr(err)
+	}
+	defer cleanup()
+	reader, err := readerFor(c)
+	if err != nil {
+		return nil, redactErr(err)
+	}
+	s, err := reader.Read(cmd.Context(), c.DSN)
+	return s, redactErr(err)
+}
+
+func connectArgs(args []string, f connFlags) (conn.Connection, error) {
 	cwd, err := os.Getwd()
 	if err != nil {
 		return conn.Connection{}, err

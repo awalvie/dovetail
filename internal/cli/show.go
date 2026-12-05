@@ -18,17 +18,9 @@ func newShowCmd() *cobra.Command {
 		Args:    cobra.RangeArgs(1, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			name := args[0]
-			c, err := connect(args[1:], flags)
+			s, err := readSchema(cmd, args[1:], flags)
 			if err != nil {
-				return redactErr(err)
-			}
-			reader, err := readerFor(c)
-			if err != nil {
-				return redactErr(err)
-			}
-			s, err := reader.Read(cmd.Context(), c.DSN)
-			if err != nil {
-				return redactErr(err)
+				return err
 			}
 			found := s.Find(name)
 			switch len(found) {

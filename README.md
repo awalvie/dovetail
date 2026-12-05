@@ -2,11 +2,16 @@
 
 Dovetail shows the schema of a live database as a diagram in the terminal.
 
-Work in progress. Today it has one command:
+Work in progress. Today it has two commands:
 
 ```
 dovetail show <table> [postgres-url | sqlite-file]
+dovetail export --mermaid [postgres-url | sqlite-file]
 ```
+
+`export --mermaid` prints the tables as a Mermaid `erDiagram`: columns with PK and FK marks, and one relation per foreign key. The parent end is `||` when the key is required and `|o` when it can be NULL. The child end is `o{`, or `o|` for a one-to-one link. Views and partitions are left out.
+
+The flag `--demo` works with every command. It uses a built-in SQLite copy of the sample schema, with no database and no network: `dovetail --demo show users`.
 
 The database is the argument, else `$DATABASE_URL`, else `DATABASE_URL` in `./.env`. The argument is a SQLite file, a `postgres://` URL or a keyword/value DSN. For PostgreSQL, the password comes from the URL, `PGPASSWORD` or `~/.pgpass`; if none has it, dovetail asks with no echo. `-w` never asks. `-W` always asks. Dovetail hides passwords (including `password=` and `sslpassword=`) in every error.
 
