@@ -1,0 +1,10 @@
+billing.settings
+
+kind: table
+rows: ?
+
+COLUMN    TYPE          NULL  PK
+key       text          no    yes
+currency  character(3)  no
+
+No relations: isolated table.

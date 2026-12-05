@@ -10,7 +10,7 @@ import (
 func newShowCmd() *cobra.Command {
 	var flags connFlags
 	cmd := &cobra.Command{
-		Use:   "show <table> [url-or-sqlite-file]",
+		Use:   "show <table> [postgres-url | sqlite-file]",
 		Short: "Print the columns and relations of a table",
 		Long: "Print the columns and relations of a table.\n\n" +
 			"The database is the argument, else $DATABASE_URL, else DATABASE_URL in ./.env.",

@@ -14,6 +14,15 @@ type TableID string
 // Schema is one snapshot of a database catalog.
 type Schema struct {
 	Tables map[TableID]*Table
+	// Enums are the enum types of the database, if it has any.
+	Enums []Enum
+}
+
+// Enum is an enum type and its values in sort order.
+type Enum struct {
+	Schema string
+	Name   string
+	Values []string
 }
 
 // Kind is the kind of a table-like object.
@@ -60,6 +69,18 @@ type Table struct {
 	Indexes []Index // includes the primary key
 	// ForeignKeys are the keys that leave this table, in catalog order.
 	ForeignKeys []ForeignKey
+	Checks      []Check
+	// Partitions counts the partitions folded under a partitioned table.
+	Partitions int
+	// DeleteTrigger is true when a trigger runs on delete.
+	DeleteTrigger bool
+}
+
+// Check is a CHECK constraint.
+type Check struct {
+	Name string
+	// Expr is the condition, as the database prints it.
+	Expr string
 }
 
 // Column is one column of a table, in table order.
@@ -70,6 +91,8 @@ type Column struct {
 	// PKPos is the 1-based place of the column in the primary key.
 	// It is 0 when the column is not in the primary key.
 	PKPos int
+	// Generated is true for a column the database computes.
+	Generated bool
 }
 
 // Index is one index of a table.
@@ -172,10 +195,11 @@ func New() *Schema {
 }
 
 // Find returns the tables that have the given name, in any schema.
+// A name of the form schema.table matches in that schema only.
 func (s *Schema) Find(name string) []*Table {
 	var found []*Table
 	for _, t := range s.Tables {
-		if t.Name == name {
+		if t.Name == name || (t.Schema != "" && t.Schema+"."+t.Name == name) {
 			found = append(found, t)
 		}
 	}
@@ -194,8 +218,15 @@ func (s *Schema) Incoming(id TableID) []Incoming {
 		}
 	}
 	sort.SliceStable(in, func(a, b int) bool {
-		if in[a].Child.ID != in[b].Child.ID {
-			return in[a].Child.ID < in[b].Child.ID
+		ca, cb := in[a].Child, in[b].Child
+		if ca.Schema != cb.Schema {
+			return ca.Schema < cb.Schema
+		}
+		if ca.Name != cb.Name {
+			return ca.Name < cb.Name
+		}
+		if ca.ID != cb.ID {
+			return ca.ID < cb.ID
 		}
 		return in[a].Key.Pairs[0].Child < in[b].Key.Pairs[0].Child
 	})

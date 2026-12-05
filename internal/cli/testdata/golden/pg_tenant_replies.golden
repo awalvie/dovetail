@@ -1,0 +1,17 @@
+tenant_replies
+
+kind: table
+rows: ?
+
+COLUMN     TYPE    NULL  PK
+id         bigint  no    yes
+tenant_id  bigint  no
+ticket_id  bigint  yes
+
+PARENTS
+COLUMNS               TABLE                           ON DELETE  ROWS  NOTES
+tenant_id, ticket_id  tenant_tickets (tenant_id, id)  SET NULL   ?     sets ticket_id
+
+CHILDREN
+COLUMNS  TABLE  ON DELETE  ROWS  NOTES
+none

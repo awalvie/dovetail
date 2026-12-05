@@ -352,3 +352,93 @@ CREATE MATERIALIZED VIEW product_ratings AS
 SELECT product_id, avg(rating)::numeric(3, 2) AS avg_rating, count(*) AS review_count
 FROM reviews
 GROUP BY product_id;
+
+-- Catalog edge cases ------------------------------------------------------
+--   SET DEFAULT, column-list SET NULL (PG 15+), NO ACTION vs RESTRICT,
+--   legacy INHERITS, FK to a partitioned table, same name in two schemas,
+--   delete trigger, NOT VALID FK, partial unique index.
+
+CREATE TABLE ticket_queues (
+    id   bigint PRIMARY KEY,
+    name text   NOT NULL
+);
+
+CREATE TABLE teams_archive (
+    id bigint PRIMARY KEY
+);
+
+CREATE TABLE tickets (
+    id          bigint      PRIMARY KEY,
+    queue_id    bigint      NOT NULL DEFAULT 1 REFERENCES ticket_queues (id) ON DELETE SET DEFAULT,
+    assignee_id bigint      REFERENCES users (id) ON DELETE NO ACTION,
+    reporter_id bigint      REFERENCES users (id) ON DELETE RESTRICT,
+    team_id     bigint,
+    ref         text        NOT NULL,
+    closed_at   timestamptz
+);
+
+ALTER TABLE tickets
+    ADD CONSTRAINT tickets_team_fk FOREIGN KEY (team_id) REFERENCES teams_archive (id) NOT VALID;
+
+-- Partial: it does not make assignee_id one-to-one.
+CREATE UNIQUE INDEX tickets_open_assignee_idx ON tickets (assignee_id) WHERE closed_at IS NULL;
+
+CREATE FUNCTION tickets_log_delete() RETURNS trigger LANGUAGE plpgsql AS
+$$ BEGIN RETURN OLD; END $$;
+
+CREATE TRIGGER tickets_delete_log AFTER DELETE ON tickets
+    FOR EACH ROW EXECUTE FUNCTION tickets_log_delete();
+
+CREATE TABLE tenants (
+    id bigint PRIMARY KEY
+);
+
+CREATE TABLE tenant_tickets (
+    tenant_id bigint NOT NULL REFERENCES tenants (id),
+    id        bigint NOT NULL,
+    PRIMARY KEY (tenant_id, id)
+);
+
+CREATE TABLE tenant_replies (
+    id        bigint PRIMARY KEY,
+    tenant_id bigint NOT NULL,
+    ticket_id bigint,
+    FOREIGN KEY (tenant_id, ticket_id) REFERENCES tenant_tickets (tenant_id, id)
+        ON DELETE SET NULL (ticket_id)
+);
+
+CREATE TABLE vehicles (
+    id    bigint,
+    plate text
+);
+
+CREATE TABLE cars (
+    doors smallint
+) INHERITS (vehicles);
+
+CREATE TABLE audit.event_notes (
+    id          bigint      PRIMARY KEY,
+    event_id    bigint      NOT NULL,
+    occurred_at timestamptz NOT NULL,
+    note        text,
+    FOREIGN KEY (event_id, occurred_at) REFERENCES audit.events (id, occurred_at)
+);
+
+CREATE TABLE settings (
+    key   text PRIMARY KEY,
+    value text
+);
+
+CREATE TABLE billing.settings (
+    key      text    PRIMARY KEY,
+    currency char(3) NOT NULL
+);
+
+-- Statistics: users has a known estimate; the partitioned table sums
+-- its partitions.
+INSERT INTO users (email, display_name) VALUES
+    ('a@example.com', 'A'), ('b@example.com', 'B'), ('c@example.com', 'C');
+INSERT INTO audit.events (action, entity_type, entity_id)
+    SELECT 'x', 'user', g FROM generate_series(1, 5) AS g;
+ANALYZE users;
+ANALYZE audit.events_2026;

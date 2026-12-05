@@ -1,0 +1,18 @@
+audit.event_notes
+
+kind: table
+rows: ?
+
+COLUMN       TYPE                      NULL  PK
+id           bigint                    no    yes
+event_id     bigint                    no
+occurred_at  timestamp with time zone  no
+note         text                      yes
+
+PARENTS
+COLUMNS                TABLE                           ON DELETE  ROWS  NOTES
+event_id, occurred_at  audit.events (id, occurred_at)  NO ACTION  ~5
+
+CHILDREN
+COLUMNS  TABLE  ON DELETE  ROWS  NOTES
+none

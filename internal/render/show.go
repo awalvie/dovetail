@@ -12,12 +12,16 @@ import (
 
 // Show writes a table as plain text: its columns, then its relations.
 func Show(w io.Writer, s *schema.Schema, t *schema.Table) error {
-	name := t.Name
-	if t.Schema != "" {
-		name = t.Schema + "." + t.Name
-	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "%s\n\nkind: %s\nrows: %s\n\n", name, t.Kind, rows(t))
+	kind := t.Kind.String()
+	if t.Partitions > 0 {
+		kind += fmt.Sprintf(", %d %s", t.Partitions, plural(t.Partitions, "partition", "partitions"))
+	}
+	fmt.Fprintf(&b, "%s\n\nkind: %s\nrows: %s\n", label(s, t), kind, rows(t))
+	if t.DeleteTrigger {
+		b.WriteString("triggers: runs on delete\n")
+	}
+	b.WriteString("\n")
 	tw := tabwriter.NewWriter(&b, 0, 0, 2, ' ', 0)
 	fmt.Fprintln(tw, "COLUMN\tTYPE\tNULL\tPK")
 	for _, c := range t.Columns {
@@ -32,10 +36,19 @@ func Show(w io.Writer, s *schema.Schema, t *schema.Table) error {
 		if typ == "" {
 			typ = "-"
 		}
+		if c.Generated {
+			typ += " (generated)"
+		}
 		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", c.Name, typ, null, pk)
 	}
 	if err := tw.Flush(); err != nil {
 		return err
+	}
+	if len(t.Checks) > 0 {
+		b.WriteString("\nCHECKS\n")
+		for _, c := range t.Checks {
+			fmt.Fprintf(&b, "%s  %s\n", c.Name, c.Expr)
+		}
 	}
 	if t.Kind != schema.KindView && t.Kind != schema.KindMaterializedView {
 		if err := relations(&b, s, t); err != nil {
@@ -73,6 +86,7 @@ func relations(b *strings.Builder, s *schema.Schema, t *schema.Table) error {
 		other, orows := fk.ParentName, "?"
 		if p := s.Tables[fk.Parent]; p != nil {
 			orows = rows(p)
+			other = label(s, p)
 		}
 		if fk.Parent != "" {
 			other += " (" + strings.Join(fk.ParentColumns(), ", ") + ")"
@@ -91,7 +105,7 @@ func relations(b *strings.Builder, s *schema.Schema, t *schema.Table) error {
 	fmt.Fprintln(tw, "COLUMNS\tTABLE\tON DELETE\tROWS\tNOTES")
 	for _, x := range in {
 		fmt.Fprintf(tw, "%s\t%s (%s)\t%s\t%s\t%s\n", strings.Join(x.Key.ParentColumns(), ", "),
-			x.Child.Name, strings.Join(x.Key.ChildColumns(), ", "),
+			label(s, x.Child), strings.Join(x.Key.ChildColumns(), ", "),
 			x.Key.OnDelete, rows(x.Child), notes(x.Key))
 	}
 	if len(in) == 0 {
@@ -124,4 +138,20 @@ func notes(fk *schema.ForeignKey) string {
 		n = append(n, "not enforced")
 	}
 	return strings.Join(n, "; ")
+}
+
+// label is the name of a table. It has the schema in front when the
+// schema is not public, or when two schemas hold a table of that name.
+func label(s *schema.Schema, t *schema.Table) string {
+	if t.Schema == "" || (t.Schema == "public" && len(s.Find(t.Name)) == 1) {
+		return t.Name
+	}
+	return t.Schema + "." + t.Name
+}
+
+func plural(n int, one, many string) string {
+	if n == 1 {
+		return one
+	}
+	return many
 }

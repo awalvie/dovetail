@@ -1,0 +1,9 @@
+product_ratings
+
+kind: materialized view
+rows: ?
+
+COLUMN        TYPE          NULL  PK
+product_id    bigint        yes
+avg_rating    numeric(3,2)  yes
+review_count  bigint        yes

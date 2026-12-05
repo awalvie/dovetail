@@ -1,0 +1,20 @@
+employees
+
+kind: table
+rows: ?
+
+COLUMN      TYPE    NULL  PK
+id          bigint  no    yes
+user_id     bigint  no
+manager_id  bigint  yes
+title       text    no
+
+PARENTS
+COLUMNS     TABLE           ON DELETE  ROWS  NOTES
+manager_id  employees (id)  NO ACTION  ?
+user_id     users (id)      NO ACTION  ~3    one-to-one
+
+CHILDREN
+COLUMNS  TABLE                          ON DELETE  ROWS  NOTES
+id       billing.refunds (approved_by)  NO ACTION  ?
+id       employees (manager_id)         NO ACTION  ?

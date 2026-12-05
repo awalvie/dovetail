@@ -1,0 +1,16 @@
+ticket_queues
+
+kind: table
+rows: ?
+
+COLUMN  TYPE    NULL  PK
+id      bigint  no    yes
+name    text    no
+
+PARENTS
+COLUMNS  TABLE  ON DELETE  ROWS  NOTES
+none
+
+CHILDREN
+COLUMNS  TABLE               ON DELETE    ROWS  NOTES
+id       tickets (queue_id)  SET DEFAULT  ?

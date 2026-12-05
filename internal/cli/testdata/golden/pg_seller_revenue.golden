@@ -1,0 +1,9 @@
+seller_revenue
+
+kind: view
+rows: ?
+
+COLUMN         TYPE    NULL  PK
+seller_id      bigint  yes
+legal_name     text    yes
+revenue_cents  bigint  yes

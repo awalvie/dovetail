@@ -1,0 +1,25 @@
+tickets
+
+kind: table
+rows: ?
+triggers: runs on delete
+
+COLUMN       TYPE                      NULL  PK
+id           bigint                    no    yes
+queue_id     bigint                    no
+assignee_id  bigint                    yes
+reporter_id  bigint                    yes
+team_id      bigint                    yes
+ref          text                      no
+closed_at    timestamp with time zone  yes
+
+PARENTS
+COLUMNS      TABLE               ON DELETE    ROWS  NOTES
+assignee_id  users (id)          NO ACTION    ~3
+queue_id     ticket_queues (id)  SET DEFAULT  ?
+reporter_id  users (id)          RESTRICT     ~3
+team_id      teams_archive (id)  NO ACTION    ?     not validated
+
+CHILDREN
+COLUMNS  TABLE  ON DELETE  ROWS  NOTES
+none

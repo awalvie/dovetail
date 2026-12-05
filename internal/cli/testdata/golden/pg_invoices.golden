@@ -1,0 +1,21 @@
+billing.invoices
+
+kind: table
+rows: ?
+
+COLUMN       TYPE                      NULL  PK
+id           bigint                    no    yes
+order_id     bigint                    no
+seller_id    bigint                    no
+status       billing.invoice_status    no
+total_cents  integer                   no
+issued_at    timestamp with time zone  no
+
+PARENTS
+COLUMNS    TABLE         ON DELETE  ROWS  NOTES
+order_id   orders (id)   NO ACTION  ?     one-to-one
+seller_id  sellers (id)  NO ACTION  ?
+
+CHILDREN
+COLUMNS  TABLE                          ON DELETE  ROWS  NOTES
+id       billing.payments (invoice_id)  NO ACTION  ?

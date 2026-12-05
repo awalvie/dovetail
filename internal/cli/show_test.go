@@ -2,12 +2,42 @@ package cli_test
 
 import (
 	"bytes"
+	"fmt"
+	"os"
 	"testing"
 
 	"github.com/awalvie/dovetail/internal/cli"
 	"github.com/awalvie/dovetail/internal/fixture"
 	"github.com/awalvie/dovetail/internal/golden"
 )
+
+// pgURL is the throwaway PostgreSQL server of this test run. It is empty
+// when the PostgreSQL tools are not on PATH.
+var pgURL string
+
+func TestMain(m *testing.M) {
+	code := 1
+	func() {
+		if fixture.HavePostgres() {
+			pg, err := fixture.StartPostgres("complex.sql")
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "start postgres:", err)
+				return
+			}
+			defer pg.Stop()
+			pgURL = pg.URL
+		}
+		code = m.Run()
+	}()
+	os.Exit(code)
+}
+
+func requirePostgres(t *testing.T) {
+	t.Helper()
+	if pgURL == "" {
+		t.Skip("initdb is not on PATH; run inside nix develop")
+	}
+}
 
 func run(t *testing.T, args ...string) (string, error) {
 	t.Helper()
@@ -91,6 +121,57 @@ func TestShowHidesInternalTables(t *testing.T) {
 	if out, err := run(t, "show", "sqlite_sequence", full); err == nil {
 		t.Fatalf("sqlite_sequence must be hidden, got %q", out)
 	}
+}
+
+func TestShowPostgres(t *testing.T) {
+	requirePostgres(t)
+	for _, table := range []string{
+		"users",             // hub; known estimate
+		"products",          // generated column, checks, partial index
+		"shipment_items",    // composite FK
+		"order_items",       // composite FK seen from the parent
+		"employees",         // self reference
+		"user_profiles",     // one-to-one
+		"schema_migrations", // isolated
+		"seller_revenue",    // view
+		"product_ratings",   // materialized view
+		"tickets",           // SET DEFAULT, RESTRICT, NOT VALID, delete trigger, partial unique
+		"ticket_queues",     // SET DEFAULT seen from the parent
+		"tenant_replies",    // column-list SET NULL
+		"vehicles",          // INHERITS parent
+		"cars",              // INHERITS child
+		"audit.events",      // partitioned: folds partitions, sums rows
+		"event_notes",       // FK to a partitioned table
+		"billing.settings",  // same name in two schemas
+		"invoices",          // other schema, enum column
+		"LegacyImport",      // mixed-case names
+	} {
+		t.Run(table, func(t *testing.T) {
+			out, err := run(t, "show", table, pgURL)
+			if err != nil {
+				t.Fatal(err)
+			}
+			golden.Assert(t, "pg_"+table, out)
+		})
+	}
+}
+
+func TestShowPostgresHidesInternals(t *testing.T) {
+	requirePostgres(t)
+	for _, table := range []string{"events_2026", "pg_class", "pg_toast"} {
+		if out, err := run(t, "show", table, pgURL); err == nil {
+			t.Fatalf("%s must be hidden, got %q", table, out)
+		}
+	}
+}
+
+func TestShowPostgresAmbiguousName(t *testing.T) {
+	requirePostgres(t)
+	_, err := run(t, "show", "settings", pgURL)
+	if err == nil {
+		t.Fatal("want error")
+	}
+	golden.Assert(t, "pg_ambiguous", err.Error()+"\n")
 }
 
 func TestVersion(t *testing.T) {

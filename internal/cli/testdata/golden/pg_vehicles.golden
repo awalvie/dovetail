@@ -1,0 +1,10 @@
+vehicles
+
+kind: table
+rows: ?
+
+COLUMN  TYPE    NULL  PK
+id      bigint  yes
+plate   text    yes
+
+No relations: isolated table.

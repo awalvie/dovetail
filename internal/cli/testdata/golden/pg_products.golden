@@ -1,0 +1,52 @@
+products
+
+kind: table
+rows: ?
+
+COLUMN                     TYPE                      NULL  PK
+id                         bigint                    no    yes
+seller_id                  bigint                    no
+category_id                integer                   no
+sku                        text                      no
+title                      text                      no
+subtitle                   text                      yes
+description_markdown       text                      yes
+brand                      text                      yes
+model_number               text                      yes
+gtin                       text                      yes
+price_cents                integer                   no
+compare_at_price_cents     integer                   yes
+currency                   character(3)              no
+tax_rate                   numeric(5,4)              no
+price_with_tax_cents       integer (generated)       yes
+weight_grams               integer                   yes
+length_mm                  integer                   yes
+width_mm                   integer                   yes
+height_mm                  integer                   yes
+stock_quantity             integer                   no
+low_stock_threshold        integer                   no
+is_digital                 boolean                   no
+is_published               boolean                   no
+requires_age_verification  boolean                   no
+search_vector              tsvector                  yes
+metadata                   jsonb                     no
+created_by_id              bigint                    yes
+updated_by_id              bigint                    yes
+created_at                 timestamp with time zone  no
+updated_at                 timestamp with time zone  no
+
+CHECKS
+products_price_cents_check  ((price_cents >= 0))
+
+PARENTS
+COLUMNS        TABLE            ON DELETE  ROWS  NOTES
+category_id    categories (id)  NO ACTION  ?
+created_by_id  users (id)       NO ACTION  ~3
+seller_id      sellers (id)     NO ACTION  ?
+updated_by_id  users (id)       NO ACTION  ~3
+
+CHILDREN
+COLUMNS  TABLE                          ON DELETE  ROWS  NOTES
+id       product_tags (product_id)      CASCADE    ?
+id       product_variants (product_id)  CASCADE    ?
+id       reviews (product_id)           CASCADE    ?

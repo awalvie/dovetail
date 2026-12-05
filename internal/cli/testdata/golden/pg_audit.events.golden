@@ -1,0 +1,21 @@
+audit.events
+
+kind: partitioned table, 1 partition
+rows: ~5
+
+COLUMN       TYPE                      NULL  PK
+id           bigint                    no    yes
+actor_id     bigint                    yes
+action       text                      no
+entity_type  text                      no
+entity_id    bigint                    no
+payload      jsonb                     yes
+occurred_at  timestamp with time zone  no    yes
+
+PARENTS
+COLUMNS   TABLE       ON DELETE  ROWS  NOTES
+actor_id  users (id)  NO ACTION  ~3
+
+CHILDREN
+COLUMNS          TABLE                                      ON DELETE  ROWS  NOTES
+id, occurred_at  audit.event_notes (event_id, occurred_at)  NO ACTION  ?

@@ -14,7 +14,8 @@ Dovetail shows the schema of a live database as a diagram in the terminal (Go).
 - `internal/schema`: database-neutral model, tables keyed by catalog id. Holds kinds, indexes, foreign keys (ordered column pairs, rules, flags) and row estimates.
 - `internal/catalog`: `Reader` interface (connection to schema model); one sub-package per database.
 - `internal/render`: text output. `internal/cli`: Cobra commands. `cmd/dovetail`: main, wraps the root command with `fang`.
-- `internal/golden`, `internal/fixture`: test helpers. Tests check CLI output against golden files.
+- `internal/catalog/postgres`: reads `pg_catalog` in bulk (pgx v5). The URL scheme picks the reader in `internal/cli/show.go`.
+- `internal/golden`, `internal/fixture`: test helpers (`fixture.StartPostgres` runs a temp server). Tests check CLI output against golden files.
 
 ## Gotchas
 

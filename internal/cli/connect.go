@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/awalvie/dovetail/internal/catalog"
+	"github.com/awalvie/dovetail/internal/catalog/postgres"
 	"github.com/awalvie/dovetail/internal/catalog/sqlite"
 	"github.com/awalvie/dovetail/internal/conn"
 	"github.com/spf13/cobra"
@@ -36,6 +37,8 @@ func readerFor(c conn.Connection) (catalog.Reader, error) {
 	switch c.Kind {
 	case conn.SQLite:
 		return sqlite.Reader{}, nil
+	case conn.Postgres:
+		return postgres.Reader{}, nil
 	}
 	return nil, fmt.Errorf("%s: %s databases are not supported yet", c.Display, c.Kind)
 }

@@ -1,0 +1,11 @@
+cars
+
+kind: table
+rows: ?
+
+COLUMN  TYPE      NULL  PK
+id      bigint    yes
+plate   text      yes
+doors   smallint  yes
+
+No relations: isolated table.

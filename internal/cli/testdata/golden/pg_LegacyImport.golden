@@ -1,0 +1,11 @@
+billing.LegacyImport
+
+kind: table
+rows: ?
+
+COLUMN        TYPE     NULL  PK
+RowId         integer  no    yes
+Customer Ref  text     yes
+InvoiceNo     text     yes
+
+No relations: isolated table.

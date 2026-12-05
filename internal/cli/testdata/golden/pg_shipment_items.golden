@@ -1,0 +1,19 @@
+shipment_items
+
+kind: table
+rows: ?
+
+COLUMN       TYPE      NULL  PK
+shipment_id  bigint    no    yes
+order_id     bigint    no    yes
+line_no      smallint  no    yes
+quantity     integer   no
+
+PARENTS
+COLUMNS            TABLE                            ON DELETE  ROWS  NOTES
+order_id, line_no  order_items (order_id, line_no)  NO ACTION  ?
+shipment_id        shipments (id)                   CASCADE    ?
+
+CHILDREN
+COLUMNS  TABLE  ON DELETE  ROWS  NOTES
+none
