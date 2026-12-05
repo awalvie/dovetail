@@ -49,6 +49,50 @@ func TestShowMissingFile(t *testing.T) {
 	}
 }
 
+func showGolden(t *testing.T, fixtureName, prefix string, tables ...string) {
+	t.Helper()
+	db := fixture.SQLite(t, fixtureName)
+	for _, table := range tables {
+		t.Run(table, func(t *testing.T) {
+			out, err := run(t, "show", table, db)
+			if err != nil {
+				t.Fatal(err)
+			}
+			golden.Assert(t, prefix+table, out)
+		})
+	}
+}
+
+func TestShowRelations(t *testing.T) {
+	showGolden(t, "complex_sqlite.sql", "show_",
+		"shipment_items",    // composite FK
+		"order_items",       // composite FK seen from the parent
+		"employees",         // self reference
+		"user_profiles",     // one-to-one
+		"invoices",          // one-to-one
+		"schema_migrations", // isolated table
+		"seller_revenue",    // view
+		"users",             // known row estimate
+	)
+}
+
+func TestShowEdgeCases(t *testing.T) {
+	showGolden(t, "edge_sqlite.sql", "edge_",
+		"parent", "ghost_child", "loose_child", "implicit_child",
+		"one_full", "one_partial", "one_expr")
+}
+
+func TestShowHidesInternalTables(t *testing.T) {
+	edge := fixture.SQLite(t, "edge_sqlite.sql")
+	if out, err := run(t, "show", "docs_data", edge); err == nil {
+		t.Fatalf("shadow table must be hidden, got %q", out)
+	}
+	full := fixture.SQLite(t, "complex_sqlite.sql")
+	if out, err := run(t, "show", "sqlite_sequence", full); err == nil {
+		t.Fatalf("sqlite_sequence must be hidden, got %q", out)
+	}
+}
+
 func TestVersion(t *testing.T) {
 	out, err := run(t, "--version")
 	if err != nil {

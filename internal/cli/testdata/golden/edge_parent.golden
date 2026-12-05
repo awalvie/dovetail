@@ -1,0 +1,22 @@
+parent
+
+kind: table
+rows: ?
+
+COLUMN  TYPE     NULL  PK
+id      INTEGER  no    yes
+code    TEXT     yes
+email   TEXT     yes
+tag     TEXT     yes
+
+PARENTS
+COLUMNS  TABLE  ON DELETE  ROWS  NOTES
+none
+
+CHILDREN
+COLUMNS  TABLE                       ON DELETE    ROWS  NOTES
+id       implicit_child (parent_id)  SET DEFAULT  ?     ON UPDATE CASCADE
+tag      loose_child (tag)           NO ACTION    ?     broken
+id       one_expr (parent_id)        NO ACTION    ?
+id       one_full (code)             NO ACTION    ?     one-to-one
+id       one_partial (parent_id)     NO ACTION    ?

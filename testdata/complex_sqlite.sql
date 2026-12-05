@@ -293,7 +293,7 @@ CREATE TABLE "LegacyImport" (
 -- Audit (partitioned) -----------------------------------------------------
 
 CREATE TABLE events (
-    id          bigint      
+    id          integer,
     actor_id    bigint      REFERENCES users (id),
     action      text        NOT NULL,
     entity_type text        NOT NULL,
@@ -326,3 +326,8 @@ JOIN invoices i ON i.seller_id = s.id
 WHERE i.status = 'paid'
 GROUP BY s.id, s.legal_name;
 
+
+-- Row estimates: only users has statistics. Other tables are unknown.
+INSERT INTO users (email, display_name) VALUES
+    ('a@example.com', 'A'), ('b@example.com', 'B'), ('c@example.com', 'C');
+ANALYZE users;

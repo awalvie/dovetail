@@ -1,0 +1,15 @@
+one_full
+
+kind: table
+rows: ?
+
+COLUMN  TYPE     NULL  PK
+code    INTEGER  yes
+
+PARENTS
+COLUMNS  TABLE        ON DELETE  ROWS  NOTES
+code     parent (id)  NO ACTION  ?     one-to-one
+
+CHILDREN
+COLUMNS  TABLE  ON DELETE  ROWS  NOTES
+none

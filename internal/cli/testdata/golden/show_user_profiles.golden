@@ -1,0 +1,18 @@
+user_profiles
+
+kind: table
+rows: ?
+
+COLUMN      TYPE    NULL  PK
+user_id     bigint  yes   yes
+bio         TEXT    yes
+avatar_url  TEXT    yes
+locale      TEXT    no
+
+PARENTS
+COLUMNS  TABLE       ON DELETE  ROWS  NOTES
+user_id  users (id)  CASCADE    ~3    one-to-one
+
+CHILDREN
+COLUMNS  TABLE  ON DELETE  ROWS  NOTES
+none

@@ -1,0 +1,16 @@
+loose_child
+
+kind: table
+rows: ?
+
+COLUMN  TYPE     NULL  PK
+id      INTEGER  no    yes
+tag     TEXT     yes
+
+PARENTS
+COLUMNS  TABLE         ON DELETE  ROWS  NOTES
+tag      parent (tag)  NO ACTION  ?     broken
+
+CHILDREN
+COLUMNS  TABLE  ON DELETE  ROWS  NOTES
+none

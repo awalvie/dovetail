@@ -11,7 +11,7 @@ Dovetail shows the schema of a live database as a diagram in the terminal (Go).
 
 ## Conventions
 
-- `internal/schema`: database-neutral model, tables keyed by catalog id.
+- `internal/schema`: database-neutral model, tables keyed by catalog id. Holds kinds, indexes, foreign keys (ordered column pairs, rules, flags) and row estimates.
 - `internal/catalog`: `Reader` interface (connection to schema model); one sub-package per database.
 - `internal/render`: text output. `internal/cli`: Cobra commands. `cmd/dovetail`: main, wraps the root command with `fang`.
 - `internal/golden`, `internal/fixture`: test helpers. Tests check CLI output against golden files.

@@ -1,0 +1,9 @@
+seller_revenue
+
+kind: view
+rows: ?
+
+COLUMN         TYPE     NULL  PK
+seller_id      INTEGER  yes
+legal_name     TEXT     yes
+revenue_cents  -        yes

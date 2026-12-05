@@ -1,0 +1,10 @@
+schema_migrations
+
+kind: table
+rows: ?
+
+COLUMN      TYPE    NULL  PK
+version     bigint  yes   yes
+applied_at  TEXT    no
+
+No relations: isolated table.

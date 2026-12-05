@@ -8,7 +8,9 @@ Work in progress. Today it has one command:
 dovetail show <table> <sqlite-file>
 ```
 
-It prints the columns of a table: name, type, nullable and primary key.
+It prints the columns of a table (name, type, nullable, primary key), its row estimate, and its relations: parents and children with ON DELETE rules, one-to-one links and broken keys.
+
+Row estimates come from `sqlite_stat1` (run `ANALYZE`). Without statistics the count is `?`. Dovetail never counts rows.
 
 ## Develop
 
@@ -18,4 +20,4 @@ go test ./...
 go test ./... -update   # rewrite golden files; review the diff
 ```
 
-Test fixture: `testdata/complex_sqlite.sql` is the SQLite copy of `testdata/complex.sql`. Tests load it into a temp file.
+Test fixture: `testdata/complex_sqlite.sql` is the SQLite copy of `testdata/complex.sql`. `testdata/edge_sqlite.sql` holds broken keys and unique-index edge cases. Tests load them into a temp file.

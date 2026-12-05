@@ -1,5 +1,8 @@
 products
 
+kind: table
+rows: ?
+
 COLUMN                     TYPE           NULL  PK
 id                         INTEGER        no    yes
 seller_id                  bigint         no
@@ -31,3 +34,16 @@ created_by_id              bigint         yes
 updated_by_id              bigint         yes
 created_at                 TEXT           no
 updated_at                 TEXT           no
+
+PARENTS
+COLUMNS        TABLE            ON DELETE  ROWS  NOTES
+seller_id      sellers (id)     NO ACTION  ?
+category_id    categories (id)  NO ACTION  ?
+created_by_id  users (id)       NO ACTION  ~3
+updated_by_id  users (id)       NO ACTION  ~3
+
+CHILDREN
+COLUMNS  TABLE                          ON DELETE  ROWS  NOTES
+id       product_tags (product_id)      CASCADE    ?
+id       product_variants (product_id)  CASCADE    ?
+id       reviews (product_id)           CASCADE    ?

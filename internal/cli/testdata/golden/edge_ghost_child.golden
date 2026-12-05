@@ -1,0 +1,16 @@
+ghost_child
+
+kind: table
+rows: ?
+
+COLUMN    TYPE     NULL  PK
+id        INTEGER  no    yes
+ghost_id  INTEGER  yes
+
+PARENTS
+COLUMNS   TABLE  ON DELETE  ROWS  NOTES
+ghost_id  ghost  NO ACTION  ?     broken
+
+CHILDREN
+COLUMNS  TABLE  ON DELETE  ROWS  NOTES
+none
