@@ -21,7 +21,7 @@ func Mermaid(w io.Writer, s *schema.Schema) error {
 		}
 	}
 	sort.Slice(tables, func(i, j int) bool {
-		a, b := label(s, tables[i]), label(s, tables[j])
+		a, b := Label(s, tables[i]), Label(s, tables[j])
 		if a != b {
 			return a < b
 		}
@@ -37,7 +37,7 @@ func Mermaid(w io.Writer, s *schema.Schema) error {
 				fk[c] = true
 			}
 		}
-		fmt.Fprintf(&b, "    %s {\n", mermaidName(label(s, t)))
+		fmt.Fprintf(&b, "    %s {\n", mermaidName(Label(s, t)))
 		for _, c := range t.Columns {
 			var keys []string
 			if c.PKPos > 0 {
@@ -73,7 +73,7 @@ func Mermaid(w io.Writer, s *schema.Schema) error {
 				name = strings.Join(k.ChildColumns(), ", ")
 			}
 			fmt.Fprintf(&b, "    %s %s--%s %s : %s\n",
-				mermaidName(label(s, p)), left, right, mermaidName(label(s, t)), mermaidQuote(name))
+				mermaidName(Label(s, p)), left, right, mermaidName(Label(s, t)), mermaidQuote(name))
 		}
 	}
 	_, err := io.WriteString(w, b.String())
