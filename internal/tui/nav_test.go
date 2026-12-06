@@ -27,7 +27,7 @@ func press(m tea.Model, keys string) tea.Model {
 
 // titleLine is the top border of the right pane.
 func titleLine(m tea.Model) string {
-	return strings.Split(plain(m), "\n")[1]
+	return strings.Split(plain(m), "\n")[0]
 }
 
 func footer(m tea.Model) string {

@@ -1,8 +1,8 @@
- dovetail  ·  connections                                                                                               
 ┏━ Saved connections 3 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃ ▶ local                postgres://bob@localhost/app                                                                  ┃
 ┃   vault                postgres://bob@db.example.com/prod  [password command]                                        ┃
 ┃   scratch              /tmp/scratch.db                                                                               ┃
+┃                                                                                                                      ┃
 ┃                                                                                                                      ┃
 ┃                                                                                                                      ┃
 ┃                                                                                                                      ┃
@@ -27,4 +27,4 @@
 ┃                                                                                                                      ┃
 ┃                                                                                                                      ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- tab next field  enter next / save  esc cancel                                                                          
+ tab next field  enter next / save  esc cancel                                                   dovetail · connections 

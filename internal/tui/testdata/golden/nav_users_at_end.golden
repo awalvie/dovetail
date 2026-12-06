@@ -1,4 +1,3 @@
- dovetail  ·  test.db                                                                                                   
 ┌─ Tables  1-33/36 ────────┐┏━ refunds → payments → invoices → orders → users  1 parent · 16 children ━━━━━━━━━━━━━━━━━┓
 │ / filter                 │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
@@ -35,6 +34,7 @@
 │   user_profiles          │┃                                                                                          ┃
 │   user_roles             │┃                                                                                          ┃
 │ ▶ users             [16] │┃                                                                                          ┃
+│ ▾ isolated               │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- h/j/k/l select  t tables  esc back  / filter  x impact  c detail  [ hide list  v canvas  space menu  ? help  q quit
+ h/j/k/l select  t tables  esc back  / filter  x impact  c detail  space menu  ? help  q quit        dovetail · test.db 

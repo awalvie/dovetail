@@ -1,5 +1,4 @@
- dovetail  ·  test.db                                                                               
-┌─ Tables 1/36 ────────────┐┏━ users  1 parent · 16 children · Delete impact 1-20/33 ━━━━━━━━━━━━━━┓
+┌─ Tables 1/36 ────────────┐┏━ users  1 parent · 16 children · Delete impact 1-21/33 ━━━━━━━━━━━━━━┓
 │ / users                  │┃ users                                                                ┃
 │                          │┃   removes      addresses (user_id)                                   ┃
 │ ▶ users             [16] │┃   may block      orders (billing_address_id)                         ┃
@@ -20,5 +19,6 @@
 │                          │┃   may block    messages (recipient_id)                               ┃
 │                          │┃   may block    messages (sender_id)                                  ┃
 │                          │┃   may block    orders (buyer_id)                                     ┃
+│                          │┃   may block    products (created_by_id)                              ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- j/k scroll  t tables  esc close  / filter  [ hide list  v canvas  space menu  ? help
+ j/k scroll  t tables  esc close  / filter  v canvas  space menu  ? help         dovetail · test.db 

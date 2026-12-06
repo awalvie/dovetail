@@ -1,5 +1,4 @@
- dovetail  ·  test.db                                                                                                   
-┌─ Tables  1-24/36 ────────┐┌─ Canvas  1 parent · 1 child ─────────────────────────────────────────────────────────────┐
+┌─ Tables  1-25/36 ────────┐┌─ Canvas  1 parent · 1 child ─────────────────────────────────────────────────────────────┐
 │ / filter                 ││                                                                                          │
 │                          ││                                                                                  ┌─┐     │
 │ ▶ addresses              ││                                                                                  │ │     │
@@ -26,6 +25,7 @@
 │   role_permissions       ││    │                         │                                                   │       │
 │   roles                  ││    │                         │                                                   │       │
 │   seller_revenue  [view] ││    │                         │                                                   └───────│
+│   sellers                ││    │                         │                                                           │
 │                          ││    │                         │                                                           │
 └──────────────────────────┘│    │                         │                                                           │
 ┏━ Neighbours ━━━━━━━━━━━━━┓│    │                         │                                                           │
@@ -33,4 +33,4 @@
 ┃   ↓ orders            ×2 ┃│    │                         │                                                           │
 ┃                          ┃│    │                         │                                                           │
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└─────────────────────────────────────────────▾────────────────────────────────────────────┘
- j/k move  enter focus  / filter  tab pane  esc back  space menu  ? help
+ j/k move  enter focus  / filter  tab pane  esc back  space menu  ? help                             dovetail · test.db 

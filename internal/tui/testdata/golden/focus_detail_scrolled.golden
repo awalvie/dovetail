@@ -1,5 +1,4 @@
- dovetail  ·  test.db                                                                               
-┌─ Tables 1/36 ────────────┐┏━ users  1 parent · 16 children · 11-30/42 ━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┌─ Tables 1/36 ────────────┐┏━ users  1 parent · 16 children · 11-31/42 ━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 │ / users                  │┃   created_at       TEXT                                              ┃
 │                          │┃   deleted_at       TEXT     ?                                        ┃
 │ ▶ users             [16] │┃                                                                      ┃
@@ -20,5 +19,6 @@
 │                          │┃   id       carts (user_id)            CASCADE                        ┃
 │                          │┃   id       comments (author_id)       NO ACTION                      ┃
 │                          │┃   id       employees (user_id)        NO ACTION        one-to-one    ┃
+│                          │┃   id       events (actor_id)          NO ACTION                      ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- j/k scroll  t tables  esc clear  / filter  x impact  c diagram  space menu  ? help  q quit
+ j/k scroll  t tables  esc clear  / filter  x impact  c diagram  ? help  q quit  dovetail · test.db 

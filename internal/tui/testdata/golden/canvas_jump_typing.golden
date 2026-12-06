@@ -1,7 +1,7 @@
- dovetail  ·  test.db                                                                                                   
-┌─ Tables  8-34/36 ────────┐┏━ Canvas  0 parents · 0 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━▴━━━━━━━━━━━━━━━━━━━━━┓
+┌─ Tables  7-34/36 ────────┐┏━ Canvas  0 parents · 0 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━▴━━━━━━━━━━━━━━━━━━━━━┓
 │ / filter                 │┃                                         │                         │                      ┃
 │                          │┃                                         │                         │                      ┃
+│   comments               │┃                                         │                         │                      ┃
 │   employees              │┃                                         │                         │                      ┃
 │   events                 │┃                                         │                         │                      ┃
 │   invoices               │┃                                         │                         │                      ┃
@@ -17,8 +17,8 @@
 │   refunds                │┃               ┌───────────┘                                       │                      ┃
 │   reviews                │┃               │┌──────────────────────────────────────────────────┼──────────────────────┃
 │   role_permissions       │┃               ││                                                  └──────────────────────┃
-│   roles                  │┃               ││                                                                         ┃
-│   seller_revenue  [view] │┃   ┌─ refunds ───┐                                                                        ▸
+│   roles                  │┃               ││                                                                         ▸
+│   seller_revenue  [view] │┃   ┌─ refunds ───┐                                                                        ┃
 │   sellers                │┃   └─────────────┘                                                                        ┃
 │   shipment_items         │┃                                                                                          ┃
 │   shipments              │┃                                                                                          ┃
@@ -37,4 +37,4 @@
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━▾━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- / LegacyImport_   enter keep  esc cancel
+ / LegacyImport_   enter keep  esc cancel                                                            dovetail · test.db 

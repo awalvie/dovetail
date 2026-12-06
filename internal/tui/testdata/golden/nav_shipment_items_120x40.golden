@@ -1,4 +1,3 @@
- dovetail  ·  test.db                                                                                                   
 ┌─ Tables 1/36 ────────────┐┏━ shipment_items  2 parents · 0 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 │ / shipment_items         │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
@@ -36,5 +35,6 @@
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- h/j/k/l select  t tables  esc clear  / filter  x impact  c detail  [ hide list  v canvas  space menu  ? help  q quit
+ h/j/k/l select  t tables  esc clear  / filter  x impact  c detail  space menu  ? help  q quit       dovetail · test.db 

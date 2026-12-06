@@ -1,30 +1,29 @@
- dovetail  ·  test.db                                                                                                   
-┌─ Tables  16-36/36 ───────┐┏━ addresses → orders → users  1 parent · 16 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┌─ Tables  15-36/36 ───────┐┏━ addresses → orders → users  1 parent · 16 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 │ / filter                 │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
+│   payouts                │┃                                                                                          ┃
 │   permissions            │┃                                                                                          ┃
 │   product_tags           │┃                                                                                          ┃
 │   product_variants       │┃                                                                                          ┃
 │   products               │┃                                                                                          ┃
 │   refunds                │┃                                                                                          ┃
-│   reviews                │┃                                                                                          ┃
-│   role_permissions       │┃ ┌─ teams ┐   ┌─ users ───────────────────────────┐     ┌─ children 16 ─────────────────┐ ┃
-│   roles                  │┃ │ PK id  │─┐ │ PK id              INTEGER        │──┬──│ addresses   user_id   removes │ ┃
-│   seller_revenue  [view] │┃ └────────┘ │ │    email           TEXT    uniq   │  ├──│ api_keys    user_id   removes │ ┃
-│   sellers                │┃            │ │    display_name    TEXT           │  ├──│ carts       user_id…  removes │ ┃
-│   shipment_items         │┃            └─│ FK primary_team_id bigint       ? │  ├──│ team_memb…  user_id   removes │ ┃
-│   shipments              │┃              │ FK invited_by_id   bigint       ? │  ├──│ user_prof…  user_id…  removes │ ┃
-│   tags                   │┃              │    created_at      TEXT           │  ├──│ user_roles  user_id   removes │ ┃
-│   team_members           │┃              │    deleted_at      TEXT         ? │  ├──│ teams       lead_id…  nulls   │ ┃
-│   teams                  │┃              └───────────────────────────────────┘  ├──│ attachmen…  uploade…  blocks  │ ┃
-│   user_profiles          │┃              ↻ self invited_by_id  nulls            ├──│ comments    author_…  blocks  │ ┃
-│   user_roles             │┃                                                     ├──│ employees   user_id   blocks  │ ┃
-│ ▶ users             [16] │┃                                                     ├──│ events      actor_i…  blocks  │ ┃
-│ ▾ isolated               │┃                                                     ├──│ messages    recipie…  blocks  │ ┃
-│   LegacyImport           │┃                                                     ├──│ messages    sender_…  blocks  │ ┃
-│   feature_flags          │┃                                                     ├──│ orders      buyer_id  blocks  │ ┃
-│   schema_migrations      │┃                                                     ├──│ products    created…  blocks  │ ┃
-│                          │┃                                                     ├──│ products    updated…  blocks  │ ┃
+│   reviews                │┃ ┌─ teams ┐   ┌─ users ───────────────────────────┐     ┌─ children 16 ─────────────────┐ ┃
+│   role_permissions       │┃ │ PK id  │─┐ │ PK id              INTEGER        │──┬──│ addresses   user_id   removes │ ┃
+│   roles                  │┃ └────────┘ │ │    email           TEXT    uniq   │  ├──│ api_keys    user_id   removes │ ┃
+│   seller_revenue  [view] │┃            │ │    display_name    TEXT           │  ├──│ carts       user_id…  removes │ ┃
+│   sellers                │┃            └─│ FK primary_team_id bigint       ? │  ├──│ team_memb…  user_id   removes │ ┃
+│   shipment_items         │┃              │ FK invited_by_id   bigint       ? │  ├──│ user_prof…  user_id…  removes │ ┃
+│   shipments              │┃              │    created_at      TEXT           │  ├──│ user_roles  user_id   removes │ ┃
+│   tags                   │┃              │    deleted_at      TEXT         ? │  ├──│ teams       lead_id…  nulls   │ ┃
+│   team_members           │┃              └───────────────────────────────────┘  ├──│ attachmen…  uploade…  blocks  │ ┃
+│   teams                  │┃              ↻ self invited_by_id  nulls            ├──│ comments    author_…  blocks  │ ┃
+│   user_profiles          │┃                                                     ├──│ employees   user_id   blocks  │ ┃
+│   user_roles             │┃                                                     ├──│ events      actor_i…  blocks  │ ┃
+│ ▶ users             [16] │┃                                                     ├──│ messages    recipie…  blocks  │ ┃
+│ ▾ isolated               │┃                                                     ├──│ messages    sender_…  blocks  │ ┃
+│   LegacyImport           │┃                                                     ├──│ orders      buyer_id  blocks  │ ┃
+│   feature_flags          │┃                                                     ├──│ products    created…  blocks  │ ┃
+│   schema_migrations      │┃                                                     ├──│ products    updated…  blocks  │ ┃
 │                          │┃                                                     ├──│ reviews     author_…  blocks  │ ┃
 │                          │┃                                                     └──│ sellers     owner_id  blocks  │ ┃
 │                          │┃                                                        └───────────────────────────────┘ ┃
@@ -36,5 +35,6 @@
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- h/j/k/l select  t tables  esc back  / filter  x impact  c detail  [ hide list  v canvas  space menu  ? help  q quit
+ h/j/k/l select  t tables  esc back  / filter  x impact  c detail  space menu  ? help  q quit        dovetail · test.db 

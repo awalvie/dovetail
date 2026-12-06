@@ -90,8 +90,7 @@ func (m *Model) screen() string {
 	case overlayMenu:
 		body = m.over(body, m.menuBox())
 	}
-	top := m.fit(m.st.paint(m.st.bold, " dovetail")+m.st.paint(m.st.dim, "  "+m.g.hubSep()+"  "+m.title), m.w)
-	return top + "\n" + strings.Join(body, "\n") + "\n" + m.footer()
+	return strings.Join(body, "\n") + "\n" + m.footer()
 }
 
 // selfMark is the mark of a table that refers to itself.
@@ -373,7 +372,8 @@ func (m *Model) fitHints(hs, tail []hint) string {
 		return w
 	}
 	all := func() []hint { return append(append([]hint(nil), hs...), tail...) }
-	for width(all()) > m.w && len(hs) > 0 {
+	room := m.w - 2 - ansi.StringWidth(m.brand(m.title)) // hints drop to leave room for the brand
+	for width(all()) > room && len(hs) > 0 {
 		drop := 0
 		for i, h := range hs {
 			if h.drop >= hs[drop].drop {
@@ -389,7 +389,7 @@ func (m *Model) fitHints(hs, tail []hint) string {
 		}
 		out += m.st.paint(m.st.bold, h.key) + " " + m.st.paint(m.st.dim, h.what)
 	}
-	return ansi.Truncate(out, m.w, "")
+	return m.withBrand(ansi.Truncate(out, m.w, ""), m.title)
 }
 
 // canvasHints are the hints of the canvas screen: the keys of the pane

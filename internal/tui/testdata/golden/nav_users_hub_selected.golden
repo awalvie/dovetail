@@ -1,8 +1,8 @@
- dovetail  ·  test.db                                                                                                   
 ┌─ Tables 1/36 ────────────┐┏━ users  1 parent · 16 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 │ / users                  │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
 │ ▶ users             [16] │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
@@ -37,4 +37,4 @@
 │                          │┃                                                                                          ┃
 │                          │┃ team_members.user_id → users.id  ON DELETE CASCADE                                       ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- h/j/k/l select  enter go to  t tables  esc clear  / filter  x impact  c detail  v canvas  space menu  ? help  q quit
+ h/j/k/l select  enter go to  t tables  esc clear  / filter  x impact  c detail  ? help  q quit      dovetail · test.db 

@@ -1,8 +1,7 @@
- dovetail  ·  test.db                                                                                                   
 ┏━ Tables  1-33/36 ━━━━━━━━┓┌─ addresses  1 parent · 1 child ──────────────────────────────────────────────────────────┐
 ┃ / filter                 ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
-┃ ▶ addresses      ╭─ Keyboard Shortcuts ───────────────────────────────────────────────── 1-28/57 ─╮                  │
+┃ ▶ addresses      ╭─ Keyboard Shortcuts ───────────────────────────────────────────────── 1-29/57 ─╮                  │
 ┃   api_keys       │                                                                                │                  │
 ┃   attachments    │  TABLE LIST                                                                    │                  │
 ┃   cart_items     │  ──────────────────────────────────────────────────────────────                │                  │
@@ -13,11 +12,11 @@
 ┃   events         │      <esc>          - Clear the filter                                         │                  │
 ┃   invoices       │                                                                                │                  │
 ┃   messages       │  GLOBAL                                                                        │                  │
-┃   order_items    │  ──────────────────────────────────────────────────────────────                │2 ──────────────┐ │
-┃   orders         │      <esc>          - Back: close, clear, leave                                │g_address_id    │ │
-┃   payments       │      <backspace>    - Same as <esc>                                            │ng_address_id ? │ │
-┃   payouts        │      <tab>          - Next pane                                                │────────────────┘ │
-┃   permissions    │      v              - Switch table view / canvas                               │                  │
+┃   order_items    │  ──────────────────────────────────────────────────────────────                │                  │
+┃   orders         │      <esc>          - Back: close, clear, leave                                │2 ──────────────┐ │
+┃   payments       │      <backspace>    - Same as <esc>                                            │g_address_id    │ │
+┃   payouts        │      <tab>          - Next pane                                                │ng_address_id ? │ │
+┃   permissions    │      v              - Switch table view / canvas                               │────────────────┘ │
 ┃   product_tags   │      <space>        - Command menu                                             │                  │
 ┃   product_variant│      ?              - Show this help                                           │                  │
 ┃   products       │      q              - Quit (top level)                                         │                  │
@@ -32,9 +31,10 @@
 ┃   tags           │                                                                                │                  │
 ┃   team_members   │  DIAGRAM                                                                       │                  │
 ┃   teams          │  ──────────────────────────────────────────────────────────────                │                  │
-┃   user_profiles  │                                                                                │                  │
-┃   user_roles     ╰────────────────────────────────────────────────────── / search · <esc> close ──╯                  │
-┃   users             [16] ┃│                                                                                          │
+┃   user_profiles  │      h j k l        - Select a neighbour                                       │                  │
+┃   user_roles     │                                                                                │                  │
+┃   users          ╰────────────────────────────────────────────────────── / search · <esc> close ──╯                  │
+┃ ▾ isolated               ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
- j/k scroll  / search  esc close
+ j/k scroll  / search  esc close                                                                     dovetail · test.db 

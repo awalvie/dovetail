@@ -45,7 +45,7 @@ func TestFooterKeepsHelpAndQuit(t *testing.T) {
 		"filter":  press(onTable(s, a, 80, 24, "orders"), "d"),
 	} {
 		f := footer(m)
-		if !strings.HasSuffix(f, "? help  q quit") || len([]rune(f)) > 80 {
+		if !strings.Contains(f, "? help  q quit") || !strings.HasSuffix(f, "dovetail · test.db ") || len([]rune(f)) > 80 {
 			t.Errorf("%s: footer %q", name, f)
 		}
 	}

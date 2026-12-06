@@ -1,5 +1,4 @@
- dovetail  ·  test.db                                                           
-┏━ Tables  1-12/36 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┏━ Tables  1-13/36 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃ / filter                                                                     ┃
 ┃                                                                              ┃
 ┃ ▶ addresses                                                                  ┃
@@ -14,6 +13,7 @@
 ┃   invoices                                                                   ┃
 ┃   messages                                                                   ┃
 ┃   order_items                                                                ┃
+┃   orders                                                                     ┃
 ┃                                                                              ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 ┌─ Neighbours  ↑ parent ↓ child ───────────────────────────────────────────────┐
@@ -21,4 +21,4 @@
 │   ↓ orders                                                                ×2 │
 │                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
- j/k move  enter canvas  / filter  tab pane  esc back  space menu  ? help
+ j/k move  enter canvas  tab pane  esc back  ? help          dovetail · test.db 

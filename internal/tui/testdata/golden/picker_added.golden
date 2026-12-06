@@ -1,4 +1,3 @@
- dovetail  ·  connections                                                                                               
 ┏━ Saved connections 4 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃   local                postgres://bob@localhost/app                                                                  ┃
 ┃   vault                postgres://bob@db.example.com/prod  [password command]                                        ┃
@@ -25,6 +24,7 @@
 ┃                                                                                                                      ┃
 ┃                                                                                                                      ┃
 ┃                                                                                                                      ┃
+┃                                                                                                                      ┃
 ┃ Saved "prod". The password is not saved.                                                                             ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- j/k move  enter open  a add  e edit  d delete  q quit                                                                  
+ j/k move  enter open  a add  e edit  d delete  q quit                                           dovetail · connections 

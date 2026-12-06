@@ -220,7 +220,6 @@ func (p picker) view() string {
 	if p.w < minW || p.h < minH {
 		return p.tooSmallText()
 	}
-	top := p.fit(p.st.paint(p.st.bold, " dovetail")+p.st.paint(p.st.dim, "  "+p.g.hubSep()+"  connections"), p.w)
 	bh := p.bodyHeight()
 	var lines []string
 	if len(p.list) == 0 {
@@ -270,7 +269,7 @@ func (p picker) view() string {
 			"The database itself is not touched.",
 		}))
 	}
-	return top + "\n" + strings.Join(body, "\n") + "\n" + p.footer()
+	return strings.Join(body, "\n") + "\n" + p.footer()
 }
 
 func (p picker) noteText() string {
@@ -334,5 +333,5 @@ func (p picker) footer() string {
 		}
 		out += p.st.paint(p.st.bold, h.key) + " " + p.st.paint(p.st.dim, h.what)
 	}
-	return p.fit(out, p.w)
+	return p.withBrand(out, "connections")
 }

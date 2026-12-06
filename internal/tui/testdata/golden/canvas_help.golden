@@ -1,8 +1,7 @@
- dovetail  ·  test.db                                                                                                   
-┌─ Tables  1-28/36 ────────┐┏━ Canvas  1 parent · 1 child ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┌─ Tables  1-29/36 ────────┐┏━ Canvas  1 parent · 1 child ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 │ / filter                 │┃                                                                                          ┃
 │                          │┃                                                                                  ┌─┐     ┃
-│ ▶ addresses      ╭─ Keyboard Shortcuts ───────────────────────────────────────────────── 1-28/47 ─╮          │ │     ┃
+│ ▶ addresses      ╭─ Keyboard Shortcuts ───────────────────────────────────────────────── 1-29/47 ─╮          │ │     ┃
 │   api_keys       │                                                                                │─ users ───┐│     ┃
 │   attachments    │  CANVAS                                                                        │─ ~3 rows ─┘├↻┐   ┃
 │   cart_items     │  ──────────────────────────────────────────────────────────────                ││││││    ││ ├─┘   ┃
@@ -30,11 +29,12 @@
 │   shipment_items │      j / k          - Move down / up                                           │                  ┃
 │   shipments      │      <enter> / l    - Focus the table on the canvas                            │                  ┃
 │   tags           │      /              - Filter the list (the canvas stays)                       │                  ┃
-│                  │                                                                                │                  ┃
-└──────────────────│  MOUSE                                                                         │                  ┃
+│   team_members   │                                                                                │                  ┃
+│                  │  MOUSE                                                                         │                  ┃
+└──────────────────│  ──────────────────────────────────────────────────────────────                │                  ┃
 ┌─ Neighbours ─────│                                                                                │                  ┃
 │   ↑ users        ╰────────────────────────────────────────────────────── / search · <esc> close ──╯                  ┃
-│   ↓ orders            ×2 │┃    │                         │                                                           ┃
-│                          │┃s ───┐                        │                                                           ┃
+│   ↓ orders            ×2 │┃s ───┐                        │                                                           ┃
+│                          │┃─────┘─↻┐                     │                                                           ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━▾━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- j/k scroll  / search  esc close
+ j/k scroll  / search  esc close                                                                     dovetail · test.db 

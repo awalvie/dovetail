@@ -1,5 +1,4 @@
- dovetail  ·  test.db                                                           
-┏━ Tables  1-23/36 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┏━ Tables  1-24/36 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃ / filter                                                                     ┃
 ┃                                                                              ┃
 ┃ ▶ addresses                                                                  ┃
@@ -25,6 +24,7 @@
 ┃   reviews                                                                    ┃
 ┃   role_permissions                                                           ┃
 ┃   roles                                                                      ┃
+┃   seller_revenue                                                      [view] ┃
 ┃                                                                              ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- j/k move  d diagram  / filter  x impact  c detail  space menu  ? help  q quit
+ j/k move  d diagram  / filter  x impact  ? help  q quit     dovetail · test.db 

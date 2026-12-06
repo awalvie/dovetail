@@ -1,10 +1,10 @@
- dovetail  ·  test.db                                                                                                   
 ┏━ Tables 2 ━━━━━━━━━━━━━━━┓┌─ a  0 parents · 0 children ──────────────────────────────────────────────────────────────┐
 ┃ / filter                 ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┃ ▾ isolated               ┃│                                                                                          │
 ┃ ▶ a                      ┃│                                                                                          │
 ┃   b                      ┃│                                                                                          │
+┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
@@ -27,4 +27,4 @@
 ┃                          ┃│                                                                                          │
 ┃ No foreign keys.         ┃│                                                                                          │
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
- j/k move  d diagram  / filter  x impact  c detail  [ hide list  v canvas  space menu  ? help  q quit
+ j/k move  d diagram  / filter  x impact  c detail  v canvas  space menu  ? help  q quit             dovetail · test.db 

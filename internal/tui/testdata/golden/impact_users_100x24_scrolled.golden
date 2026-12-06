@@ -1,8 +1,8 @@
- dovetail  ·  test.db                                                                               
-┌─ Tables 1/36 ────────────┐┏━ users  1 parent · 16 children · Delete impact 14-33/33 ━━━━━━━━━━━━━┓
-│ / users                  │┃   may block    attachments (uploader_id)                             ┃
-│                          │┃   may block    comments (author_id)                                  ┃
-│ ▶ users             [16] │┃   may block    employees (user_id)                                   ┃
+┌─ Tables 1/36 ────────────┐┏━ users  1 parent · 16 children · Delete impact 13-33/33 ━━━━━━━━━━━━━┓
+│ / users                  │┃   nulls        users (invited_by_id)                                 ┃
+│                          │┃   may block    attachments (uploader_id)                             ┃
+│ ▶ users             [16] │┃   may block    comments (author_id)                                  ┃
+│                          │┃   may block    employees (user_id)                                   ┃
 │                          │┃   may block    events (actor_id)                                     ┃
 │                          │┃   may block    messages (recipient_id)                               ┃
 │                          │┃   may block    messages (sender_id)                                  ┃
@@ -21,4 +21,4 @@
 │                          │┃ PRAGMA foreign_keys = ON. It is off by default, so your app may not  ┃
 │                          │┃ follow these rules.                                                  ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- j/k scroll  t tables  esc close  / filter  [ hide list  v canvas  space menu  ? help
+ j/k scroll  t tables  esc close  / filter  v canvas  space menu  ? help         dovetail · test.db 

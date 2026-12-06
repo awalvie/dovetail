@@ -1,4 +1,3 @@
- dovetail  ·  test.db                                                                    
 ┏━ users  1 parent · 16 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃                                                                                       ┃
 ┃                                                                                       ┃
@@ -26,5 +25,6 @@
 ┃                                                                                       ┃
 ┃                                                                                       ┃
 ┃                                                                                       ┃
+┃                                                                                       ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- h/j/k/l select  esc clear  / filter  x impact  c detail  space menu  ? help  q quit
+ h/j/k/l select  esc clear  / filter  x impact  ? help  q quit        dovetail · test.db 

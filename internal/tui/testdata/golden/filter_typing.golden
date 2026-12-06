@@ -1,9 +1,9 @@
- dovetail  ·  test.db                                                                                                   
 ┏━ Tables 2/36 ━━━━━━━━━━━━┓┌─ order_items  2 parents · 1 child ───────────────────────────────────────────────────────┐
 ┃ / ord                    ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┃ ▶ order_items            ┃│                                                                                          │
 ┃   orders                 ┃│                                                                                          │
+┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
@@ -37,4 +37,4 @@
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
- type filter  up/down move  enter keep  esc clear
+ type filter  up/down move  enter keep  esc clear                                                    dovetail · test.db 

@@ -60,9 +60,25 @@ func (r *renderer) box(title string, lines []string, w, h int, focused bool) []s
 	return append(out, paint(bc.BL+strings.Repeat(bc.H, iw)+bc.BR))
 }
 
-// bodyHeight is the height of the panes: the screen less the title bar
-// and the footer.
-func (r *renderer) bodyHeight() int { return r.h - 2 }
+// bodyHeight is the height of the panes: the screen less the footer.
+func (r *renderer) bodyHeight() int { return r.h - 1 }
+
+// brand is the dim name at the right end of the footer: dovetail and
+// what it shows.
+func (r *renderer) brand(what string) string {
+	return "dovetail " + r.g.hubSep() + " " + what + " "
+}
+
+// withBrand puts the brand at the right end of a footer line, when it
+// fits after the hints with two spaces between.
+func (r *renderer) withBrand(line, what string) string {
+	b := r.brand(what)
+	lw, bw := ansi.StringWidth(line), ansi.StringWidth(b)
+	if lw+2+bw > r.w {
+		return r.fit(line, r.w)
+	}
+	return line + strings.Repeat(" ", r.w-lw-bw) + r.st.paint(r.st.dim, b)
+}
 
 // over draws box lines on top of the body, centred.
 func (r *renderer) over(body, box []string) []string {

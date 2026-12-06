@@ -1,5 +1,4 @@
- dovetail  ·  test.db                                                                               
-┌─ Tables 1/36 ────────────┐┏━ users  1 parent · 16 children · 1-20/42 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┌─ Tables 1/36 ────────────┐┏━ users  1 parent · 16 children · 1-21/42 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 │ / users                  │┃ Table                                                                ┃
 │                          │┃   table, rows ~3                                                     ┃
 │ ▶ users             [16] │┃                                                                      ┃
@@ -20,5 +19,6 @@
 │                          │┃ Parents                                                              ┃
 │                          │┃   COLUMNS          TABLE       ON DELETE  ROWS  NOTES                ┃
 │                          │┃   primary_team_id  teams (id)  NO ACTION                             ┃
+│                          │┃   invited_by_id    users (id)  SET NULL   ~3                         ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- j/k scroll  t tables  esc clear  / filter  x impact  c diagram  space menu  ? help  q quit
+ j/k scroll  t tables  esc clear  / filter  x impact  c diagram  ? help  q quit  dovetail · test.db 

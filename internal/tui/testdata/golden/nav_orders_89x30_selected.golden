@@ -1,5 +1,5 @@
- dovetail  ·  test.db                                                                    
 ┏━ orders → messages  3 parents · 0 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃                                                                                       ┃
 ┃                                                                                       ┃
 ┃                                                                                       ┃
 ┃                                                                                       ┃
@@ -27,4 +27,4 @@
 ┃                                                                                       ┃
 ┃                                                                                       ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- h/j/k/l select  esc back  / filter  x impact  c detail  space menu  ? help  q quit
+ h/j/k/l select  esc back  / filter  x impact  ? help  q quit         dovetail · test.db 

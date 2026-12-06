@@ -1,4 +1,3 @@
- dovetail  -  test.db                                                                                                   
 #= Tables  1-33/36 ========#+- addresses  1 parent - 1 child ----------------------------------------------------------+
 # / filter                 #|                                                                                          |
 #                          #|                                                                                          |
@@ -13,16 +12,16 @@
 #   events                 #|                                                                                          |
 #   invoices               #|                                                                                          |
 #   messages               #|                                                                                          |
-#   order_items            #| +- users +           #= addresses ==============#           +- orders x2 --------------+ |
-#   orders                 #| | PK id  |-removes-+ # PK id          INTEGER   #--+-blocks-| FK billing_address_id    | |
-#   payments               #| +--------+         +-# FK user_id     bigint    #  +-blocks-| FK shipping_address_id ? | |
-#   payouts                #|                      #    line1       TEXT      #           +--------------------------+ |
-#   permissions            #|                      #    line2       TEXT    ? #                                        |
-#   product_tags           #|                      #    postal_code TEXT      #                                        |
-#   product_variants       #|                      #    city        TEXT      #                                        |
-#   products               #|                      #    country     char(2)   #                                        |
-#   refunds                #|                      #==========================#                                        |
-#   reviews                #|                                                                                          |
+#   order_items            #|                                                                                          |
+#   orders                 #| +- users +           #= addresses ==============#           +- orders x2 --------------+ |
+#   payments               #| | PK id  |-removes-+ # PK id          INTEGER   #--+-blocks-| FK billing_address_id    | |
+#   payouts                #| +--------+         +-# FK user_id     bigint    #  +-blocks-| FK shipping_address_id ? | |
+#   permissions            #|                      #    line1       TEXT      #           +--------------------------+ |
+#   product_tags           #|                      #    line2       TEXT    ? #                                        |
+#   product_variants       #|                      #    postal_code TEXT      #                                        |
+#   products               #|                      #    city        TEXT      #                                        |
+#   refunds                #|                      #    country     char(2)   #                                        |
+#   reviews                #|                      #==========================#                                        |
 #   role_permissions       #|                                                                                          |
 #   roles                  #|                                                                                          |
 #   seller_revenue  [view] #|                                                                                          |
@@ -35,6 +34,7 @@
 #   user_profiles          #|                                                                                          |
 #   user_roles             #|                                                                                          |
 #   users             [16] #|                                                                                          |
+# v isolated               #|                                                                                          |
 #                          #|                                                                                          |
 #==========================#+------------------------------------------------------------------------------------------+
- j/k move  d diagram  / filter  x impact  c detail  [ hide list  v canvas  space menu  ? help  q quit
+ j/k move  d diagram  / filter  x impact  c detail  v canvas  space menu  ? help  q quit             dovetail - test.db 

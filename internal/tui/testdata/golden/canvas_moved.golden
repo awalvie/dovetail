@@ -1,5 +1,4 @@
- dovetail  ·  test.db                                                                                                   
-┌─ Tables  1-24/36 ────────┐┏━ Canvas  4 parents · 4 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┌─ Tables  1-25/36 ────────┐┏━ Canvas  4 parents · 4 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 │ / filter                 │┃                                                                                          ┃
 │                          │┃                                                                                  ┌─┐     ┃
 │   addresses              │┃                                                                                  │ │     ┃
@@ -26,6 +25,7 @@
 │   role_permissions       │┃    │                                                                  │         ││       ┃
 │   roles                  │┃    │                                                                  │         ││       ┃
 │   seller_revenue  [view] │┃    │                                                                  │         │└───────┃
+│   sellers                │┃    │                                                                  │         │        ┃
 │                          │┃    │                                                                  │         │        ┃
 └──────────────────────────┘┃    │                                                                  │         │        ┃
 ┌─ Neighbours ─────────────┐┃    │                                                                  │         │        ┃
@@ -34,7 +34,7 @@
 │   ↑ users                │┃    │                                                                  │         │        ┃
 │   ↓ invoices             │┃    │                                                                  │         │        ┃
 │   ↓ messages             │┃    │                                                                  │         │        ┃
-│   ↓ order_items          │┃    │                                                                  │         │        ┃
-│   ↓ shipments            │┃s ───┐                                                                 │         │        ┃
+│   ↓ order_items          │┃s ───┐                                                                 │         │        ┃
+│   ↓ shipments            │┃─────┘─↻┐                                                              │         │        ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━+1 ▾━┛
- h/j/k/l move  H/J/K/L pan  0 centre  / jump  enter open  x impact  c detail  tab pane  esc back  space menu  ? help
+ h/j/k/l move  H/J/K/L pan  0 centre  / jump  enter open  x impact  tab pane  esc back  ? help       dovetail · test.db 

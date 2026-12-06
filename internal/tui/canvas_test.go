@@ -194,8 +194,8 @@ func TestTableMouse(t *testing.T) {
 		t.Fatal("wheel did not move the cursor")
 	}
 	golden.Assert(t, "list_wheel", plain(w))
-	c, _ := m.Update(tea.MouseClickMsg{Button: tea.MouseLeft, X: 5, Y: 8})
-	c, _ = c.Update(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: 5, Y: 8})
+	c, _ := m.Update(tea.MouseClickMsg{Button: tea.MouseLeft, X: 5, Y: 7})
+	c, _ = c.Update(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: 5, Y: 7})
 	golden.Assert(t, "list_click", plain(c))
 	if plain(c) == plain(m) {
 		t.Fatal("click did not select")
@@ -295,8 +295,8 @@ func TestCanvasFilterKeepsCanvas(t *testing.T) {
 func TestCanvasClickLists(t *testing.T) {
 	s := loadSQLite(t)
 	m := open(s, colorprofile.ANSI, 120, 36, "v")
-	c, _ := m.Update(tea.MouseClickMsg{Button: tea.MouseLeft, X: 5, Y: 8})
-	c, _ = c.Update(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: 5, Y: 8})
+	c, _ := m.Update(tea.MouseClickMsg{Button: tea.MouseLeft, X: 5, Y: 7})
+	c, _ = c.Update(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: 5, Y: 7})
 	if title(c) == title(m) || !strings.Contains(footer(c), "enter canvas") {
 		t.Fatalf("click in Tables: %q", footer(c))
 	}

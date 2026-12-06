@@ -230,7 +230,7 @@ func (m *Model) cyclePane() {
 // leftMouse does a wheel turn or a click in the left pane of the canvas
 // screen. y is the screen row.
 func (m *Model) leftMouse(wheel int, click bool, y int) {
-	top := m.bodyHeight() - m.nbHeight() + 1 // first row of the Neighbours box
+	top := m.bodyHeight() - m.nbHeight() // first row of the Neighbours box
 	switch {
 	case !click && y >= top:
 		m.nbMove(wheel)

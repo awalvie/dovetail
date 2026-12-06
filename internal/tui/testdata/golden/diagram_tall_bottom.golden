@@ -1,9 +1,9 @@
- dovetail  ·  test.db                                                                               
-┌─ Tables 1 ───────────────┐┏━ tall  0 parents · 0 children · 25-44/44 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-│ / filter                 │┃                              │ col_22 │                              ┃
-│                          │┃                              │ col_23 │                              ┃
-│ ▾ isolated               │┃                              │ col_24 │                              ┃
-│ ▶ tall                   │┃                              │ col_25 │                              ┃
+┌─ Tables 1 ───────────────┐┏━ tall  0 parents · 0 children · 24-44/44 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+│ / filter                 │┃                              │ col_21 │                              ┃
+│                          │┃                              │ col_22 │                              ┃
+│ ▾ isolated               │┃                              │ col_23 │                              ┃
+│ ▶ tall                   │┃                              │ col_24 │                              ┃
+│                          │┃                              │ col_25 │                              ┃
 │                          │┃                              │ col_26 │                              ┃
 │                          │┃                              │ col_27 │                              ┃
 │                          │┃                              │ col_28 │                              ┃
@@ -21,4 +21,4 @@
 │                          │┃                              └────────┘                              ┃
 │ No foreign keys.         │┃                                                                      ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- h/j/k/l select  t tables  / filter  x impact  c detail  v canvas  space menu  ? help  q quit
+ h/j/k/l select  t tables  / filter  x impact  c detail  ? help  q quit          dovetail · test.db 

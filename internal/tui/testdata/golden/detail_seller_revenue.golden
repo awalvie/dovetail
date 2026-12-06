@@ -1,4 +1,3 @@
- dovetail  ·  test.db                                                                                                   
 ┏━ Tables 1/36 ━━━━━━━━━━━━┓┌─ seller_revenue  view ───────────────────────────────────────────────────────────────────┐
 ┃ / seller_revenue         ┃│ Table                                                                                    │
 ┃                          ┃│   view                                                                                   │
@@ -36,5 +35,6 @@
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
- j/k move  d detail  esc clear  / filter  x impact  c diagram  [ hide list  v canvas  space menu  ? help  q quit
+ j/k move  d detail  esc clear  / filter  x impact  c diagram  v canvas  space menu  ? help  q quit  dovetail · test.db 

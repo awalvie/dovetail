@@ -1,5 +1,4 @@
- dovetail  ·  test.db                                                           
-┏━ Tables  1-17/36 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┏━ Tables  1-18/36 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃ / filter                                                                     ┃
 ┃                                                                              ┃
 ┃ ▶ addresses                                                                  ┃
@@ -19,6 +18,7 @@
 ┃   payouts                                                                    ┃
 ┃   permissions                                                                ┃
 ┃   product_tags                                                               ┃
+┃   product_variants                                                           ┃
 ┃                                                                              ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- j/k move  d diagram  / filter  x impact  c detail  space menu  ? help  q quit
+ j/k move  d diagram  / filter  x impact  ? help  q quit     dovetail · test.db 

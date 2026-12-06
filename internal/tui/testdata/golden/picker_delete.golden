@@ -1,4 +1,3 @@
- dovetail  ·  connections                                                                                               
 ┏━ Saved connections 3 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃   local                postgres://bob@localhost/app                                                                  ┃
 ┃ ▶ vault                postgres://bob@db.example.com/prod  [password command]                                        ┃
@@ -26,5 +25,6 @@
 ┃                                                                                                                      ┃
 ┃                                                                                                                      ┃
 ┃                                                                                                                      ┃
+┃                                                                                                                      ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- y delete  n keep                                                                                                       
+ y delete  n keep                                                                                dovetail · connections 

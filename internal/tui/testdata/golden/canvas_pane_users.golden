@@ -1,4 +1,3 @@
- dovetail  ·  test.db                                                                                                   
 ┌─ Tables  18-33/36 ───────┐┏━ Canvas  1 parent · 16 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 │ / filter                 │┃                                                                                          ┃
 │                          │┃                                                 ┌─┐                                      ┃
@@ -20,7 +19,7 @@
 │ ▶ users             [16] │┃──────────────────────────────────────────┼┼┐  └┼──────────────────────┐             +10 ▸┃
 │                          │┃──────────────────────────────────────────┘││   └──────────────────────┼──────────────────┃
 └──────────────────────────┘┃                                     ┌─ orders ───┐                    │                  ┃
-┌─ Neighbours  1-11/18 ────┐┃                                     └────────────┘                    │                  ┃
+┌─ Neighbours  1-12/18 ────┐┃                                     └────────────┘                    │                  ┃
 │   ↑ teams                │┃                                                 │                     │                  ┃
 │   ↻ users                │┃                                                 │                     │                  ┃
 │   ↓ addresses            │┃                                                 │                     │                  ┃
@@ -32,5 +31,6 @@
 │   ↓ events               │┃                                                                                          ┃
 │   ↓ messages          ×2 │┃                                                                                          ┃
 │   ↓ orders               │┃                                                                                          ┃
+│   ↓ products          ×2 │┃                                                                                          ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- h/j/k/l move  H/J/K/L pan  0 centre  / jump  enter open  x impact  c detail  tab pane  esc back  space menu  ? help
+ h/j/k/l move  H/J/K/L pan  0 centre  / jump  enter open  x impact  tab pane  esc back  ? help       dovetail · test.db 

@@ -1,5 +1,4 @@
- dovetail  ·  test.db                                                                                                   
-┏━ Tables 1/36 ━━━━━━━━━━━━┓┌─ users  1 parent · 16 children · 1-36/42 ────────────────────────────────────────────────┐
+┏━ Tables 1/36 ━━━━━━━━━━━━┓┌─ users  1 parent · 16 children · 1-37/42 ────────────────────────────────────────────────┐
 ┃ / users                  ┃│ Table                                                                                    │
 ┃                          ┃│   table, rows ~3                                                                         │
 ┃ ▶ users             [16] ┃│                                                                                          │
@@ -36,5 +35,6 @@
 ┃                          ┃│   id       orders (buyer_id)          NO ACTION                                          │
 ┃                          ┃│   id       products (created_by_id)   NO ACTION                                          │
 ┃                          ┃│   id       products (updated_by_id)   NO ACTION                                          │
+┃                          ┃│   id       reviews (author_id)        NO ACTION                                          │
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
- j/k move  d detail  esc clear  / filter  x impact  c diagram  [ hide list  v canvas  space menu  ? help  q quit
+ j/k move  d detail  esc clear  / filter  x impact  c diagram  v canvas  space menu  ? help  q quit  dovetail · test.db 

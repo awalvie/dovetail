@@ -92,11 +92,11 @@ func (m *Model) canvasMouse(msg tea.MouseMsg) {
 		if d.moved {
 			return
 		}
-		// The canvas starts one row below the title bar and the border,
-		// and one column in from the border.
-		cx, cy := mo.X-1-off+m.cv.pan.x, mo.Y-2+m.cv.pan.y
+		// The canvas starts one row below the border, and one column in
+		// from the border.
+		cx, cy := mo.X-1-off+m.cv.pan.x, mo.Y-1+m.cv.pan.y
 		vw, vh := m.viewport()
-		if mo.X < 1+off || mo.Y < 2 || mo.X-1-off >= vw || mo.Y-2 >= vh {
+		if mo.X < 1+off || mo.Y < 1 || mo.X-1-off >= vw || mo.Y-1 >= vh {
 			return
 		}
 		if id, ok := m.layout().At(cx, cy); ok {
@@ -148,11 +148,10 @@ func wheelStep(b tea.MouseButton) int {
 // pickRow selects the list row on screen row y. It reports whether the
 // click hit a table.
 func (m *Model) pickRow(y int) bool {
-	// Rows start below the title bar, the border, the filter line
-	// and a blank line.
-	i := m.listTop + y - 4
+	// Rows start below the border, the filter line and a blank line.
+	i := m.listTop + y - 3
 	rows := m.visibleRows()
-	if y < 4 || y-4 >= m.listRowsHeight() || i >= len(rows) || !rows[i].selectable() {
+	if y < 3 || y-3 >= m.listRowsHeight() || i >= len(rows) || !rows[i].selectable() {
 		return false
 	}
 	m.cursor, m.scroll = i, 0
