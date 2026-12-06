@@ -210,10 +210,10 @@ func Layout(s *schema.Schema, t *schema.Table, sel Selection, w, h int, o Option
 			gl = cmL + ntr
 		}
 		if len(P.blocks) > 0 {
-			gl += 1 + pmL + labCells(labL)
+			gl += 1 + pmL + labelArea(labL)
 		}
 		if len(C.blocks) > 0 {
-			gr = 3 + pmR + labCells(labR) + cmR
+			gr = 3 + pmR + labelArea(labR) + cmR
 		}
 		return
 	}

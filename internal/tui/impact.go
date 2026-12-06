@@ -35,7 +35,7 @@ func (m *Model) innerWidth() int {
 // impactLines draws the delete impact of a table, wrapped to the pane.
 func (m *Model) impactLines(t *schema.Table) []string {
 	if t.Kind == schema.KindView || t.Kind == schema.KindMaterializedView {
-		return []string{m.st.do(m.st.dim, "A "+t.Kind.String()+" holds no rows to delete.")}
+		return []string{m.st.paint(m.st.dim, "A "+t.Kind.String()+" holds no rows to delete.")}
 	}
 	var out []string
 	notes := false
@@ -44,9 +44,9 @@ func (m *Model) impactLines(t *schema.Table) []string {
 		for _, w := range wrapped {
 			switch {
 			case i == 0:
-				w = m.st.do(m.st.accent, w)
+				w = m.st.paint(m.st.accent, w)
 			case notes:
-				w = m.st.do(m.st.dim, w)
+				w = m.st.paint(m.st.dim, w)
 			}
 			out = append(out, w)
 		}

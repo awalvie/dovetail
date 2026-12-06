@@ -17,20 +17,20 @@ const (
 	boxH     = 4 // border, name, rows, border
 	layerGap = 6 // rows between two layers: room for edges
 	nodeGap  = 4 // columns between two boxes of a layer
-	margin   = 3 // empty cells round the map: edges may wrap round
+	margin   = 3 // empty cells round the canvas: edges may wrap round
 	rowWidth = 60
 )
 
 // Box is one table on the canvas. X and Y are cells from the top left
-// of the map.
+// of the canvas.
 type Box struct {
 	ID         schema.TableID
 	Name, Rows string
 	X, Y, W, H int
 }
 
-// Map is the layout of a schema. It is read only.
-type Map struct {
+// Canvas is the layout of a schema. It is read only.
+type Canvas struct {
 	s     *schema.Schema
 	Boxes []Box // sorted by name
 	W, H  int
@@ -39,8 +39,8 @@ type Map struct {
 
 // Layout places every table except partitions. Tables with foreign keys
 // go into layers with autog; the isolated tables fill rows below them.
-func Layout(s *schema.Schema) *Map {
-	m := &Map{s: s, by: map[schema.TableID]int{}}
+func Layout(s *schema.Schema) *Canvas {
+	m := &Canvas{s: s, by: map[schema.TableID]int{}}
 	var tables []*schema.Table
 	for _, t := range s.Tables {
 		if t.Kind != schema.KindPartition {
@@ -130,7 +130,7 @@ func Layout(s *schema.Schema) *Map {
 }
 
 // Box returns the box of a table.
-func (m *Map) Box(id schema.TableID) (Box, bool) {
+func (m *Canvas) Box(id schema.TableID) (Box, bool) {
 	i, ok := m.by[id]
 	if !ok {
 		return Box{}, false
@@ -151,7 +151,7 @@ const (
 // Nearest returns the table nearest to a table in a direction, or the
 // empty ID when there is none. A cell is about half as wide as it is
 // high, so the sideways distance counts half.
-func (m *Map) Nearest(id schema.TableID, d Dir) schema.TableID {
+func (m *Canvas) Nearest(id schema.TableID, d Dir) schema.TableID {
 	from, ok := m.Box(id)
 	if !ok {
 		return ""
@@ -190,7 +190,7 @@ func (m *Map) Nearest(id schema.TableID, d Dir) schema.TableID {
 // Match returns the table that a typed name picks: an exact name, then a
 // prefix, then any part of a name. Case does not matter. It is empty
 // when nothing matches.
-func (m *Map) Match(q string) schema.TableID {
+func (m *Canvas) Match(q string) schema.TableID {
 	q = strings.ToLower(q)
 	if q == "" {
 		return ""

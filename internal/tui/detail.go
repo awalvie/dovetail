@@ -11,12 +11,10 @@ import (
 
 // rightPane returns the title and the lines of the right pane, for an
 // inside of w x h. This is the one place that picks the view.
-//
-// Delete impact (#10) adds a mode here that `x` sets.
 func (m *Model) rightPane(w, h int) (string, []string) {
 	t := m.focused()
 	if t == nil {
-		return "Detail", []string{m.st.do(m.st.dim, "No table to show.")}
+		return "Detail", []string{m.st.paint(m.st.dim, "No table to show.")}
 	}
 	switch m.mode {
 	case modeImpact:
@@ -35,7 +33,7 @@ func (m *Model) rightPane(w, h int) (string, []string) {
 		for len(win) < h {
 			win = append(win, "")
 		}
-		status := m.st.do(m.st.dim, " "+diagram.Describe(m.s, t, m.sel, arrow))
+		status := m.st.paint(m.st.dim, " "+diagram.Describe(m.s, t, m.sel, arrow))
 		return m.title2(t, m.scrollTitle(len(lines), h)), append(win, status)
 	}
 	return m.title2(t, m.scrollTitle(len(lines), h)), m.window(lines, h)
@@ -116,7 +114,7 @@ func (m *Model) detailLines(t *schema.Table) []string {
 		if len(out) > 0 {
 			out = append(out, "")
 		}
-		out = append(out, m.st.do(m.st.accent, title))
+		out = append(out, m.st.paint(m.st.accent, title))
 		for _, l := range strings.Split(strings.TrimRight(text, "\n"), "\n") {
 			out = append(out, "  "+l)
 		}

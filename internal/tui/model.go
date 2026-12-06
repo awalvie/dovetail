@@ -43,10 +43,8 @@ const (
 	overlayMenu
 )
 
-// mode is what the right pane shows.
-//
-// Later tickets add to this: the delete impact on `x` (a new mode that rightPane draws), and the canvas
-// on Tab (a new screen that View draws in place of the whole body).
+// mode is what the right pane shows. The canvas is not a mode: Tab
+// swaps the whole body for it (see canvasBody).
 type mode int
 
 const (

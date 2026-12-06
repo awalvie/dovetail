@@ -35,8 +35,8 @@ func newStyles(on bool) styles {
 	}
 }
 
-// do renders text in a style, or leaves it as it is without colour.
-func (s styles) do(st lipgloss.Style, text string) string {
+// paint renders text in a style, or leaves it as it is without colour.
+func (s styles) paint(st lipgloss.Style, text string) string {
 	if !s.on || text == "" {
 		return text
 	}
@@ -77,10 +77,10 @@ func (m *Model) fit(s string, w int) string {
 // padded to the inside. A focused pane has a heavy border.
 func (m *Model) box(title string, lines []string, w, h int, focused bool) []string {
 	bc := m.g.box[0]
-	paint := func(s string) string { return m.st.do(m.st.dim, s) }
+	paint := func(s string) string { return m.st.paint(m.st.dim, s) }
 	if focused {
 		bc = m.g.box[1]
-		paint = func(s string) string { return m.st.do(m.st.accent, s) }
+		paint = func(s string) string { return m.st.paint(m.st.accent, s) }
 	}
 	iw := w - 2
 	t := " " + title + " "
@@ -88,7 +88,7 @@ func (m *Model) box(title string, lines []string, w, h int, focused bool) []stri
 		t = ansi.Truncate(t, max(iw-2, 0), m.g.ellipsis)
 	}
 	fill := max(iw-1-ansi.StringWidth(t), 0)
-	out := []string{paint(bc.tl+bc.h) + m.st.do(m.st.bold, t) + paint(strings.Repeat(bc.h, fill)+bc.tr)}
+	out := []string{paint(bc.tl+bc.h) + m.st.paint(m.st.bold, t) + paint(strings.Repeat(bc.h, fill)+bc.tr)}
 	for i := 0; i < h-2; i++ {
 		l := ""
 		if i < len(lines) {
@@ -131,7 +131,7 @@ func (m *Model) screen() string {
 	case overlayMenu:
 		body = m.over(body, m.menuBox())
 	}
-	top := m.fit(m.st.do(m.st.bold, " dovetail")+m.st.do(m.st.dim, "  "+m.g.hubSep()+"  "+m.title), m.w)
+	top := m.fit(m.st.paint(m.st.bold, " dovetail")+m.st.paint(m.st.dim, "  "+m.g.hubSep()+"  "+m.title), m.w)
 	return top + "\n" + strings.Join(body, "\n") + "\n" + m.footer()
 }
 
@@ -184,11 +184,11 @@ func (m *Model) listPane(w, h int) []string {
 	var lines []string
 	switch {
 	case m.filtering:
-		lines = append(lines, "/ "+m.filter+m.st.do(m.st.hl, " "))
+		lines = append(lines, "/ "+m.filter+m.st.paint(m.st.hl, " "))
 	case m.filter != "":
-		lines = append(lines, m.st.do(m.st.accent, "/ "+m.filter))
+		lines = append(lines, m.st.paint(m.st.accent, "/ "+m.filter))
 	default:
-		lines = append(lines, m.st.do(m.st.dim, "/ filter"))
+		lines = append(lines, m.st.paint(m.st.dim, "/ filter"))
 	}
 	lines = append(lines, "")
 	rh := m.listRowsHeight()
@@ -210,7 +210,7 @@ func (m *Model) listPane(w, h int) []string {
 	default:
 		note = m.g.hub + "N = hub table"
 	}
-	lines = append(lines, m.st.do(m.st.dim, note))
+	lines = append(lines, m.st.paint(m.st.dim, note))
 	title := fmt.Sprintf("Tables %d", m.total())
 	if m.filter != "" {
 		n := 0
@@ -236,7 +236,7 @@ func (m *Model) hasFKs() bool {
 // listLine draws one row of the list in iw cells.
 func (m *Model) listLine(r row, selected, focused bool, iw int) string {
 	if !r.selectable() {
-		return m.st.do(m.st.bold, m.g.open+" "+r.header)
+		return m.st.paint(m.st.bold, m.g.open+" "+r.header)
 	}
 	mark := "  "
 	if selected {
@@ -254,16 +254,16 @@ func (m *Model) listLine(r row, selected, focused bool, iw int) string {
 	rs := right
 	switch {
 	case r.e.t.Kind == schema.KindView || r.e.t.Kind == schema.KindMaterializedView:
-		rs = m.st.do(m.st.view, right)
+		rs = m.st.paint(m.st.view, right)
 	case r.e.hub > 0:
-		rs = m.st.do(m.st.hub, right)
+		rs = m.st.paint(m.st.hub, right)
 	default:
-		rs = m.st.do(m.st.dim, right)
+		rs = m.st.paint(m.st.dim, right)
 	}
 	line := mark + name + strings.Repeat(" ", gap) + rs
 	if selected && focused {
 		// Reverse video needs one style over the whole line.
-		line = m.st.do(m.st.hl, ansi.Strip(line)+strings.Repeat(" ", max(iw-ansi.StringWidth(ansi.Strip(line)), 0)))
+		line = m.st.paint(m.st.hl, ansi.Strip(line)+strings.Repeat(" ", max(iw-ansi.StringWidth(ansi.Strip(line)), 0)))
 	}
 	return line
 }
@@ -285,31 +285,31 @@ func (m *Model) over(body, box []string) []string {
 }
 
 func (m *Model) helpBox() []string {
-	k := func(key, what string) string { return m.fit(m.st.do(m.st.bold, key), 10) + what }
+	k := func(key, what string) string { return m.fit(m.st.paint(m.st.bold, key), 10) + what }
 	lines := []string{k("t / d", "focus the table list / the diagram")}
 	if m.cv.on {
 		lines = []string{k("tab", "back to the table view")}
-		lines = append(lines, "", m.st.do(m.st.bold, "Canvas"),
+		lines = append(lines, "", m.st.paint(m.st.bold, "Canvas"),
 			k("h/j/k/l", "focus the nearest table"), k("/", "jump to a table by name"),
 			k("enter", "open the table view"),
 			k(m.g.hubMarkOne(), "parent end of an edge"), k(m.g.hubMarkMany(), "child end of an edge"))
 	} else if m.focus == paneList {
-		lines = append(lines, "", m.st.do(m.st.bold, "Table list"),
+		lines = append(lines, "", m.st.paint(m.st.bold, "Table list"),
 			k("j / k", "move down / up"), k("g / G", "first / last table"),
 			k("/", "filter by name"), k("esc", "clear the filter"))
 	} else if m.mode == modeDiagram {
-		lines = append(lines, "", m.st.do(m.st.bold, "Diagram"),
+		lines = append(lines, "", m.st.paint(m.st.bold, "Diagram"),
 			k("h/j/k/l", "select a neighbour"), k("enter", "go to the selected one"),
 			k("backspace", "go back"), k("g / G", "top / bottom"))
 	} else {
-		lines = append(lines, "", m.st.do(m.st.bold, "Detail pane"),
+		lines = append(lines, "", m.st.paint(m.st.bold, "Detail pane"),
 			k("j / k", "scroll down / up"), k("g / G", "top / bottom"))
 	}
-	lines = append(lines, "", m.st.do(m.st.bold, "Everywhere"),
+	lines = append(lines, "", m.st.paint(m.st.bold, "Everywhere"),
 		k("x", "delete impact; esc closes it"), k("c", "swap detail mode and diagram"), k("[", "show or hide the table list"),
 		k("tab", "table view / canvas"),
 		k("space", "command menu"), k("?", "this help"), k("q", "quit"), "",
-		m.st.do(m.st.dim, "esc closes this help"))
+		m.st.paint(m.st.dim, "esc closes this help"))
 	return m.popup("Keys", lines)
 }
 
@@ -320,9 +320,9 @@ func (m *Model) menuBox() []string {
 		if i == m.menu {
 			mark = m.g.cursor + " "
 		}
-		l := mark + m.fit(c.label, 32) + m.st.do(m.st.dim, c.key)
+		l := mark + m.fit(c.label, 32) + m.st.paint(m.st.dim, c.key)
 		if i == m.menu {
-			l = m.st.do(m.st.hl, ansi.Strip(l))
+			l = m.st.paint(m.st.hl, ansi.Strip(l))
 		}
 		lines = append(lines, l)
 	}
@@ -409,7 +409,7 @@ func (m *Model) footer() string {
 	}
 	out, used := " ", 1
 	for i, h := range hs {
-		s := m.st.do(m.st.bold, h.key) + " " + m.st.do(m.st.dim, h.what)
+		s := m.st.paint(m.st.bold, h.key) + " " + m.st.paint(m.st.dim, h.what)
 		w := ansi.StringWidth(h.key) + 1 + ansi.StringWidth(h.what)
 		if i > 0 {
 			w += 2

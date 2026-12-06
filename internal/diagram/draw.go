@@ -100,8 +100,8 @@ func (sp spec) width(title string) int {
 	return max(sp.floor(), runewidth.StringWidth(title)+5)
 }
 
-// column1 finds a column by name, ignoring case.
-func (d *drawer) column1(t *schema.Table, name string) *schema.Column {
+// columnByName finds a column by name, ignoring case.
+func (d *drawer) columnByName(t *schema.Table, name string) *schema.Column {
 	for i := range t.Columns {
 		if strings.EqualFold(t.Columns[i].Name, name) {
 			return &t.Columns[i]
@@ -138,7 +138,7 @@ func flags(t *schema.Table, c *schema.Column) string {
 func (d *drawer) rowSpec(t *schema.Table, cols []string, types bool) spec {
 	var sp spec
 	for _, n := range cols {
-		c := d.column1(t, n)
+		c := d.columnByName(t, n)
 		if c == nil {
 			continue
 		}
@@ -175,7 +175,7 @@ func (d *drawer) frame(x, y, w, n int, title string, k boxKind, bs glyph.Style) 
 func (d *drawer) box(x, y, w int, title string, t *schema.Table, cols []string, sp spec, k boxKind, bs glyph.Style) {
 	var have []*schema.Column
 	for _, n := range cols {
-		if c := d.column1(t, n); c != nil {
+		if c := d.columnByName(t, n); c != nil {
 			have = append(have, c)
 		}
 	}

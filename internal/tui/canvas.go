@@ -21,14 +21,14 @@ type canvasState struct {
 	jumping bool
 	jump    string
 	from    schema.TableID // the focus before the jump began
-	cached  *canvas.Map
+	layout  *canvas.Canvas
 }
 
-func (m *Model) cmap() *canvas.Map {
-	if m.cv.cached == nil {
-		m.cv.cached = canvas.Layout(m.s)
+func (m *Model) layout() *canvas.Canvas {
+	if m.cv.layout == nil {
+		m.cv.layout = canvas.Layout(m.s)
 	}
-	return m.cv.cached
+	return m.cv.layout
 }
 
 // viewport is the size of the canvas inside its border.
@@ -81,7 +81,7 @@ func (m *Model) moveFocus(d canvas.Dir) {
 	if t == nil {
 		return
 	}
-	if id := m.cmap().Nearest(t.ID, d); id != "" {
+	if id := m.layout().Nearest(t.ID, d); id != "" {
 		m.setFocus(id)
 	}
 }
@@ -115,7 +115,7 @@ func (m Model) jumpKey(msg tea.KeyPressMsg) Model {
 		}
 		m.cv.jump += msg.Key().Text
 	}
-	if id := m.cmap().Match(m.cv.jump); id != "" {
+	if id := m.layout().Match(m.cv.jump); id != "" {
 		m.setFocus(id)
 	}
 	return m
@@ -129,7 +129,7 @@ func (m *Model) panToFocus() {
 	if t == nil {
 		return
 	}
-	b, ok := m.cmap().Box(t.ID)
+	b, ok := m.layout().Box(t.ID)
 	if !ok {
 		return
 	}
@@ -151,8 +151,8 @@ func (m *Model) panToFocus() {
 		return max(min(pos, total-view), 0)
 	}
 	first := !m.cv.panned
-	m.cv.pan.x = axis(m.cv.pan.x, b.X, b.W, vw, mx, m.cmap().W, first)
-	m.cv.pan.y = axis(m.cv.pan.y, b.Y, b.H, vh, my, m.cmap().H, first)
+	m.cv.pan.x = axis(m.cv.pan.x, b.X, b.W, vw, mx, m.layout().W, first)
+	m.cv.pan.y = axis(m.cv.pan.y, b.Y, b.H, vh, my, m.layout().H, first)
 	m.cv.panned = true
 }
 
@@ -161,22 +161,22 @@ func (m *Model) canvasBody() []string {
 	h := m.bodyHeight()
 	t := m.focused()
 	if t == nil {
-		return m.box("Canvas", []string{m.st.do(m.st.dim, "No table to show.")}, m.w, h, true)
+		return m.box("Canvas", []string{m.st.paint(m.st.dim, "No table to show.")}, m.w, h, true)
 	}
-	mp := m.cmap()
-	g := mp.Draw(t.ID, m.g.hub == "◆")
-	rows := g.Render(m.cs(), m.paintCell)
+	lay := m.layout()
+	g := lay.Draw(t.ID, m.g.hub == "◆")
+	rows := g.Render(m.charset(), m.paintCell)
 	vw, vh := m.viewport()
 	var lines []string
 	for y := m.cv.pan.y; y < min(m.cv.pan.y+vh, len(rows)); y++ {
 		lines = append(lines, ansi.Truncate(ansi.TruncateLeft(rows[y], m.cv.pan.x, ""), vw, ""))
 	}
-	title := fmt.Sprintf("Canvas %s %d tables %s %s", m.g.hubSep(), len(mp.Boxes), m.g.hubSep(), render.Label(m.s, t))
+	title := fmt.Sprintf("Canvas %s %d tables %s %s", m.g.hubSep(), len(lay.Boxes), m.g.hubSep(), render.Label(m.s, t))
 	return m.box(title, lines, m.w, h, true)
 }
 
-// cs is the line charset for the look in use.
-func (m *Model) cs() glyph.Charset {
+// charset is the line charset for the look in use.
+func (m *Model) charset() glyph.Charset {
 	if m.g.hub == "◆" {
 		return glyph.Unicode
 	}

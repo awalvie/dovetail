@@ -13,26 +13,26 @@ import (
 func (m *Model) diagramLines(t *schema.Table, w, h int) ([]string, int) {
 	unicode := m.g.hub == "◆"
 	g, row := diagram.Layout(m.s, t, m.sel, w, h, diagram.Options{Unicode: unicode})
-	cs := glyph.ASCII
+	set := glyph.ASCII
 	if unicode {
-		cs = glyph.Unicode
+		set = glyph.Unicode
 	}
-	return g.Render(cs, m.paintCell), row
+	return g.Render(set, m.paintCell), row
 }
 
 // paintCell maps a diagram style to a terminal style.
 func (m *Model) paintCell(s glyph.Style, text string) string {
 	switch s {
 	case diagram.Dim:
-		return m.st.do(m.st.dim, text)
+		return m.st.paint(m.st.dim, text)
 	case diagram.Focus:
-		return m.st.do(m.st.accent, text)
+		return m.st.paint(m.st.accent, text)
 	case diagram.Cascade:
-		return m.st.do(lipgloss.NewStyle().Foreground(lipgloss.ANSIColor(1)), text)
+		return m.st.paint(lipgloss.NewStyle().Foreground(lipgloss.ANSIColor(1)), text)
 	case diagram.SetNull:
-		return m.st.do(m.st.hub, text)
+		return m.st.paint(m.st.hub, text)
 	case diagram.Select:
-		return m.st.do(m.st.hub.Bold(true), text)
+		return m.st.paint(m.st.hub.Bold(true), text)
 	}
 	return text
 }
@@ -52,12 +52,12 @@ func (m *Model) resetNav() {
 // selectKey moves the selection with h, j, k or l.
 func (m *Model) selectKey(k string) {
 	t := m.focused()
-	ps, cs := diagram.Items(m.s, t)
+	ps, kids := diagram.Items(m.s, t)
 	side := func(s diagram.Side) []diagram.Item {
 		if s == diagram.Parents {
 			return ps
 		}
-		return cs
+		return kids
 	}
 	switch k {
 	case "h", "left":
@@ -71,7 +71,7 @@ func (m *Model) selectKey(k string) {
 		switch {
 		case m.sel.Side == diagram.Parents:
 			m.sel = diagram.Selection{}
-		case m.sel.Side == diagram.NoSide && len(cs) > 0:
+		case m.sel.Side == diagram.NoSide && len(kids) > 0:
 			m.sel = diagram.Selection{Side: diagram.Children}
 		}
 	case "j", "down", "k", "up":
@@ -115,10 +115,10 @@ func (m *Model) enter() {
 	if t == nil || m.sel.Side == diagram.NoSide {
 		return
 	}
-	ps, cs := diagram.Items(m.s, t)
+	ps, kids := diagram.Items(m.s, t)
 	items := ps
 	if m.sel.Side == diagram.Children {
-		items = cs
+		items = kids
 	}
 	if m.sel.Index >= len(items) {
 		return

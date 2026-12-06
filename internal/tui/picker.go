@@ -211,7 +211,7 @@ func (p picker) view() string {
 	if p.w < minW || p.h < minH {
 		return fmt.Sprintf("Terminal too small: dovetail needs %dx%d and this is %dx%d.", minW, minH, p.w, p.h)
 	}
-	top := m.fit(p.st.do(p.st.bold, " dovetail")+p.st.do(p.st.dim, "  "+m.g.hubSep()+"  connections"), p.w)
+	top := m.fit(p.st.paint(p.st.bold, " dovetail")+p.st.paint(p.st.dim, "  "+m.g.hubSep()+"  connections"), p.w)
 	bh := m.bodyHeight()
 	var lines []string
 	if len(p.list) == 0 {
@@ -228,7 +228,7 @@ func (p picker) view() string {
 		}
 		l := " " + mark + m.fit(s.Name, 20) + " " + s.URL + extra
 		if i == p.cursor && p.mode == pickList {
-			l = p.st.do(p.st.hl, ansi.Strip(m.fit(l, p.w-4)))
+			l = p.st.paint(p.st.hl, ansi.Strip(m.fit(l, p.w-4)))
 		}
 		lines = append(lines, l)
 	}
@@ -242,7 +242,7 @@ func (p picker) view() string {
 	for len(lines) < rows {
 		lines = append(lines, "")
 	}
-	lines = append(lines, "", " "+p.st.do(p.st.dim, p.noteText()))
+	lines = append(lines, "", " "+p.st.paint(p.st.dim, p.noteText()))
 	body := m.box(fmt.Sprintf("Saved connections %d", len(p.list)), lines, p.w, bh, true)
 	switch p.mode {
 	case pickAdd:
@@ -252,7 +252,7 @@ func (p picker) view() string {
 			fmt.Sprintf("Password for %q:", p.opened.Name),
 			"  " + strings.Repeat("*", utf8.RuneCountInString(p.pw)) + "_",
 			"",
-			p.st.do(p.st.dim, "The password is not saved."),
+			p.st.paint(p.st.dim, "The password is not saved."),
 		}))
 	case pickDelete:
 		s := p.list[p.cursor]
@@ -281,11 +281,11 @@ func (p picker) addBox(m *Model) []string {
 		if i == p.field {
 			v += "_"
 		}
-		lines = append(lines, p.st.do(p.st.bold, label), "  "+m.fit(v, 56), "")
+		lines = append(lines, p.st.paint(p.st.bold, label), "  "+m.fit(v, 56), "")
 	}
 	lines = append(lines,
-		p.st.do(p.st.dim, "A password in the URL is cut before saving."),
-		p.st.do(p.st.dim, "Example: postgres://user@host/db or app.db"))
+		p.st.paint(p.st.dim, "A password in the URL is cut before saving."),
+		p.st.paint(p.st.dim, "Example: postgres://user@host/db or app.db"))
 	if p.note != "" {
 		lines = append(lines, "", p.note)
 	}
@@ -312,7 +312,7 @@ func (p picker) footer(m *Model) string {
 		if i > 0 {
 			out += "  "
 		}
-		out += p.st.do(p.st.bold, h.key) + " " + p.st.do(p.st.dim, h.what)
+		out += p.st.paint(p.st.bold, h.key) + " " + p.st.paint(p.st.dim, h.what)
 	}
 	return m.fit(out, p.w)
 }

@@ -27,7 +27,7 @@ func TestNoOverlap(t *testing.T) {
 	}
 	for i, a := range m.Boxes {
 		if a.X < 0 || a.Y < 0 || a.X+a.W > m.W || a.Y+a.H > m.H {
-			t.Errorf("%s is outside the map", a.Name)
+			t.Errorf("%s is outside the canvas", a.Name)
 		}
 		for _, b := range m.Boxes[i+1:] {
 			if a.X < b.X+b.W && b.X < a.X+a.W && a.Y < b.Y+b.H && b.Y < a.Y+a.H {

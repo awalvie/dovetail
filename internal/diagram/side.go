@@ -355,9 +355,9 @@ func column(sd *sideData) (nat, least, hard int) {
 	return
 }
 
-// labCells is the width of the label area: the label and a line cell
+// labelArea is the width of the label area: the label and a line cell
 // on each side, or one line cell when there is no label.
-func labCells(lab int) int {
+func labelArea(lab int) int {
 	if lab > 0 {
 		return lab + 2
 	}

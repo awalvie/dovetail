@@ -9,9 +9,9 @@ import (
 	"github.com/awalvie/dovetail/internal/schema"
 )
 
-// Draw draws the whole map on a grid. Only the focused table gets
+// Draw draws the whole canvas on a grid. Only the focused table gets
 // edges. A table that is not a neighbour of the focused table is dim.
-func (m *Map) Draw(focus schema.TableID, unicode bool) *glyph.Grid {
+func (m *Canvas) Draw(focus schema.TableID, unicode bool) *glyph.Grid {
 	g := glyph.New(m.W, m.H)
 	edges := m.edgesOf(focus)
 	near := map[schema.TableID]bool{focus: true}
@@ -138,7 +138,7 @@ type edge struct {
 }
 
 // edgesOf lists the foreign keys that leave and enter a table.
-func (m *Map) edgesOf(id schema.TableID) []edge {
+func (m *Canvas) edgesOf(id schema.TableID) []edge {
 	t, ok := m.s.Tables[id]
 	if !ok {
 		return nil
