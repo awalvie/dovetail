@@ -1,0 +1,30 @@
+ dovetail  ·  connections                                                                                               
+┏━ Saved connections 3 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃   local                postgres://bob@localhost/app                                                                  ┃
+┃ ▶ vault                postgres://bob@db.example.com/prod  [password command]                                        ┃
+┃   scratch              /tmp/scratch.db                                                                               ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                    ┏━ Delete connection ━━━━━━━━━━━━━━━━━━━━━━━━┓                                    ┃
+┃                                    ┃ Delete "vault" from the saved connections? ┃                                    ┃
+┃                                    ┃ The database itself is not touched.        ┃                                    ┃
+┃                                    ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛                                    ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+ y delete  n keep                                                                                                       
