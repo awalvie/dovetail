@@ -50,15 +50,15 @@ func TestPrecedence(t *testing.T) {
 	env := envOf(map[string]string{"DATABASE_URL": "postgres://u:p@env/d"})
 
 	c, err := conn.Resolve([]string{"postgres://u:p@arg/d"}, env, dir, conn.Flags{}, nil)
-	if err != nil || !strings.Contains(c.DSN, "@arg/") {
+	if err != nil || !strings.Contains(c.Addr, "@arg/") {
 		t.Fatalf("arg: %v %+v", err, c)
 	}
 	c, err = conn.Resolve(nil, env, dir, conn.Flags{}, nil)
-	if err != nil || !strings.Contains(c.DSN, "@env/") {
+	if err != nil || !strings.Contains(c.Addr, "@env/") {
 		t.Fatalf("env: %v %+v", err, c)
 	}
 	c, err = conn.Resolve(nil, envOf(nil), dir, conn.Flags{}, nil)
-	if err != nil || !strings.Contains(c.DSN, "@dotenv/") {
+	if err != nil || !strings.Contains(c.Addr, "@dotenv/") {
 		t.Fatalf(".env: %v %+v", err, c)
 	}
 }
@@ -74,7 +74,7 @@ func TestKinds(t *testing.T) {
 	tests := []struct {
 		arg  string
 		kind conn.Kind
-		dsn  string
+		addr  string
 	}{
 		{"postgres://u:p@h/d", conn.Postgres, "postgres://u:p@h/d"},
 		{"postgresql://u:p@h/d", conn.Postgres, "postgresql://u:p@h/d"},
@@ -89,7 +89,7 @@ func TestKinds(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", tt.arg, err)
 		}
-		if c.Kind != tt.kind || c.DSN != tt.dsn {
+		if c.Kind != tt.kind || c.Addr != tt.addr {
 			t.Errorf("%s: got %+v", tt.arg, c)
 		}
 	}
@@ -118,23 +118,23 @@ func TestPromptWhenNoPassword(t *testing.T) {
 	if p.calls != 1 || !strings.Contains(p.label, "bob") || !strings.Contains(p.label, "db") {
 		t.Fatalf("prompt: %+v", p)
 	}
-	if !strings.Contains(c.DSN, "typed%20pw") {
-		t.Fatalf("dsn lacks password: %q", c.DSN)
+	if !strings.Contains(c.Addr, "typed%20pw") {
+		t.Fatalf("addr lacks password: %q", c.Addr)
 	}
 	if strings.Contains(c.Display, "typed") {
 		t.Fatalf("display leaks: %q", c.Display)
 	}
 }
 
-func TestPromptKeywordDSN(t *testing.T) {
+func TestPromptKeywordString(t *testing.T) {
 	p := &fakePrompt{answer: "it's"}
 	env := envOf(map[string]string{"PGPASSFILE": "/nonexistent"})
 	c, err := conn.Resolve([]string{"host=db user=bob dbname=app"}, env, t.TempDir(), conn.Flags{}, p)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := `host=db user=bob dbname=app password='it\'s'`; c.DSN != want {
-		t.Fatalf("got %q want %q", c.DSN, want)
+	if want := `host=db user=bob dbname=app password='it\'s'`; c.Addr != want {
+		t.Fatalf("got %q want %q", c.Addr, want)
 	}
 }
 
@@ -181,12 +181,12 @@ func TestFlagW(t *testing.T) {
 	p := &fakePrompt{answer: "x"}
 	env := envOf(map[string]string{"PGPASSWORD": "pw"})
 	c, err := conn.Resolve([]string{"postgres://bob:old@db/app"}, env, t.TempDir(), conn.Flags{NoPrompt: true}, p)
-	if err != nil || p.calls != 0 || !strings.Contains(c.DSN, ":old@") {
-		t.Fatalf("-w: %v %d %q", err, p.calls, c.DSN)
+	if err != nil || p.calls != 0 || !strings.Contains(c.Addr, ":old@") {
+		t.Fatalf("-w: %v %d %q", err, p.calls, c.Addr)
 	}
 	c, err = conn.Resolve([]string{"postgres://bob:old@db/app"}, env, t.TempDir(), conn.Flags{ForcePrompt: true}, p)
-	if err != nil || p.calls != 1 || !strings.Contains(c.DSN, ":x@") {
-		t.Fatalf("-W: %v %d %q", err, p.calls, c.DSN)
+	if err != nil || p.calls != 1 || !strings.Contains(c.Addr, ":x@") {
+		t.Fatalf("-W: %v %d %q", err, p.calls, c.Addr)
 	}
 }
 
@@ -194,8 +194,8 @@ func TestNoPromptWithoutPasswordFlagW(t *testing.T) {
 	p := &fakePrompt{answer: "x"}
 	env := envOf(map[string]string{"PGPASSFILE": "/nonexistent"})
 	c, err := conn.Resolve([]string{"postgres://bob@db/app"}, env, t.TempDir(), conn.Flags{NoPrompt: true}, p)
-	if err != nil || p.calls != 0 || c.DSN != "postgres://bob@db/app" {
-		t.Fatalf("%v %d %q", err, p.calls, c.DSN)
+	if err != nil || p.calls != 0 || c.Addr != "postgres://bob@db/app" {
+		t.Fatalf("%v %d %q", err, p.calls, c.Addr)
 	}
 }
 
@@ -243,8 +243,8 @@ func TestDotEnvParsing(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if c.DSN != tt.want {
-				t.Errorf("got %q want %q", c.DSN, tt.want)
+			if c.Addr != tt.want {
+				t.Errorf("got %q want %q", c.Addr, tt.want)
 			}
 		})
 	}

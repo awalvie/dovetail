@@ -146,8 +146,8 @@ func TestPasswordCommandRuns(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.DSN != "postgres://bob:s3cret@db/app" {
-		t.Errorf("dsn %q", c.DSN)
+	if c.Addr != "postgres://bob:s3cret@db/app" {
+		t.Errorf("addr %q", c.Addr)
 	}
 	if strings.Contains(c.Display, "s3cret") {
 		t.Errorf("display %q", c.Display)
@@ -200,7 +200,7 @@ func TestResolveSavedPlain(t *testing.T) {
 	configHome(t)
 	s, _ := conn.AddSaved(conn.Saved{Name: "l", URL: "sqlite:app.db"})
 	c, err := conn.ResolveSaved(s, os.Getenv, conn.Flags{}, time.Second)
-	if err != nil || c.Kind != conn.SQLite || c.DSN != "app.db" {
+	if err != nil || c.Kind != conn.SQLite || c.Addr != "app.db" {
 		t.Fatalf("got %v, %v", c, err)
 	}
 }

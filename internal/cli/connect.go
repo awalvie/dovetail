@@ -62,7 +62,7 @@ func loadSchema(cmd *cobra.Command, args []string, f connFlags) (*schema.Schema,
 	if err != nil {
 		return nil, "", redactErr(err)
 	}
-	s, err := reader.Read(cmd.Context(), c.DSN)
+	s, err := reader.Read(cmd.Context(), c.Addr)
 	return s, conn.Redact(c.Display), redactErr(err)
 }
 
@@ -108,7 +108,7 @@ func loadSaved(f connFlags) tui.LoadFunc {
 		if err != nil {
 			return nil, "", redactErr(err)
 		}
-		sch, err := reader.Read(ctx, c.DSN)
+		sch, err := reader.Read(ctx, c.Addr)
 		return sch, conn.Redact(c.Display), redactErr(err)
 	}
 }

@@ -35,5 +35,5 @@ func Demo() (c Connection, cleanup func(), err error) {
 		cleanup()
 		return Connection{}, nil, fmt.Errorf("build demo database: %w", err)
 	}
-	return Connection{Kind: SQLite, DSN: path, Display: "demo"}, cleanup, nil
+	return Connection{Kind: SQLite, Addr: path, Display: "demo"}, cleanup, nil
 }

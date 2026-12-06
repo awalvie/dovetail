@@ -27,10 +27,10 @@ const (
 // Connection is a resolved connection.
 type Connection struct {
 	Kind Kind
-	// DSN is the string for the driver: a URL or keyword/value DSN for
+	// Addr is the string for the driver: a URL or keyword/value string for
 	// Postgres, a file path for SQLite. It may hold a password. Never print it.
-	DSN string
-	// Display is DSN with passwords hidden. Use it in titles, logs and errors.
+	Addr string
+	// Display is Addr with passwords hidden. Use it in titles, logs and errors.
 	Display string
 }
 
@@ -62,13 +62,13 @@ func Resolve(args []string, env func(string) string, cwd string, flags Flags, pr
 		return Connection{}, err
 	}
 	if c.Kind == Postgres {
-		dsn, err := withPassword(c.DSN, env, flags, prompt)
+		addr, err := withPassword(c.Addr, env, flags, prompt)
 		if err != nil {
 			return Connection{}, err
 		}
-		c.DSN = dsn
+		c.Addr = addr
 	}
-	c.Display = Redact(c.DSN)
+	c.Display = Redact(c.Addr)
 	return c, nil
 }
 
@@ -98,15 +98,15 @@ func classify(raw string) (Connection, error) {
 		if _, err := url.Parse(raw); err != nil {
 			return Connection{}, errors.New("invalid connection URL: " + Redact(urlReason(err)))
 		}
-		return Connection{Kind: Postgres, DSN: raw}, nil
+		return Connection{Kind: Postgres, Addr: raw}, nil
 	case strings.HasPrefix(lower, "sqlite://"):
-		return Connection{Kind: SQLite, DSN: raw[len("sqlite://"):]}, nil
+		return Connection{Kind: SQLite, Addr: raw[len("sqlite://"):]}, nil
 	case strings.HasPrefix(lower, "sqlite:"):
-		return Connection{Kind: SQLite, DSN: raw[len("sqlite:"):]}, nil
+		return Connection{Kind: SQLite, Addr: raw[len("sqlite:"):]}, nil
 	case reKV.MatchString(raw):
-		return Connection{Kind: Postgres, DSN: raw}, nil
+		return Connection{Kind: Postgres, Addr: raw}, nil
 	}
-	return Connection{Kind: SQLite, DSN: raw}, nil
+	return Connection{Kind: SQLite, Addr: raw}, nil
 }
 
 // urlReason returns the reason of a url error without the URL itself.
@@ -118,7 +118,7 @@ func urlReason(err error) string {
 	return "cannot parse"
 }
 
-// pgFields holds the parts of a Postgres DSN that matter for the password.
+// pgFields holds the parts of a Postgres string that matter for the password.
 type pgFields struct {
 	host, port, db, user string
 	hasPassword          bool
@@ -134,13 +134,13 @@ func unquoteKV(v string) string {
 	return v
 }
 
-func parseFields(dsn string, env func(string) string) (pgFields, *url.URL, error) {
+func parseFields(addr string, env func(string) string) (pgFields, *url.URL, error) {
 	var f pgFields
 	var u *url.URL
-	lower := strings.ToLower(dsn)
+	lower := strings.ToLower(addr)
 	if strings.HasPrefix(lower, "postgres://") || strings.HasPrefix(lower, "postgresql://") {
 		var err error
-		u, err = url.Parse(dsn)
+		u, err = url.Parse(addr)
 		if err != nil {
 			return f, nil, errors.New("invalid connection URL: " + Redact(urlReason(err)))
 		}
@@ -155,7 +155,7 @@ func parseFields(dsn string, env func(string) string) (pgFields, *url.URL, error
 			f.hasPassword = true
 		}
 	} else {
-		for _, m := range reKVPair.FindAllStringSubmatch(dsn, -1) {
+		for _, m := range reKVPair.FindAllStringSubmatch(addr, -1) {
 			v := unquoteKV(m[2])
 			switch strings.ToLower(m[1]) {
 			case "host":
@@ -193,16 +193,16 @@ func parseFields(dsn string, env func(string) string) (pgFields, *url.URL, error
 	return f, u, nil
 }
 
-func withPassword(dsn string, env func(string) string, flags Flags, prompt Prompter) (string, error) {
+func withPassword(addr string, env func(string) string, flags Flags, prompt Prompter) (string, error) {
 	if flags.NoPrompt || prompt == nil && !flags.ForcePrompt {
-		return dsn, nil
+		return addr, nil
 	}
-	f, u, err := parseFields(dsn, env)
+	f, u, err := parseFields(addr, env)
 	if err != nil {
 		return "", err
 	}
 	if !flags.ForcePrompt && (f.hasPassword || env("PGPASSWORD") != "" || pgpassHas(f, env)) {
-		return dsn, nil
+		return addr, nil
 	}
 	if prompt == nil {
 		return "", ErrNoTerminal
@@ -210,16 +210,16 @@ func withPassword(dsn string, env func(string) string, flags Flags, prompt Promp
 	pw, err := prompt.Password(fmt.Sprintf("Password for %s@%s: ", f.user, f.host))
 	if err != nil {
 		if errors.Is(err, ErrNoTerminal) && !flags.ForcePrompt {
-			return dsn, nil // let the driver report the missing password
+			return addr, nil // let the driver report the missing password
 		}
 		return "", err
 	}
-	return setPassword(dsn, u, pw), nil
+	return setPassword(addr, u, pw), nil
 }
 
-// setPassword puts pw in dsn. u is the parsed URL, or nil for a
-// keyword/value DSN.
-func setPassword(dsn string, u *url.URL, pw string) string {
+// setPassword puts pw in addr. u is the parsed URL, or nil for a
+// keyword/value string.
+func setPassword(addr string, u *url.URL, pw string) string {
 	if u != nil {
 		u.User = url.UserPassword(u.User.Username(), pw)
 		q := u.Query()
@@ -229,7 +229,7 @@ func setPassword(dsn string, u *url.URL, pw string) string {
 		}
 		return u.String()
 	}
-	return reKVPassword.ReplaceAllString(dsn, "") + " password='" +
+	return reKVPassword.ReplaceAllString(addr, "") + " password='" +
 		strings.NewReplacer(`\`, `\\`, `'`, `\'`).Replace(pw) + "'"
 }
 

@@ -35,7 +35,7 @@ dovetail --demo
 
 The database is the first of these:
 
-1. The argument: a SQLite file, a `postgres://` URL or a keyword/value DSN.
+1. The argument: a SQLite file, a `postgres://` URL or a keyword/value string.
 2. `$DATABASE_URL`.
 3. `DATABASE_URL` in `./.env`.
 

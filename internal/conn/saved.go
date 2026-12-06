@@ -144,7 +144,7 @@ func writeSaved(list []Saved) error {
 
 var reSSLPassword = regexp.MustCompile(`(?i)\s*\bsslpassword\s*=\s*(?:'(?:\\.|[^'\\])*'|\S*)`)
 
-// StripPassword removes passwords from a URL or a keyword/value DSN.
+// StripPassword removes passwords from a URL or a keyword/value string.
 func StripPassword(raw string) string {
 	lower := strings.ToLower(raw)
 	if strings.HasPrefix(lower, "postgres://") || strings.HasPrefix(lower, "postgresql://") {
@@ -186,17 +186,17 @@ func ResolveSaved(s Saved, env func(string) string, flags Flags, timeout time.Du
 		if err != nil {
 			return Connection{}, err
 		}
-		_, u, err := parseFields(c.DSN, env)
+		_, u, err := parseFields(c.Addr, env)
 		if err != nil {
 			return Connection{}, err
 		}
-		c.DSN = setPassword(c.DSN, u, pw)
+		c.Addr = setPassword(c.Addr, u, pw)
 	} else if c.Kind == Postgres {
-		if c.DSN, err = withPassword(c.DSN, env, flags, nil); err != nil {
+		if c.Addr, err = withPassword(c.Addr, env, flags, nil); err != nil {
 			return Connection{}, err
 		}
 	}
-	c.Display = Redact(c.DSN)
+	c.Display = Redact(c.Addr)
 	return c, nil
 }
 
