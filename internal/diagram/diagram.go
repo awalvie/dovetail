@@ -69,6 +69,13 @@ func Items(s *schema.Schema, t *schema.Table) (parents, children []Item) {
 	return d.side(t, true, false).items, d.side(t, false, false).items
 }
 
+// Hub reports whether t has so many children that the diagram folds them
+// into a list box: a hub table. Count its children with Schema.Children.
+func Hub(s *schema.Schema, t *schema.Table) bool {
+	d := &drawer{s: s}
+	return len(d.group(t, false)) > listMax
+}
+
 type drawer struct {
 	s  *schema.Schema
 	o  Options

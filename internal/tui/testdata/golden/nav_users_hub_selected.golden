@@ -1,8 +1,8 @@
  dovetail  ·  test.db                                                                                                   
-┌─ Tables 1/36 ────────────┐┏━ users  ·  table  ·  2 parents  ·  19 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┌─ Tables 1/36 ────────────┐┏━ users  ·  table  ·  1 parent  ·  18 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 │/ users                   │┃                                                                                          ┃
 │                          │┃ ┌─ tea… ┐               ┌─ users ────────────────┐        ┌─ children 18 ──────────────┐ ┃
-│▶ users             ◆19 ~3│┃ │ PK id │─○┼─NO ACT─┬┬○┼│ PK id       INTEGER    │─┬─┼───<│ addr…  user_id   CASCADE   │ ┃
+│▶ users             ◆18 ~3│┃ │ PK id │─○┼─NO ACT─┬┬○┼│ PK id       INTEGER    │─┬─┼───<│ addr…  user_id   CASCADE   │ ┃
 │                          │┃ └───────┘           ││  │    email    TEXT    U  │ ├─┼───<│ api_…  user_id   CASCADE   │ ┃
 │                          │┃                     ││  │    display… TEXT       │ ├─○┼─○<│ carts  user_id…  CASCADE   │ ┃
 │                          │┃                     │└○<│ FK primary… bigint   ? │ ├─┼───<│▶team…  user_id   CASCADE   │ ┃

@@ -5,13 +5,10 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/awalvie/dovetail/internal/diagram"
 	"github.com/awalvie/dovetail/internal/render"
 	"github.com/awalvie/dovetail/internal/schema"
 )
-
-// hubMin is the number of children above which a table is a hub table.
-// It is the point where the diagram folds children into a list box.
-const hubMin = 5
 
 // entry is one table in the table list.
 type entry struct {
@@ -35,12 +32,12 @@ func buildGroups(s *schema.Schema) []group {
 		if t.Kind == schema.KindPartition {
 			continue
 		}
-		in := s.Incoming(t.ID)
+		kids := s.Children(t.ID)
 		e := entry{t: t}
-		if len(in) > hubMin {
-			e.hub = len(in)
+		if diagram.Hub(s, t) {
+			e.hub = len(kids)
 		}
-		if len(in) == 0 && len(t.ForeignKeys) == 0 &&
+		if len(kids) == 0 && len(t.ForeignKeys) == 0 &&
 			t.Kind != schema.KindView && t.Kind != schema.KindMaterializedView {
 			isolated = append(isolated, e)
 			continue

@@ -1,5 +1,5 @@
  dovetail  -  test.db                                                                                                   
-+- Tables 1/36 ------------+#= employees  -  table  -  2 parents  -  2 children =======================================#
++- Tables 1/36 ------------+#= employees  -  table  -  1 parent  -  1 child ===========================================#
 |/ employees               |#                                                                                          #
 |                          |# +- users +              #= employees ==============#               +- refunds ---------+ #
 |> employees              ?|# | PK id  |-|-NO ACT-++o|# PK id         INTEGER    #---o|-NO ACT-o<| FK approved_by  ? | #

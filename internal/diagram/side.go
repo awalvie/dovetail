@@ -424,8 +424,8 @@ func (d *drawer) group(t *schema.Table, parents bool) []*neighbour {
 		}
 		return out
 	}
-	for _, in := range d.s.Incoming(t.ID) {
-		if in.Child.ID == t.ID || len(in.Key.Pairs) == 0 {
+	for _, in := range d.s.Children(t.ID) {
+		if len(in.Key.Pairs) == 0 {
 			continue
 		}
 		add(in.Child, in.Child, in.Key, in.Key.ChildColumns(), in.Key.Pairs[0].Child)

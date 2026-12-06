@@ -1,8 +1,8 @@
  dovetail  ·  test.db                                                                               
-┌─ Tables 1/36 ────────────┐┏━ users  ·  table  ·  2 parents  ·  19 children  ·  Delete impact 1-…━┓
+┌─ Tables 1/36 ────────────┐┏━ users  ·  table  ·  1 parent  ·  18 children  ·  Delete impact 1-2…━┓
 │/ users                   │┃users                                                                 ┃
 │                          │┃  removes      addresses (user_id)                                    ┃
-│▶ users             ◆19 ~3│┃    may block    orders (billing_address_id)  NO ACTION               ┃
+│▶ users             ◆18 ~3│┃    may block    orders (billing_address_id)  NO ACTION               ┃
 │                          │┃    may block    orders (shipping_address_id)  NO ACTION              ┃
 │                          │┃  removes      api_keys (user_id)                                     ┃
 │                          │┃  removes      carts (user_id)                                        ┃

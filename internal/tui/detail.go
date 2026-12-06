@@ -30,7 +30,7 @@ func (m *Model) rightPane(w, h int) (string, []string) {
 func (m *Model) title2(t *schema.Table, note string) string {
 	s := m.crumb(t) + "  " + m.g.hubSep() + "  " + t.Kind.String()
 	if t.Kind == schema.KindTable || t.Kind == schema.KindPartitioned {
-		s += "  " + m.g.hubSep() + "  " + count(m.parents(t), "parent") + "  " + m.g.hubSep() + "  " + count(len(m.s.Incoming(t.ID)), "child")
+		s += "  " + m.g.hubSep() + "  " + count(m.parents(t), "parent") + "  " + m.g.hubSep() + "  " + count(len(m.s.Children(t.ID)), "child")
 	}
 	if note != "" {
 		s += "  " + m.g.hubSep() + "  " + note
@@ -63,7 +63,7 @@ func (m *Model) crumb(t *schema.Table) string {
 func (m *Model) parents(t *schema.Table) int {
 	n := 0
 	for _, fk := range t.ForeignKeys {
-		if fk.Parent != "" {
+		if fk.Parent != "" && fk.Parent != t.ID { // a self reference is a note, not a parent
 			n++
 		}
 	}

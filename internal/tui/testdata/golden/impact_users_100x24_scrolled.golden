@@ -1,8 +1,8 @@
  dovetail  ·  test.db                                                                               
-┌─ Tables 1/36 ────────────┐┏━ users  ·  table  ·  2 parents  ·  19 children  ·  Delete impact 12…━┓
+┌─ Tables 1/36 ────────────┐┏━ users  ·  table  ·  1 parent  ·  18 children  ·  Delete impact 12-…━┓
 │/ users                   │┃  nulls        teams (lead_id)                                        ┃
 │                          │┃  nulls        users (invited_by_id)                                  ┃
-│▶ users             ◆19 ~3│┃  may block    attachments (uploader_id)  NO ACTION                   ┃
+│▶ users             ◆18 ~3│┃  may block    attachments (uploader_id)  NO ACTION                   ┃
 │                          │┃  may block    comments (author_id)  NO ACTION                        ┃
 │                          │┃  may block    employees (user_id)  NO ACTION                         ┃
 │                          │┃  may block    events (actor_id)  NO ACTION                           ┃

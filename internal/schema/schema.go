@@ -243,6 +243,19 @@ func (s *Schema) Incoming(id TableID) []Incoming {
 	return in
 }
 
+// Children returns the keys of other tables that point at the table: Incoming
+// without the self references. A self reference is not a child; views show
+// it as a note.
+func (s *Schema) Children(id TableID) []Incoming {
+	var out []Incoming
+	for _, in := range s.Incoming(id) {
+		if in.Child.ID != id {
+			out = append(out, in)
+		}
+	}
+	return out
+}
+
 // HasUniqueOn reports whether a unique index (or the primary key) covers
 // exactly the given columns, in any order. Partial and expression
 // indexes do not count.

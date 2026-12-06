@@ -1,5 +1,5 @@
  dovetail  ·  test.db                                                                                                   
-┌─ Tables 36 ──────────────┐┏━ refunds → payments → invoices → orders → users  ·  table  ·  2 parents  ·  19 children ━┓
+┌─ Tables 36 ──────────────┐┏━ refunds → payments → invoices → orders → users  ·  table  ·  1 parent  ·  18 children ━━┓
 │/ filter                  │┃                                                                                          ┃
 │                          │┃ ┌─ tea… ┐               ┌─ users ────────────────┐        ┌─ children 18 ──────────────┐ ┃
 │  addresses              ?│┃ │ PK id │─○┼─NO ACT─┬┬○┼│ PK id       INTEGER    │─┬─┼───<│ addr…  user_id   CASCADE   │ ┃
@@ -34,7 +34,7 @@
 │  teams                  ?│┃                                                                                          ┃
 │  user_profiles          ?│┃                                                                                          ┃
 │  user_roles             ?│┃                                                                                          ┃
-│▶ users             ◆19 ~3│┃                                                                                          ┃
+│▶ users             ◆18 ~3│┃                                                                                          ┃
 │◆N = hub table            │┃                                                                                          ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
  h/j/k/l select  t tables  backspace back  / filter  x impact  c detail  [ hide list  tab canvas  space menu  ? help

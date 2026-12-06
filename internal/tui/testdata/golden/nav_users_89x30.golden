@@ -1,8 +1,8 @@
  dovetail  ·  test.db                                                                    
-┌─ Tables 1/36 ────────────┐┏━ users  ·  table  ·  2 parents  ·  19 children ━━━━━━━━━━━┓
+┌─ Tables 1/36 ────────────┐┏━ users  ·  table  ·  1 parent  ·  18 children ━━━━━━━━━━━━┓
 │/ users                   │┃                                                           ┃
 │                          │┃ [ teams ]─○┼─NO ACT──┐  ┌─ users ────────┐ ┌─┼───<[ ad… ] ┃
-│▶ users             ◆19 ~3│┃                     ┌┼○┼│ PK id          │─┼─┼───<[ ap… ] ┃
+│▶ users             ◆18 ~3│┃                     ┌┼○┼│ PK id          │─┼─┼───<[ ap… ] ┃
 │                          │┃                     ││  │    email    U  │ ├─○┼─○<[ ca… ] ┃
 │                          │┃                     ││  │    display…    │ ├─┼───<[ te… ] ┃
 │                          │┃                     │└○<│ FK primary…  ? │ ├─○┼──┼[ us… ] ┃

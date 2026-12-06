@@ -34,7 +34,7 @@
 #  teams                  ?#|                                                                                          |
 #  user_profiles          ?#|                                                                                          |
 #  user_roles             ?#|                                                                                          |
-#  users             *19 ~3#|                                                                                          |
+#  users             *18 ~3#|                                                                                          |
 #*N = hub table            #|                                                                                          |
 #==========================#+------------------------------------------------------------------------------------------+
  j/k move  d diagram  / filter  x impact  c detail  [ hide list  tab canvas  space menu  ? help  q quit

@@ -1,8 +1,8 @@
  dovetail  ·  test.db                                                                                                   
-┏━ Tables 1/36 ━━━━━━━━━━━━┓┌─ users  ·  table  ·  2 parents  ·  19 children  ·  1-36/43 ──────────────────────────────┐
+┏━ Tables 1/36 ━━━━━━━━━━━━┓┌─ users  ·  table  ·  1 parent  ·  18 children  ·  1-36/43 ───────────────────────────────┐
 ┃/ users                   ┃│Table                                                                                     │
 ┃                          ┃│  table, rows ~3                                                                          │
-┃▶ users             ◆19 ~3┃│                                                                                          │
+┃▶ users             ◆18 ~3┃│                                                                                          │
 ┃                          ┃│Columns                                                                                   │
 ┃                          ┃│  COLUMN           TYPE     NULL  PK                                                      │
 ┃                          ┃│  id               INTEGER        PK                                                      │

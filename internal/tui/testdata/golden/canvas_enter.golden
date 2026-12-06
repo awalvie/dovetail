@@ -1,5 +1,5 @@
  dovetail  ·  test.db                                                                                                   
-┌─ Tables 36 ──────────────┐┏━ categories  ·  table  ·  1 parent  ·  2 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┌─ Tables 36 ──────────────┐┏━ categories  ·  table  ·  0 parents  ·  1 child ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 │/ filter                  │┃                                                                                          ┃
 │                          │┃    ┌─ categories ────────────┐                ┌─ products ─────┐                         ┃
 │  addresses              ?│┃ ┌○┼│ PK id        INTEGER    │───┼─NO ACTION─<│ FK category_id │                         ┃
@@ -34,7 +34,7 @@
 │  teams                  ?│┃                                                                                          ┃
 │  user_profiles          ?│┃                                                                                          ┃
 │  user_roles             ?│┃                                                                                          ┃
-│  users             ◆19 ~3│┃                                                                                          ┃
+│  users             ◆18 ~3│┃                                                                                          ┃
 │◆N = hub table            │┃                                                                                          ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
  h/j/k/l select  t tables  / filter  x impact  c detail  [ hide list  tab canvas  space menu  ? help  q quit
