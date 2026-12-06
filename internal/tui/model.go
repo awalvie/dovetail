@@ -56,13 +56,10 @@ const (
 // Model is the Bubble Tea model. It holds all state and reads the
 // schema; it never writes to anything.
 type Model struct {
+	renderer
 	s      *schema.Schema
 	title  string
-	st     styles
-	g      glyphs
 	groups []group
-
-	w, h int
 
 	cursor    int // index into visibleRows
 	listTop   int
@@ -88,12 +85,11 @@ type Model struct {
 func New(s *schema.Schema, o Options) Model {
 	colour := o.Profile >= colorprofile.ANSI
 	m := Model{
-		s:      s,
-		title:  o.Title,
-		st:     newStyles(colour),
-		g:      newGlyphs(colour),
-		groups: buildGroups(s),
-		mode:   modeDiagram,
+		renderer: renderer{st: newStyles(colour), g: newGlyphs(colour)},
+		s:        s,
+		title:    o.Title,
+		groups:   buildGroups(s),
+		mode:     modeDiagram,
 	}
 	m.settle("")
 	return m

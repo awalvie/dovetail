@@ -33,9 +33,7 @@ type openMsg struct {
 // connections, and adds, deletes and opens them. It is its own model;
 // the app swaps it for the table view when a connection opens.
 type picker struct {
-	st   styles
-	g    glyphs
-	w, h int
+	renderer
 
 	list   []conn.Saved
 	cursor int
@@ -49,7 +47,7 @@ type picker struct {
 }
 
 func newPicker(st styles, g glyphs) picker {
-	p := picker{st: st, g: g}
+	p := picker{renderer: renderer{st: st, g: g}}
 	p.reload()
 	return p
 }
@@ -62,9 +60,6 @@ func (p *picker) reload() {
 	p.list = list
 	p.cursor = min(p.cursor, max(len(list)-1, 0))
 }
-
-// frame is a throwaway Model that lends its drawing helpers.
-func (p *picker) frame() *Model { return &Model{st: p.st, g: p.g, w: p.w, h: p.h} }
 
 func (p picker) update(msg tea.Msg) (picker, tea.Cmd) {
 	switch msg := msg.(type) {
@@ -207,12 +202,11 @@ func (p picker) deleteKey(k string) picker {
 }
 
 func (p picker) view() string {
-	m := p.frame()
 	if p.w < minW || p.h < minH {
 		return fmt.Sprintf("Terminal too small: dovetail needs %dx%d and this is %dx%d.", minW, minH, p.w, p.h)
 	}
-	top := m.fit(p.st.paint(p.st.bold, " dovetail")+p.st.paint(p.st.dim, "  "+m.g.hubSep()+"  connections"), p.w)
-	bh := m.bodyHeight()
+	top := p.fit(p.st.paint(p.st.bold, " dovetail")+p.st.paint(p.st.dim, "  "+p.g.hubSep()+"  connections"), p.w)
+	bh := p.bodyHeight()
 	var lines []string
 	if len(p.list) == 0 {
 		lines = []string{"", " No saved connections.", " Press a to add one."}
@@ -226,9 +220,9 @@ func (p picker) view() string {
 		if s.PasswordCommand != "" {
 			extra = "  [password command]"
 		}
-		l := " " + mark + m.fit(s.Name, 20) + " " + s.URL + extra
+		l := " " + mark + p.fit(s.Name, 20) + " " + s.URL + extra
 		if i == p.cursor && p.mode == pickList {
-			l = p.st.paint(p.st.hl, ansi.Strip(m.fit(l, p.w-4)))
+			l = p.st.paint(p.st.hl, ansi.Strip(p.fit(l, p.w-4)))
 		}
 		lines = append(lines, l)
 	}
@@ -243,12 +237,12 @@ func (p picker) view() string {
 		lines = append(lines, "")
 	}
 	lines = append(lines, "", " "+p.st.paint(p.st.dim, p.noteText()))
-	body := m.box(fmt.Sprintf("Saved connections %d", len(p.list)), lines, p.w, bh, true)
+	body := p.box(fmt.Sprintf("Saved connections %d", len(p.list)), lines, p.w, bh, true)
 	switch p.mode {
 	case pickAdd:
-		body = m.over(body, p.addBox(m))
+		body = p.over(body, p.addBox())
 	case pickPassword:
-		body = m.over(body, m.popup("Password", []string{
+		body = p.over(body, p.popup("Password", []string{
 			fmt.Sprintf("Password for %q:", p.opened.Name),
 			"  " + strings.Repeat("*", utf8.RuneCountInString(p.pw)) + "_",
 			"",
@@ -256,12 +250,12 @@ func (p picker) view() string {
 		}))
 	case pickDelete:
 		s := p.list[p.cursor]
-		body = m.over(body, m.popup("Delete connection", []string{
+		body = p.over(body, p.popup("Delete connection", []string{
 			fmt.Sprintf("Delete %q from the saved connections?", s.Name),
 			"The database itself is not touched.",
 		}))
 	}
-	return top + "\n" + strings.Join(body, "\n") + "\n" + p.footer(m)
+	return top + "\n" + strings.Join(body, "\n") + "\n" + p.footer()
 }
 
 func (p picker) noteText() string {
@@ -271,7 +265,7 @@ func (p picker) noteText() string {
 	return p.note
 }
 
-func (p picker) addBox(m *Model) []string {
+func (p picker) addBox() []string {
 	var lines []string
 	for i, label := range formLabels {
 		v := p.fields[i]
@@ -281,7 +275,7 @@ func (p picker) addBox(m *Model) []string {
 		if i == p.field {
 			v += "_"
 		}
-		lines = append(lines, p.st.paint(p.st.bold, label), "  "+m.fit(v, 56), "")
+		lines = append(lines, p.st.paint(p.st.bold, label), "  "+p.fit(v, 56), "")
 	}
 	lines = append(lines,
 		p.st.paint(p.st.dim, "A password in the URL is cut before saving."),
@@ -289,10 +283,10 @@ func (p picker) addBox(m *Model) []string {
 	if p.note != "" {
 		lines = append(lines, "", p.note)
 	}
-	return m.popup("Add connection", lines)
+	return p.popup("Add connection", lines)
 }
 
-func (p picker) footer(m *Model) string {
+func (p picker) footer() string {
 	type hint struct{ key, what string }
 	var hs []hint
 	switch {
@@ -314,5 +308,5 @@ func (p picker) footer(m *Model) string {
 		}
 		out += p.st.paint(p.st.bold, h.key) + " " + p.st.paint(p.st.dim, h.what)
 	}
-	return m.fit(out, p.w)
+	return p.fit(out, p.w)
 }

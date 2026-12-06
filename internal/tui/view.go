@@ -59,44 +59,6 @@ func newGlyphs(unicode bool) glyphs {
 	return glyphs{glyph.SetFor(false), "*", ">", "v"}
 }
 
-// fit cuts a line to w cells, or pads it with spaces to w cells.
-func (m *Model) fit(s string, w int) string {
-	if ansi.StringWidth(s) > w {
-		return ansi.Truncate(s, w, m.g.Ellipsis)
-	}
-	return s + strings.Repeat(" ", w-ansi.StringWidth(s))
-}
-
-// box draws a pane with a title in its top border. Lines are cut or
-// padded to the inside. A focused pane has a heavy border.
-func (m *Model) box(title string, lines []string, w, h int, focused bool) []string {
-	bc := m.g.Light
-	paint := func(s string) string { return m.st.paint(m.st.dim, s) }
-	if focused {
-		bc = m.g.Heavy
-		paint = func(s string) string { return m.st.paint(m.st.accent, s) }
-	}
-	iw := w - 2
-	t := " " + title + " "
-	if ansi.StringWidth(t) > iw-2 {
-		t = ansi.Truncate(t, max(iw-2, 0), m.g.Ellipsis)
-	}
-	fill := max(iw-1-ansi.StringWidth(t), 0)
-	out := []string{paint(bc.TL+bc.H) + m.st.paint(m.st.bold, t) + paint(strings.Repeat(bc.H, fill)+bc.TR)}
-	for i := 0; i < h-2; i++ {
-		l := ""
-		if i < len(lines) {
-			l = lines[i]
-		}
-		out = append(out, paint(bc.V)+m.fit(l, iw)+paint(bc.V))
-	}
-	return append(out, paint(bc.BL+strings.Repeat(bc.H, iw)+bc.BR))
-}
-
-// bodyHeight is the height of the panes: the screen less the title bar
-// and the footer.
-func (m *Model) bodyHeight() int { return m.h - 2 }
-
 // listRowsHeight is the number of table rows that fit in the list pane.
 func (m *Model) listRowsHeight() int {
 	// Borders, the filter line, a blank line and the note line.
@@ -248,22 +210,6 @@ func (m *Model) listLine(r row, selected, focused bool, iw int) string {
 	return line
 }
 
-// over draws box lines on top of the body, centred.
-func (m *Model) over(body, box []string) []string {
-	bw := ansi.StringWidth(box[0])
-	x := max((m.w-bw)/2, 0)
-	y := max((len(body)-len(box))/2, 0)
-	out := append([]string(nil), body...)
-	for i, l := range box {
-		if y+i >= len(out) {
-			break
-		}
-		base := out[y+i]
-		out[y+i] = m.fit(ansi.Truncate(base, x, ""), x) + l + ansi.TruncateLeft(base, x+bw, "")
-	}
-	return out
-}
-
 func (m *Model) helpBox() []string {
 	k := func(key, what string) string { return m.fit(m.st.paint(m.st.bold, key), 10) + what }
 	lines := []string{k("t / d", "focus the table list / the diagram")}
@@ -307,20 +253,6 @@ func (m *Model) menuBox() []string {
 		lines = append(lines, l)
 	}
 	return m.popup("Commands", lines)
-}
-
-// popup frames lines in a heavy box sized to fit them.
-func (m *Model) popup(title string, lines []string) []string {
-	w := ansi.StringWidth(title) + 6
-	for _, l := range lines {
-		w = max(w, ansi.StringWidth(l)+4)
-	}
-	w = min(w, m.w-2)
-	padded := make([]string, len(lines))
-	for i, l := range lines {
-		padded[i] = " " + l
-	}
-	return m.box(title, padded, w, len(lines)+2, true)
 }
 
 // footer lists only the keys that work now.
