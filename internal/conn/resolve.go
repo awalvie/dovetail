@@ -114,7 +114,7 @@ func classify(raw string) (Connection, error) {
 	switch {
 	case isPostgresURL(raw):
 		if _, err := url.Parse(raw); err != nil {
-			return Connection{}, errors.New("invalid connection URL: " + Redact(urlReason(err)))
+			return Connection{}, badURL(err)
 		}
 		return Connection{Kind: Postgres, Addr: raw}, nil
 	case strings.HasPrefix(lower, "sqlite://"):
@@ -125,6 +125,12 @@ func classify(raw string) (Connection, error) {
 		return Connection{Kind: Postgres, Addr: raw}, nil
 	}
 	return Connection{Kind: SQLite, Addr: raw}, nil
+}
+
+// badURL is the error for a URL that does not parse. It holds the reason
+// only, never the URL: that may hold a password.
+func badURL(err error) error {
+	return errors.New("invalid connection URL: " + urlReason(err))
 }
 
 // urlReason returns the reason of a url error without the URL itself.
@@ -159,7 +165,7 @@ func parseFields(addr string, env func(string) string) (pgFields, *url.URL, erro
 		var err error
 		u, err = url.Parse(addr)
 		if err != nil {
-			return f, nil, errors.New("invalid connection URL: " + Redact(urlReason(err)))
+			return f, nil, badURL(err)
 		}
 		q := u.Query()
 		f.host, f.port = u.Hostname(), u.Port()

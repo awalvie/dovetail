@@ -161,7 +161,7 @@ func StripPassword(raw string) (string, error) {
 	if isPostgresURL(raw) {
 		u, err := url.Parse(raw)
 		if err != nil {
-			return "", errors.New("invalid connection URL: " + Redact(urlReason(err)))
+			return "", badURL(err)
 		}
 		if u.User != nil {
 			u.User = url.User(u.User.Username())

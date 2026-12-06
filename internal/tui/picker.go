@@ -57,7 +57,7 @@ func newPicker(st styles, g glyphs) picker {
 func (p *picker) reload() {
 	list, err := conn.LoadSaved()
 	if err != nil {
-		p.note = conn.Redact(err.Error())
+		p.note = err.Error()
 	}
 	p.list = list
 	p.cursor = min(p.cursor, max(len(list)-1, 0))
@@ -175,7 +175,7 @@ func (p picker) addKey(msg tea.KeyPressMsg) picker {
 func (p picker) save() picker {
 	s, err := conn.AddSaved(conn.Saved{Name: p.fields[0], URL: p.fields[1], PasswordCommand: p.fields[2]})
 	if err != nil {
-		p.note = "Not saved: " + conn.Redact(err.Error())
+		p.note = "Not saved: " + err.Error()
 		return p
 	}
 	p.mode = pickList
@@ -194,7 +194,7 @@ func (p picker) deleteKey(k string) picker {
 	case "y":
 		name := p.list[p.cursor].Name
 		if err := conn.DeleteSaved(name); err != nil {
-			p.note = conn.Redact(err.Error())
+			p.note = err.Error()
 		} else {
 			p.note = fmt.Sprintf("Deleted %q.", name)
 		}
