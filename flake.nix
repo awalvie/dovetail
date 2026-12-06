@@ -48,12 +48,15 @@
         default = pkgs.mkShell {
           packages = with pkgs; [
             go
-            postgresql
+            postgresql_14
+            postgresql_18
             sqlite
             govulncheck
             goreleaser
           ];
           GOTOOLCHAIN = "local";
+          # The tests run against each server in this list.
+          DOVETAIL_PG_BINS = "${pkgs.postgresql_14}/bin:${pkgs.postgresql_18}/bin";
         };
       });
 

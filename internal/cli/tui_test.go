@@ -48,9 +48,10 @@ func TestRootOpensTUISQLite(t *testing.T) {
 }
 
 func TestRootOpensTUIPostgres(t *testing.T) {
-	requirePostgres(t)
-	screen, _ := openTUI(t, pgURL)
-	golden.Assert(t, "tui_pg_120x40", screen)
+	eachPostgres(t, func(t *testing.T, pg *fixture.Postgres) {
+		screen, _ := openTUI(t, pg.URL)
+		golden.Assert(t, "tui_pg_120x40", screen)
+	})
 }
 
 func TestRootOpensTUIDemo(t *testing.T) {

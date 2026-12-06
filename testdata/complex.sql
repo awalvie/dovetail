@@ -79,7 +79,7 @@ CREATE TABLE user_roles (
     user_id bigint   NOT NULL REFERENCES users (id) ON DELETE CASCADE,
     role_id smallint NOT NULL REFERENCES roles (id),
     team_id bigint            REFERENCES teams (id), -- NULL means global role
-    UNIQUE NULLS NOT DISTINCT (user_id, role_id, team_id)
+    UNIQUE (user_id, role_id, team_id)
 );
 
 CREATE TABLE employees (
@@ -354,7 +354,7 @@ FROM reviews
 GROUP BY product_id;
 
 -- Catalog edge cases ------------------------------------------------------
---   SET DEFAULT, column-list SET NULL (PG 15+), NO ACTION vs RESTRICT,
+--   SET DEFAULT, NO ACTION vs RESTRICT,
 --   legacy INHERITS, FK to a partitioned table, same name in two schemas,
 --   delete trigger, NOT VALID FK, partial unique index.
 
@@ -388,24 +388,6 @@ $$ BEGIN RETURN OLD; END $$;
 
 CREATE TRIGGER tickets_delete_log AFTER DELETE ON tickets
     FOR EACH ROW EXECUTE FUNCTION tickets_log_delete();
-
-CREATE TABLE tenants (
-    id bigint PRIMARY KEY
-);
-
-CREATE TABLE tenant_tickets (
-    tenant_id bigint NOT NULL REFERENCES tenants (id),
-    id        bigint NOT NULL,
-    PRIMARY KEY (tenant_id, id)
-);
-
-CREATE TABLE tenant_replies (
-    id        bigint PRIMARY KEY,
-    tenant_id bigint NOT NULL,
-    ticket_id bigint,
-    FOREIGN KEY (tenant_id, ticket_id) REFERENCES tenant_tickets (tenant_id, id)
-        ON DELETE SET NULL (ticket_id)
-);
 
 CREATE TABLE vehicles (
     id    bigint,

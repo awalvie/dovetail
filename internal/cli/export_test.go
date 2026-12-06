@@ -22,12 +22,13 @@ func TestExportMermaidSQLite(t *testing.T) {
 }
 
 func TestExportMermaidPostgres(t *testing.T) {
-	requirePostgres(t)
-	out, err := run(t, "export", "--mermaid", pgURL)
-	if err != nil {
-		t.Fatal(err)
-	}
-	golden.Assert(t, "mermaid_pg_complex", out)
+	eachPostgres(t, func(t *testing.T, pg *fixture.Postgres) {
+		out, err := run(t, "export", "--mermaid", pg.URL)
+		if err != nil {
+			t.Fatal(err)
+		}
+		golden.Assert(t, "mermaid_pg_complex", out)
+	})
 }
 
 func TestExportNeedsFormat(t *testing.T) {

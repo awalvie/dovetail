@@ -68,10 +68,9 @@ func Mermaid(w io.Writer, s *schema.Schema) error {
 			if k.OneToOne {
 				right = "o|"
 			}
-			name := k.Name
-			if name == "" {
-				name = strings.Join(k.ChildColumns(), ", ")
-			}
+			// The label is the key columns for every database: PostgreSQL
+			// names its keys and SQLite does not.
+			name := strings.Join(k.ChildColumns(), ", ")
 			fmt.Fprintf(&b, "    %s %s--%s %s : %s\n",
 				mermaidName(Label(s, p)), left, right, mermaidName(Label(s, t)), mermaidQuote(name))
 		}

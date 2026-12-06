@@ -1,0 +1,4 @@
+Delete impact of warehouses
+  removes      stock_counts (warehouse_id)
+
+Limits: this follows foreign key rules only. It counts no rows. Triggers, rules, deferred keys and keys that are not enforced can change the result.

@@ -4,12 +4,12 @@ Dovetail shows the schema of a live database as a diagram in the terminal (Go).
 
 ## Commands
 
-- Dev shell: `nix develop` (Go, PostgreSQL, sqlite3, govulncheck, goreleaser)
-- Test: `nix develop -c go test ./...`
+- Dev shell: `nix develop` (Go, PostgreSQL 14 and 18, sqlite3, govulncheck, goreleaser)
+- Test: `nix develop -c go test ./...`. PostgreSQL tests run once per server in `$DOVETAIL_PG_BINS` (14 and 18 in the dev shell); version-only fixtures are `testdata/complex_pg15.sql` and `complex_pg18.sql`
 - TUI: `internal/tui` (Bubble Tea v2). Tests send messages and compare `View()` with golden files in `internal/tui/testdata/golden`
 - Update golden files: `DOVETAIL_UPDATE=1 nix develop -c go test ./...`, then review the diff
 - Diagram layout: `internal/diagram` (pure `Layout`, tested with golden files) on the grid in `internal/glyph`
-- Canvas: `internal/canvas` (layout with `nulab/autog`, edge routing, spatial moves); `internal/tui/canvas.go` holds pan and jump
+- Canvas: `internal/canvas` (type `Canvas`: layout with `nulab/autog`, edge routing, spatial moves); `internal/tui/canvas.go` holds pan and jump
 - Release check: `nix develop -c goreleaser check` and `nix develop -c goreleaser release --snapshot --clean`. A tag `v*` runs `.github/workflows/release.yml`
 - Nix package: `nix build`. After a `go.mod` change, update `vendorHash` in `flake.nix`
 - Vulnerability scan: `nix develop -c govulncheck ./...`

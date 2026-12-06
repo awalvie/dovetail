@@ -1,5 +1,5 @@
  dovetail  ·  db                                                                                                        
-┏━ Tables 48 ━━━━━━━━━━━━━━┓┌─ addresses  ·  table  ·  1 parent  ·  2 children ────────────────────────────────────────┐
+┏━ Tables 45 ━━━━━━━━━━━━━━┓┌─ addresses  ·  table  ·  1 parent  ·  2 children ────────────────────────────────────────┐
 ┃/ filter                  ┃│                                                                                          │
 ┃                          ┃│ ┌─ users ┐     ┌─ addresses ────────────────────┐        ┌─ orders ×2 ───────────────┐   │
 ┃▾ public                  ┃│ │ PK id  │─┼─┐ │ PK id          bigint          │─┬─┼───<│ FK billing_address_id     │   │
@@ -30,11 +30,11 @@
 ┃  team_members           ?┃│                                                                                          │
 ┃  teams                  ?┃│                                                                                          │
 ┃  teams_archive          ?┃│                                                                                          │
-┃  tenant_replies         ?┃│                                                                                          │
-┃  tenant_tickets         ?┃│                                                                                          │
-┃  tenants                ?┃│                                                                                          │
 ┃  ticket_queues          ?┃│                                                                                          │
 ┃  tickets                ?┃│                                                                                          │
+┃  user_profiles          ?┃│                                                                                          │
+┃  user_roles             ?┃│                                                                                          │
+┃  users             ◆20 ~3┃│                                                                                          │
 ┃◆N = hub table            ┃│                                                                                          │
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
  j/k move  d diagram  / filter  x impact  c detail  [ hide list  tab canvas  space menu  ? help  q quit
