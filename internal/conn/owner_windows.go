@@ -2,7 +2,15 @@
 
 package conn
 
-import "os"
+import (
+	"errors"
+	"os"
+)
 
-// ownedByUser always reports true: Windows has no Unix owner id.
-func ownedByUser(os.FileInfo) bool { return true }
+// commandSupported fails: Windows has no Unix owner id to check, and no sh.
+func commandSupported() error {
+	return errors.New("password_command is not supported on Windows")
+}
+
+// checkOwner fails: see commandSupported.
+func checkOwner(os.FileInfo) error { return commandSupported() }

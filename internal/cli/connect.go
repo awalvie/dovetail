@@ -58,12 +58,17 @@ func loadSchema(cmd *cobra.Command, args []string, f connFlags) (*schema.Schema,
 		return nil, "", redactErr(err)
 	}
 	defer cleanup()
+	return readConn(cmd.Context(), c)
+}
+
+// readConn reads the schema of c. It returns the schema and c.Display.
+func readConn(ctx context.Context, c conn.Connection) (*schema.Schema, string, error) {
 	reader, err := readerFor(c)
 	if err != nil {
 		return nil, "", redactErr(err)
 	}
-	s, err := reader.Read(cmd.Context(), c.Addr)
-	return s, conn.Redact(c.Display), redactErr(err)
+	s, err := reader.Read(ctx, c.Addr)
+	return s, c.Display, redactErr(err)
 }
 
 func connectArgs(args []string, f connFlags) (conn.Connection, error) {
@@ -90,25 +95,32 @@ func redactErr(err error) error {
 	if err == nil {
 		return nil
 	}
-	if errors.Is(err, conn.ErrNoSource) {
-		return err // holds no secret; the root command tests for it
+	if errors.Is(err, conn.ErrNoSource) || errors.Is(err, conn.ErrPasswordNeeded) {
+		return err // holds no secret; callers test for it
 	}
 	return errors.New(conn.Redact(err.Error()))
 }
 
-// loadSaved returns the loader that the connection picker uses. It never
-// prompts: the TUI owns the terminal.
+// askPassword is the Prompter of the picker. The TUI owns the terminal, so
+// it cannot ask: it fails with conn.ErrPasswordNeeded, and the picker asks.
+// Once the picker has a password, it passes it in pw.
+type askPassword struct{ pw string }
+
+func (a askPassword) Password(string) (string, error) {
+	if a.pw == "" {
+		return "", conn.ErrPasswordNeeded
+	}
+	return a.pw, nil
+}
+
+// loadSaved returns the loader that the connection picker uses.
 func loadSaved(f connFlags) tui.LoadFunc {
-	return func(ctx context.Context, s conn.Saved) (*schema.Schema, string, error) {
-		c, err := conn.ResolveSaved(s, os.Getenv, conn.Flags{NoPrompt: f.noPrompt}, conn.PasswordTimeout)
+	return func(ctx context.Context, s conn.Saved, pw string) (*schema.Schema, string, error) {
+		flags := conn.Flags{NoPrompt: f.noPrompt, ForcePrompt: f.forcePrompt}
+		c, err := conn.ResolveSaved(s, os.Getenv, flags, askPassword{pw}, conn.PasswordTimeout)
 		if err != nil {
 			return nil, "", redactErr(err)
 		}
-		reader, err := readerFor(c)
-		if err != nil {
-			return nil, "", redactErr(err)
-		}
-		sch, err := reader.Read(ctx, c.Addr)
-		return sch, conn.Redact(c.Display), redactErr(err)
+		return readConn(ctx, c)
 	}
 }

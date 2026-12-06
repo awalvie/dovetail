@@ -11,6 +11,10 @@ import (
 // ErrNoTerminal means a password prompt is not possible: no terminal.
 var ErrNoTerminal = errors.New("no terminal to prompt for a password; set PGPASSWORD or use ~/.pgpass")
 
+// ErrPasswordNeeded means the caller must ask for a password and try again.
+// A Prompter that cannot ask itself, such as the picker's, returns it.
+var ErrPasswordNeeded = errors.New("password needed")
+
 // Prompter asks the user for a password. label says what the password is for.
 type Prompter interface {
 	Password(label string) (string, error)

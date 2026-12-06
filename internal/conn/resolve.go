@@ -50,8 +50,8 @@ var ErrNoSource = errors.New("no database given; run `dovetail <url-or-sqlite-fi
 // argument). env looks up an environment variable. cwd is where to find .env.
 // prompt may be nil: then dovetail never prompts.
 func Resolve(args []string, env func(string) string, cwd string, flags Flags, prompt Prompter) (Connection, error) {
-	if flags.NoPrompt && flags.ForcePrompt {
-		return Connection{}, errors.New("-w and -W cannot be used together")
+	if err := checkFlags(flags); err != nil {
+		return Connection{}, err
 	}
 	raw, err := source(args, env, cwd)
 	if err != nil {
@@ -61,6 +61,18 @@ func Resolve(args []string, env func(string) string, cwd string, flags Flags, pr
 	if err != nil {
 		return Connection{}, err
 	}
+	return finish(c, env, flags, prompt)
+}
+
+func checkFlags(flags Flags) error {
+	if flags.NoPrompt && flags.ForcePrompt {
+		return errors.New("-w and -W cannot be used together")
+	}
+	return nil
+}
+
+// finish adds the password to a PostgreSQL connection and sets Display.
+func finish(c Connection, env func(string) string, flags Flags, prompt Prompter) (Connection, error) {
 	if c.Kind == Postgres {
 		addr, err := withPassword(c.Addr, env, flags, prompt)
 		if err != nil {
@@ -70,6 +82,12 @@ func Resolve(args []string, env func(string) string, cwd string, flags Flags, pr
 	}
 	c.Display = Redact(c.Addr)
 	return c, nil
+}
+
+// isPostgresURL reports whether raw starts with a PostgreSQL URL scheme.
+func isPostgresURL(raw string) bool {
+	lower := strings.ToLower(raw)
+	return strings.HasPrefix(lower, "postgres://") || strings.HasPrefix(lower, "postgresql://")
 }
 
 func source(args []string, env func(string) string, cwd string) (string, error) {
@@ -94,7 +112,7 @@ var reKV = regexp.MustCompile(`^\s*\w+\s*=`)
 func classify(raw string) (Connection, error) {
 	lower := strings.ToLower(raw)
 	switch {
-	case strings.HasPrefix(lower, "postgres://"), strings.HasPrefix(lower, "postgresql://"):
+	case isPostgresURL(raw):
 		if _, err := url.Parse(raw); err != nil {
 			return Connection{}, errors.New("invalid connection URL: " + Redact(urlReason(err)))
 		}
@@ -137,8 +155,7 @@ func unquoteKV(v string) string {
 func parseFields(addr string, env func(string) string) (pgFields, *url.URL, error) {
 	var f pgFields
 	var u *url.URL
-	lower := strings.ToLower(addr)
-	if strings.HasPrefix(lower, "postgres://") || strings.HasPrefix(lower, "postgresql://") {
+	if isPostgresURL(addr) {
 		var err error
 		u, err = url.Parse(addr)
 		if err != nil {
@@ -232,8 +249,6 @@ func setPassword(addr string, u *url.URL, pw string) string {
 	return reKVPassword.ReplaceAllString(addr, "") + " password='" +
 		strings.NewReplacer(`\`, `\\`, `'`, `\'`).Replace(pw) + "'"
 }
-
-var reKVPassword = regexp.MustCompile(`(?i)\s*\bpassword\s*=\s*(?:'(?:\\.|[^'\\])*'|\S*)`)
 
 // pgpassHas reports whether the .pgpass file has a line for f.
 func pgpassHas(f pgFields, env func(string) string) bool {

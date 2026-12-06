@@ -115,7 +115,7 @@ func run(m tea.Model, cmd tea.Cmd) tea.Model {
 func TestPickerOpensTableView(t *testing.T) {
 	s := loadSQLite(t)
 	var got conn.Saved
-	load := func(_ context.Context, c conn.Saved) (*schema.Schema, string, error) {
+	load := func(_ context.Context, c conn.Saved, _ string) (*schema.Schema, string, error) {
 		got = c
 		return s, "scratch.db", nil
 	}
@@ -135,7 +135,7 @@ func TestPickerOpensTableView(t *testing.T) {
 }
 
 func TestPickerLoadError(t *testing.T) {
-	load := func(context.Context, conn.Saved) (*schema.Schema, string, error) {
+	load := func(context.Context, conn.Saved, string) (*schema.Schema, string, error) {
 		return nil, "", errors.New("connect postgres://bob:hunter2@localhost/app: refused")
 	}
 	m := openPicker(t, load, two, "")
@@ -157,5 +157,34 @@ func TestPickerQuit(t *testing.T) {
 	}
 	if _, ok := cmd().(tea.QuitMsg); !ok {
 		t.Fatal("q did not quit")
+	}
+}
+
+func TestPickerAsksForPassword(t *testing.T) {
+	s := loadSQLite(t)
+	var pws []string
+	load := func(_ context.Context, _ conn.Saved, pw string) (*schema.Schema, string, error) {
+		pws = append(pws, pw)
+		if pw == "" {
+			return nil, "", conn.ErrPasswordNeeded
+		}
+		return s, "local", nil
+	}
+	m := openPicker(t, load, two, "")
+	m, cmd := m.Update(key("enter"))
+	m = run(m, cmd)
+	m = typed(m, "hunter2")
+	out := plain(m)
+	if strings.Contains(out, "hunter2") {
+		t.Fatal("the popup shows the password")
+	}
+	golden.Assert(t, "picker_password", out)
+	m, cmd = m.Update(key("enter"))
+	m = run(m, cmd)
+	if len(pws) != 2 || pws[1] != "hunter2" {
+		t.Fatalf("load calls %q", pws)
+	}
+	if !strings.Contains(plain(m), "Tables") {
+		t.Fatal("not the table view")
 	}
 }

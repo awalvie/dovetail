@@ -142,7 +142,7 @@ func own(t *testing.T, cmd string) conn.Saved {
 func TestPasswordCommandRuns(t *testing.T) {
 	configHome(t)
 	s := own(t, "printf 's3cret\\n'")
-	c, err := conn.ResolveSaved(s, os.Getenv, conn.Flags{}, time.Second)
+	c, err := conn.ResolveSaved(s, os.Getenv, conn.Flags{}, nil, time.Second)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -160,7 +160,7 @@ func TestPasswordCommandFileWritable(t *testing.T) {
 	if err := os.Chmod(filepath.Join(home, "dovetail", "connections.json"), 0o666); err != nil {
 		t.Fatal(err)
 	}
-	_, err := conn.ResolveSaved(s, os.Getenv, conn.Flags{}, time.Second)
+	_, err := conn.ResolveSaved(s, os.Getenv, conn.Flags{}, nil, time.Second)
 	if err == nil || !strings.Contains(err.Error(), "writable") {
 		t.Fatalf("got %v", err)
 	}
@@ -169,7 +169,7 @@ func TestPasswordCommandFileWritable(t *testing.T) {
 func TestPasswordCommandFailureHidesStderr(t *testing.T) {
 	configHome(t)
 	s := own(t, "echo TOPSECRET >&2; exit 3")
-	_, err := conn.ResolveSaved(s, os.Getenv, conn.Flags{}, time.Second)
+	_, err := conn.ResolveSaved(s, os.Getenv, conn.Flags{}, nil, time.Second)
 	if err == nil || strings.Contains(err.Error(), "TOPSECRET") {
 		t.Fatalf("got %v", err)
 	}
@@ -179,7 +179,7 @@ func TestPasswordCommandTimeout(t *testing.T) {
 	configHome(t)
 	s := own(t, "sleep 5")
 	start := time.Now()
-	_, err := conn.ResolveSaved(s, os.Getenv, conn.Flags{}, 100*time.Millisecond)
+	_, err := conn.ResolveSaved(s, os.Getenv, conn.Flags{}, nil, 100*time.Millisecond)
 	if err == nil || !strings.Contains(err.Error(), "timed out") {
 		t.Fatalf("got %v", err)
 	}
@@ -191,7 +191,7 @@ func TestPasswordCommandTimeout(t *testing.T) {
 func TestPasswordCommandOnlyFromOwnConfig(t *testing.T) {
 	configHome(t)
 	s := conn.Saved{Name: "p", URL: "postgres://bob@db/app", PasswordCommand: "echo x"}
-	if _, err := conn.ResolveSaved(s, os.Getenv, conn.Flags{}, time.Second); err == nil {
+	if _, err := conn.ResolveSaved(s, os.Getenv, conn.Flags{}, nil, time.Second); err == nil {
 		t.Fatal("command ran for a connection not in the config file")
 	}
 }
@@ -199,8 +199,59 @@ func TestPasswordCommandOnlyFromOwnConfig(t *testing.T) {
 func TestResolveSavedPlain(t *testing.T) {
 	configHome(t)
 	s, _ := conn.AddSaved(conn.Saved{Name: "l", URL: "sqlite:app.db"})
-	c, err := conn.ResolveSaved(s, os.Getenv, conn.Flags{}, time.Second)
+	c, err := conn.ResolveSaved(s, os.Getenv, conn.Flags{}, nil, time.Second)
 	if err != nil || c.Kind != conn.SQLite || c.Addr != "app.db" {
 		t.Fatalf("got %v, %v", c, err)
+	}
+}
+
+func TestStripPasswordRejectsBadURL(t *testing.T) {
+	configHome(t)
+	got, err := conn.StripPassword("postgres://bob:hunter2@db:notaport/app")
+	if err == nil || got != "" || strings.Contains(err.Error(), "hunter2") {
+		t.Fatalf("got %q, %v", got, err)
+	}
+	if _, err := conn.AddSaved(conn.Saved{Name: "bad", URL: "postgres://bob:hunter2@db:notaport/app"}); err == nil {
+		t.Fatal("saved a bad URL")
+	}
+	list, _ := conn.LoadSaved()
+	if len(list) != 0 {
+		t.Fatalf("saved %v", list)
+	}
+}
+
+func TestPasswordCommandForcePromptSkipsCommand(t *testing.T) {
+	configHome(t)
+	s := own(t, "printf 's3cret\\n'")
+	p := &fakePrompt{answer: "typed"}
+	c, err := conn.ResolveSaved(s, os.Getenv, conn.Flags{ForcePrompt: true}, p, time.Second)
+	if err != nil || p.calls != 1 || c.Addr != "postgres://bob:typed@db/app" {
+		t.Fatalf("-W: %v %d %q", err, p.calls, c.Addr)
+	}
+}
+
+func TestPasswordCommandFailureFallsBackToPrompt(t *testing.T) {
+	configHome(t)
+	s := own(t, "exit 3")
+	p := &fakePrompt{answer: "typed"}
+	c, err := conn.ResolveSaved(s, os.Getenv, conn.Flags{}, p, time.Second)
+	if err != nil || p.calls != 1 || c.Addr != "postgres://bob:typed@db/app" {
+		t.Fatalf("got %v %d %q", err, p.calls, c.Addr)
+	}
+	p = &fakePrompt{}
+	if _, err := conn.ResolveSaved(s, os.Getenv, conn.Flags{NoPrompt: true}, p, time.Second); err == nil || p.calls != 0 {
+		t.Fatalf("-w: %v %d", err, p.calls)
+	}
+}
+
+func TestResolveSavedPlainPrompts(t *testing.T) {
+	configHome(t)
+	t.Setenv("PGPASSFILE", filepath.Join(t.TempDir(), "none"))
+	t.Setenv("PGPASSWORD", "")
+	s, _ := conn.AddSaved(conn.Saved{Name: "l", URL: "postgres://bob@db/app"})
+	p := &fakePrompt{answer: "typed"}
+	c, err := conn.ResolveSaved(s, os.Getenv, conn.Flags{}, p, time.Second)
+	if err != nil || p.calls != 1 || c.Addr != "postgres://bob:typed@db/app" {
+		t.Fatalf("got %v %d %q", err, p.calls, c.Addr)
 	}
 }

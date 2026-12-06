@@ -171,12 +171,16 @@ func opposite(d glyph.Dir) glyph.Dir {
 type item struct{ state, cost int }
 type queue []item
 
-func (q queue) Len() int            { return len(q) }
-func (q queue) Less(i, j int) bool  { return q[i].cost < q[j].cost || (q[i].cost == q[j].cost && q[i].state < q[j].state) }
-func (q queue) Swap(i, j int)       { q[i], q[j] = q[j], q[i] }
-func (q *queue) Push(x any)         { *q = append(*q, x.(item)) }
-func (q *queue) Pop() any           { o := *q; v := o[len(o)-1]; *q = o[:len(o)-1]; return v }
-func (r *router) free(x, y int) bool { return x >= 0 && y >= 0 && x < r.w && y < r.h && !r.obstacle[y*r.w+x] }
+func (q queue) Len() int { return len(q) }
+func (q queue) Less(i, j int) bool {
+	return q[i].cost < q[j].cost || (q[i].cost == q[j].cost && q[i].state < q[j].state)
+}
+func (q queue) Swap(i, j int) { q[i], q[j] = q[j], q[i] }
+func (q *queue) Push(x any)   { *q = append(*q, x.(item)) }
+func (q *queue) Pop() any     { o := *q; v := o[len(o)-1]; *q = o[:len(o)-1]; return v }
+func (r *router) free(x, y int) bool {
+	return x >= 0 && y >= 0 && x < r.w && y < r.h && !r.obstacle[y*r.w+x]
+}
 
 // route finds a path from below the parent box to above the child box.
 // The first cell and the last cell are for the marks; the path leaves

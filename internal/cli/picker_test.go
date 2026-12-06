@@ -28,7 +28,7 @@ func TestRootOpensPickerWithoutSource(t *testing.T) {
 		if err != nil {
 			return err
 		}
-		s, title, err = load(context.Background(), saved)
+		s, title, err = load(context.Background(), saved, "")
 		return err
 	})()
 	if _, err := run(t); err != nil {

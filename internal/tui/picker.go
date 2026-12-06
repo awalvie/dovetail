@@ -16,13 +16,18 @@ const (
 	pickList pickMode = iota
 	pickAdd
 	pickDelete
+	pickPassword
 )
 
 // The fields of the add form.
 var formLabels = [3]string{"Name", "URL or file", "Password command (optional)"}
 
 // openMsg asks the app to open a saved connection.
-type openMsg struct{ saved conn.Saved }
+// pw is a typed password, or "".
+type openMsg struct {
+	saved conn.Saved
+	pw    string
+}
 
 // picker is the connection picker: the screen that lists saved
 // connections, and adds, deletes and opens them. It is its own model;
@@ -37,8 +42,10 @@ type picker struct {
 	mode   pickMode
 	fields [3]string
 	field  int
-	note   string // one line under the list: a result or an error
-	busy   string // name of the connection that is loading
+	note   string     // one line under the list: a result or an error
+	busy   string     // name of the connection that is loading
+	opened conn.Saved // the connection that is loading, or waits for a password
+	pw     string     // the password typed so far
 }
 
 func newPicker(st styles, g glyphs) picker {
@@ -64,8 +71,11 @@ func (p picker) update(msg tea.Msg) (picker, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		p.w, p.h = msg.Width, msg.Height
 	case tea.PasteMsg:
-		if p.mode == pickAdd {
+		switch p.mode {
+		case pickAdd:
 			p.fields[p.field] += strings.Join(strings.Fields(msg.Content), " ")
+		case pickPassword:
+			p.pw += strings.TrimRight(msg.Content, "\r\n")
 		}
 	case tea.KeyPressMsg:
 		if msg.String() == "ctrl+c" {
@@ -79,6 +89,8 @@ func (p picker) update(msg tea.Msg) (picker, tea.Cmd) {
 			p = p.addKey(msg)
 		case pickDelete:
 			p = p.deleteKey(msg.String())
+		case pickPassword:
+			return p.passwordKey(msg)
 		default:
 			return p.listKey(msg.String())
 		}
@@ -107,9 +119,29 @@ func (p picker) listKey(k string) (picker, tea.Cmd) {
 	case "enter":
 		if len(p.list) > 0 {
 			s := p.list[p.cursor]
-			p.busy, p.note = s.Name, ""
-			return p, func() tea.Msg { return openMsg{s} }
+			p.busy, p.opened, p.note = s.Name, s, ""
+			return p, func() tea.Msg { return openMsg{saved: s} }
 		}
+	}
+	return p, nil
+}
+
+// passwordKey reads the password that the picker asks for.
+func (p picker) passwordKey(msg tea.KeyPressMsg) (picker, tea.Cmd) {
+	switch k := msg.String(); k {
+	case "esc":
+		p.mode, p.pw = pickList, ""
+	case "backspace":
+		if p.pw != "" {
+			_, n := utf8.DecodeLastRuneInString(p.pw)
+			p.pw = p.pw[:len(p.pw)-n]
+		}
+	case "enter":
+		s, pw := p.opened, p.pw
+		p.mode, p.pw, p.busy = pickList, "", s.Name
+		return p, func() tea.Msg { return openMsg{saved: s, pw: pw} }
+	default:
+		p.pw += msg.Key().Text
 	}
 	return p, nil
 }
@@ -215,6 +247,13 @@ func (p picker) view() string {
 	switch p.mode {
 	case pickAdd:
 		body = m.over(body, p.addBox(m))
+	case pickPassword:
+		body = m.over(body, m.popup("Password", []string{
+			fmt.Sprintf("Password for %q:", p.opened.Name),
+			"  " + strings.Repeat("*", utf8.RuneCountInString(p.pw)) + "_",
+			"",
+			p.st.do(p.st.dim, "The password is not saved."),
+		}))
 	case pickDelete:
 		s := p.list[p.cursor]
 		body = m.over(body, m.popup("Delete connection", []string{
@@ -263,6 +302,8 @@ func (p picker) footer(m *Model) string {
 		hs = []hint{{"tab", "next field"}, {"enter", "next / save"}, {"esc", "cancel"}}
 	case p.mode == pickDelete:
 		hs = []hint{{"y", "delete"}, {"n", "keep"}}
+	case p.mode == pickPassword:
+		hs = []hint{{"enter", "open"}, {"esc", "cancel"}}
 	default:
 		hs = []hint{{"j/k", "move"}, {"enter", "open"}, {"a", "add"}, {"d", "delete"}, {"q", "quit"}}
 	}

@@ -74,7 +74,7 @@ func TestKinds(t *testing.T) {
 	tests := []struct {
 		arg  string
 		kind conn.Kind
-		addr  string
+		addr string
 	}{
 		{"postgres://u:p@h/d", conn.Postgres, "postgres://u:p@h/d"},
 		{"postgresql://u:p@h/d", conn.Postgres, "postgresql://u:p@h/d"},

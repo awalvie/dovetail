@@ -2,6 +2,7 @@ package tui
 
 import (
 	"context"
+	"errors"
 	"io"
 	"os"
 
@@ -12,8 +13,10 @@ import (
 )
 
 // LoadFunc opens a saved connection and reads its schema. It returns the
-// schema and the title, which has no password.
-type LoadFunc func(ctx context.Context, s conn.Saved) (*schema.Schema, string, error)
+// schema and the title, which has no password. pw is a password that the
+// user typed, or "". If a password is needed and pw is empty, it fails with
+// conn.ErrPasswordNeeded and the picker asks.
+type LoadFunc func(ctx context.Context, s conn.Saved, pw string) (*schema.Schema, string, error)
 
 // App starts at the connection picker. When you open a saved connection
 // it loads the schema and hands the screen to the table view.
@@ -56,11 +59,15 @@ func (a App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case openMsg:
 		load, ctx := a.load, a.ctx
 		return a, func() tea.Msg {
-			s, title, err := load(ctx, msg.saved)
+			s, title, err := load(ctx, msg.saved, msg.pw)
 			return loadedMsg{s, title, err}
 		}
 	case loadedMsg:
 		a.picker.busy = ""
+		if errors.Is(msg.err, conn.ErrPasswordNeeded) {
+			a.picker.mode, a.picker.pw = pickPassword, ""
+			return a, nil
+		}
 		if msg.err != nil {
 			a.picker.note = conn.Redact(msg.err.Error())
 			return a, nil

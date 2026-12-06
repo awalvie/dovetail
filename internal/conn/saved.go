@@ -9,7 +9,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"time"
 )
@@ -63,8 +62,12 @@ func LoadSaved() ([]Saved, error) {
 	if err := json.Unmarshal(data, &f); err != nil {
 		return nil, fmt.Errorf("read %s: not valid JSON", path)
 	}
-	for i := range f.Connections {
-		f.Connections[i].URL = StripPassword(f.Connections[i].URL)
+	for i, c := range f.Connections {
+		u, err := StripPassword(c.URL)
+		if err != nil {
+			return nil, fmt.Errorf("read %s: connection %q: %w", path, c.Name, err)
+		}
+		f.Connections[i].URL = u
 	}
 	return f.Connections, nil
 }
@@ -73,7 +76,7 @@ func LoadSaved() ([]Saved, error) {
 // It returns what it saved.
 func AddSaved(s Saved) (Saved, error) {
 	s.Name = strings.TrimSpace(s.Name)
-	s.URL = StripPassword(strings.TrimSpace(s.URL))
+	s.URL = strings.TrimSpace(s.URL)
 	s.PasswordCommand = strings.TrimSpace(s.PasswordCommand)
 	if s.Name == "" {
 		return s, errors.New("the name is empty")
@@ -81,12 +84,21 @@ func AddSaved(s Saved) (Saved, error) {
 	if s.URL == "" {
 		return s, errors.New("the URL or file is empty")
 	}
+	var err error
+	if s.URL, err = StripPassword(s.URL); err != nil {
+		return s, err
+	}
 	c, err := classify(s.URL)
 	if err != nil {
 		return s, err
 	}
-	if s.PasswordCommand != "" && c.Kind != Postgres {
-		return s, errors.New("password_command works for PostgreSQL only")
+	if s.PasswordCommand != "" {
+		if c.Kind != Postgres {
+			return s, errors.New("password_command works for PostgreSQL only")
+		}
+		if err := commandSupported(); err != nil {
+			return s, err
+		}
 	}
 	list, err := LoadSaved()
 	if err != nil {
@@ -142,15 +154,14 @@ func writeSaved(list []Saved) error {
 	return os.Rename(tmp.Name(), path)
 }
 
-var reSSLPassword = regexp.MustCompile(`(?i)\s*\bsslpassword\s*=\s*(?:'(?:\\.|[^'\\])*'|\S*)`)
-
 // StripPassword removes passwords from a URL or a keyword/value string.
-func StripPassword(raw string) string {
-	lower := strings.ToLower(raw)
-	if strings.HasPrefix(lower, "postgres://") || strings.HasPrefix(lower, "postgresql://") {
+// It fails if a PostgreSQL URL does not parse: it cannot find the password
+// there, and it must not save a guess.
+func StripPassword(raw string) (string, error) {
+	if isPostgresURL(raw) {
 		u, err := url.Parse(raw)
 		if err != nil {
-			return Redact(raw)
+			return "", errors.New("invalid connection URL: " + Redact(urlReason(err)))
 		}
 		if u.User != nil {
 			u.User = url.User(u.User.Username())
@@ -161,46 +172,62 @@ func StripPassword(raw string) string {
 			q.Del("sslpassword")
 			u.RawQuery = q.Encode()
 		}
-		return u.String()
+		return u.String(), nil
 	}
 	if reKV.MatchString(raw) {
-		return strings.TrimSpace(reKVPassword.ReplaceAllString(reSSLPassword.ReplaceAllString(raw, ""), ""))
+		return strings.TrimSpace(reKVPassword.ReplaceAllString(reSSLPassword.ReplaceAllString(raw, ""), "")), nil
 	}
-	return raw
+	return raw, nil
 }
 
-// ResolveSaved turns a saved connection into a Connection. If it has a
-// password_command, it runs the command for the password. The command runs
-// only if s is in the user's own config file, and that file is not writable
-// by group or others.
-func ResolveSaved(s Saved, env func(string) string, flags Flags, timeout time.Duration) (Connection, error) {
+// ResolveSaved turns a saved connection into a Connection. The password
+// comes from its password_command, else as in Resolve. -W skips the command.
+// If the command fails, ResolveSaved asks with prompt, when it can. The
+// command runs only if s is in the user's own config file, and that file is
+// not writable by group or others.
+func ResolveSaved(s Saved, env func(string) string, flags Flags, prompt Prompter, timeout time.Duration) (Connection, error) {
+	if err := checkFlags(flags); err != nil {
+		return Connection{}, err
+	}
 	c, err := classify(s.URL)
 	if err != nil {
 		return Connection{}, err
 	}
-	if c.Kind == Postgres && s.PasswordCommand != "" {
-		if err := checkCommandSource(s); err != nil {
-			return Connection{}, err
-		}
-		pw, err := runPasswordCommand(s.PasswordCommand, timeout)
-		if err != nil {
-			return Connection{}, err
-		}
-		_, u, err := parseFields(c.Addr, env)
-		if err != nil {
-			return Connection{}, err
+	if c.Kind != Postgres || s.PasswordCommand == "" || flags.ForcePrompt {
+		return finish(c, env, flags, prompt)
+	}
+	pw, err := commandPassword(s, timeout)
+	if err == nil {
+		_, u, perr := parseFields(c.Addr, env)
+		if perr != nil {
+			return Connection{}, perr
 		}
 		c.Addr = setPassword(c.Addr, u, pw)
-	} else if c.Kind == Postgres {
-		if c.Addr, err = withPassword(c.Addr, env, flags, nil); err != nil {
-			return Connection{}, err
-		}
+		c.Display = Redact(c.Addr)
+		return c, nil
 	}
-	c.Display = Redact(c.Addr)
-	return c, nil
+	if flags.NoPrompt || prompt == nil {
+		return Connection{}, err
+	}
+	c, perr := finish(c, env, Flags{ForcePrompt: true}, prompt)
+	if errors.Is(perr, ErrNoTerminal) {
+		return Connection{}, err // no way to ask: show why the command failed
+	}
+	return c, perr
+}
+
+// commandPassword runs the password_command of s, if s may run it.
+func commandPassword(s Saved, timeout time.Duration) (string, error) {
+	if err := checkCommandSource(s); err != nil {
+		return "", err
+	}
+	return runPasswordCommand(s.PasswordCommand, timeout)
 }
 
 func checkCommandSource(s Saved) error {
+	if err := commandSupported(); err != nil {
+		return err
+	}
 	path, err := SavedPath()
 	if err != nil {
 		return err
@@ -225,8 +252,8 @@ func checkCommandSource(s Saved) error {
 	if st.Mode().Perm()&0o022 != 0 {
 		return fmt.Errorf("password_command refused: %s is writable by group or others", path)
 	}
-	if !ownedByUser(st) {
-		return fmt.Errorf("password_command refused: %s is not owned by you", path)
+	if err := checkOwner(st); err != nil {
+		return fmt.Errorf("password_command refused: %s: %w", path, err)
 	}
 	return nil
 }
