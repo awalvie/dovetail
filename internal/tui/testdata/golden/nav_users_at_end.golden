@@ -1,26 +1,26 @@
  dovetail  ·  test.db                                                                                                   
 ┌─ Tables 36 ──────────────┐┏━ refunds → payments → invoices → orders → users  ·  table  ·  1 parent  ·  18 children ━━┓
 │/ filter                  │┃                                                                                          ┃
-│                          │┃ ┌─ tea… ┐               ┌─ users ────────────────┐        ┌─ children 18 ──────────────┐ ┃
-│  addresses              ?│┃ │ PK id │─○┼─NO ACT─┬┬○┼│ PK id       INTEGER    │─┬─┼───<│ addr…  user_id   CASCADE   │ ┃
-│  api_keys               ?│┃ └───────┘           ││  │    email    TEXT    U  │ ├─┼───<│ api_…  user_id   CASCADE   │ ┃
-│  attachments            ?│┃                     ││  │    display… TEXT       │ ├─○┼─○<│ carts  user_id…  CASCADE   │ ┃
-│  cart_items             ?│┃                     │└○<│ FK primary… bigint   ? │ ├─┼───<│ team…  user_id   CASCADE   │ ┃
-│  carts                  ?│┃                     └─○<│ FK invited… bigint   ? │ ├─○┼──┼│ user…  user_id…  CASCADE   │ ┃
-│  categories             ?│┃                         │    created… TEXT       │ ├─┼───<│ user…  user_id   CASCADE   │ ┃
-│  comments               ?│┃                         │    deleted… TEXT     ? │ ├─○┼─○<│ teams  lead_id…  SET NULL  │ ┃
-│  employees              ?│┃                         └────────────────────────┘ ├─┼───<│ atta…  uploade…  NO ACTION │ ┃
-│  events                 ?│┃                         ↺ self invited_by_id  SET… ├─┼───<│ comm…  author_…  NO ACTION │ ┃
-│  invoices               ?│┃                                                    ├─┼───┼│ empl…  user_id   NO ACTION │ ┃
-│  messages               ?│┃                                                    ├─○┼─○<│ even…  actor_i…  NO ACTION │ ┃
-│  order_items            ?│┃                                                    ├─┼───<│ mess…  recipie…  NO ACTION │ ┃
-│  orders                 ?│┃                                                    ├─┼───<│ mess…  sender_…  NO ACTION │ ┃
-│  payments               ?│┃                                                    ├─┼───<│ orde…  buyer_id  NO ACTION │ ┃
-│  payouts                ?│┃                                                    ├─○┼─○<│ prod…  created…  NO ACTION │ ┃
-│  permissions            ?│┃                                                    ├─○┼─○<│ prod…  updated…  NO ACTION │ ┃
-│  product_tags           ?│┃                                                    ├─┼───<│ revi…  author_…  NO ACTION │ ┃
-│  product_variants       ?│┃                                                    └─┼───<│ sell…  owner_id  NO ACTION │ ┃
-│  products               ?│┃                                                           └────────────────────────────┘ ┃
+│                          │┃ ┌─ tea… ┐                ┌─ users ────────────────┐        ┌─ children 18 ─────────────┐ ┃
+│  addresses              ?│┃ │ PK id │─○┼─NO ACT─┐ ┌○┼│ PK id       INTEGER    │─┬─┼───<│ addr…  user_id  CASCADE   │ ┃
+│  api_keys               ?│┃ └───────┘           │ │  │    email    TEXT    U  │ ├─┼───<│ api_…  user_id  CASCADE   │ ┃
+│  attachments            ?│┃                     │ │  │    display… TEXT       │ ├─○┼─○<│ carts  user_i…  CASCADE   │ ┃
+│  cart_items             ?│┃                     └─┼○<│ FK primary… bigint   ? │ ├─┼───<│ team…  user_id  CASCADE   │ ┃
+│  carts                  ?│┃                       └○<│ FK invited… bigint   ? │ ├─○┼──┼│ user…  user_i…  CASCADE   │ ┃
+│  categories             ?│┃                          │    created… TEXT       │ ├─┼───<│ user…  user_id  CASCADE   │ ┃
+│  comments               ?│┃                          │    deleted… TEXT     ? │ ├─○┼─○<│ teams  lead_i…  SET NULL  │ ┃
+│  employees              ?│┃                          └────────────────────────┘ ├─┼───<│ atta…  upload…  NO ACTION │ ┃
+│  events                 ?│┃                          ↺ self invited_by_id  SET… ├─┼───<│ comm…  author…  NO ACTION │ ┃
+│  invoices               ?│┃                                                     ├─┼───┼│ empl…  user_id  NO ACTION │ ┃
+│  messages               ?│┃                                                     ├─○┼─○<│ even…  actor_…  NO ACTION │ ┃
+│  order_items            ?│┃                                                     ├─┼───<│ mess…  recipi…  NO ACTION │ ┃
+│  orders                 ?│┃                                                     ├─┼───<│ mess…  sender…  NO ACTION │ ┃
+│  payments               ?│┃                                                     ├─┼───<│ orde…  buyer_…  NO ACTION │ ┃
+│  payouts                ?│┃                                                     ├─○┼─○<│ prod…  create…  NO ACTION │ ┃
+│  permissions            ?│┃                                                     ├─○┼─○<│ prod…  update…  NO ACTION │ ┃
+│  product_tags           ?│┃                                                     ├─┼───<│ revi…  author…  NO ACTION │ ┃
+│  product_variants       ?│┃                                                     └─┼───<│ sell…  owner_…  NO ACTION │ ┃
+│  products               ?│┃                                                            └───────────────────────────┘ ┃
 │  refunds                ?│┃                                                                                          ┃
 │  reviews                ?│┃                                                                                          ┃
 │  role_permissions       ?│┃                                                                                          ┃

@@ -125,7 +125,28 @@ func Layout(s *schema.Schema, t *schema.Table, sel Selection, w, h int, o Option
 				yF: rowY(fk.Pairs[0].Child), yN: rowY(fk.Pairs[0].Parent)})
 		}
 	}
-	rankTrunks(pEdges)
+	// A self reference gets the lines nearest the focused table, and the
+	// other edges start after them: no edge shares a line with a loop.
+	var loops, others []*edge
+	for _, e := range pEdges {
+		if e.loop {
+			loops = append(loops, e)
+		} else {
+			others = append(others, e)
+		}
+	}
+	rankTrunks(loops)
+	rankTrunks(others)
+	nloop := 0
+	for _, e := range loops {
+		nloop = max(nloop, e.trunkIdx+1)
+	}
+	if nloop > 0 {
+		nloop++ // one blank column between loops and the other edges
+	}
+	for _, e := range others {
+		e.trunkIdx += nloop
+	}
 	ntr := 0
 	for _, e := range pEdges {
 		ntr = max(ntr, e.trunkIdx+1)
