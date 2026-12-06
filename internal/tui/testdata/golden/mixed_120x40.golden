@@ -1,19 +1,19 @@
  dovetail  ·  test.db                                                                                                   
 ┏━ Tables 12 ━━━━━━━━━━━━━━┓┌─ child_0  ·  table  ·  1 parent  ·  0 children ──────────────────────────────────────────┐
-┃/ filter                  ┃│Table                                                                                     │
-┃                          ┃│  table, rows ~0                                                                          │
-┃▾ public                  ┃│                                                                                          │
-┃▶ child_0               ~0┃│Columns                                                                                   │
-┃  child_1             ~100┃│  COLUMN  TYPE    NULL  PK                                                                │
-┃  child_2             ~200┃│  id      bigint        PK                                                                │
+┃/ filter                  ┃│                                                                                          │
+┃                          ┃│ ┌─ users ──┐              ┌─ child_0 ──────────┐                                         │
+┃▾ public                  ┃│ │ PK id    │◄─NO ACTION───│ PK FK id bigint    │                                         │
+┃▶ child_0               ~0┃│ └──────────┘              └────────────────────┘                                         │
+┃  child_1             ~100┃│                                                                                          │
+┃  child_2             ~200┃│                                                                                          │
 ┃  child_3             ~300┃│                                                                                          │
-┃  child_4             ~400┃│Parents                                                                                   │
-┃  child_5                ?┃│  COLUMNS  TABLE       ON DELETE  ROWS     NOTES                                          │
-┃  mat_totals         mview┃│  id       users (id)  NO ACTION  ~120000                                                 │
+┃  child_4             ~400┃│                                                                                          │
+┃  child_5                ?┃│                                                                                          │
+┃  mat_totals         mview┃│                                                                                          │
 ┃  revenue             view┃│                                                                                          │
-┃  users           ◆6 ~120k┃│Children                                                                                  │
-┃▾ isolated                ┃│  COLUMNS  TABLE  ON DELETE  ROWS  NOTES                                                  │
-┃  events          ×2 ~2.5M┃│  none                                                                                    │
+┃  users           ◆6 ~120k┃│                                                                                          │
+┃▾ isolated                ┃│                                                                                          │
+┃  events          ×2 ~2.5M┃│                                                                                          │
 ┃  lonely                ~5┃│                                                                                          │
 ┃  flags                  ?┃│                                                                                          │
 ┃                          ┃│                                                                                          │
@@ -37,4 +37,4 @@
 ┃                          ┃│                                                                                          │
 ┃◆N = hub table            ┃│                                                                                          │
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
- j/k move  d detail  / filter  x impact  c diagram  [ hide list  space menu  ? help  q quit
+ j/k move  d detail  / filter  x impact  c detail  [ hide list  space menu  ? help  q quit

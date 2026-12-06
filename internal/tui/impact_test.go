@@ -14,9 +14,9 @@ func TestImpact(t *testing.T) {
 	m, _ = m.Update(key("enter"))
 	m = typed(m, "x")
 	golden.Assert(t, "impact_users", plain(m))
-	// Esc closes the tree and brings back detail mode.
+	// Esc closes the tree and brings back the diagram.
 	m, _ = m.Update(key("esc"))
-	if !strings.Contains(plain(m), "COLUMN") || strings.Contains(plain(m), "Delete impact") {
+	if !strings.Contains(plain(m), "◄") || strings.Contains(plain(m), "Delete impact") {
 		t.Fatal("esc did not close the delete impact")
 	}
 }

@@ -11,8 +11,7 @@ import (
 // rightPane returns the title and the lines of the right pane, for an
 // inside of w x h. This is the one place that picks the view.
 //
-// The diagram (#7) replaces diagramLines. Delete impact (#10) adds a
-// mode here that `x` sets.
+// Delete impact (#10) adds a mode here that `x` sets.
 func (m *Model) rightPane(w, h int) (string, []string) {
 	t := m.focused()
 	if t == nil {
@@ -22,10 +21,8 @@ func (m *Model) rightPane(w, h int) (string, []string) {
 	case modeImpact:
 		lines := m.impactLines(t)
 		return m.title2(t, strings.TrimSpace("Delete impact "+m.scrollTitle(len(lines), h))), m.window(lines, h)
-	case modeDiagram:
-		return m.title2(t, "Diagram"), m.diagramLines(t, w, h)
 	}
-	lines := m.detailLines(t)
+	lines := m.paneLines(t)
 	return m.title2(t, m.scrollTitle(len(lines), h)), m.window(lines, h)
 }
 
@@ -51,13 +48,13 @@ func (m *Model) parents(t *schema.Table) int {
 	return n
 }
 
-// diagramLines is a stub until the diagram exists.
-func (m *Model) diagramLines(t *schema.Table, w, h int) []string {
-	return []string{
-		"",
-		m.st.do(m.st.dim, "  The diagram is not built yet."),
-		m.st.do(m.st.dim, "  Press c for detail mode."),
+// paneWidth is the inside width of the right pane.
+func (m *Model) paneWidth() int {
+	w := m.w
+	if m.listShown() {
+		w -= listWidth
 	}
+	return w - 2
 }
 
 // detailLines is detail mode: the text panes of one table, stacked.
@@ -102,7 +99,7 @@ func (m *Model) detailLines(t *schema.Table) []string {
 	return out
 }
 
-// canScroll reports whether the detail pane has more than one page.
+// canScroll reports whether the right pane has more than one page.
 func (m *Model) canScroll() bool {
 	t := m.focused()
 	return t != nil && len(m.paneLines(t)) > m.bodyHeight()-2

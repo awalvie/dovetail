@@ -62,8 +62,8 @@ func (m *Model) paneLines(t *schema.Table) []string {
 	switch m.mode {
 	case modeImpact:
 		return m.impactLines(t)
-	case modeDetail:
-		return m.detailLines(t)
+	case modeDiagram:
+		return m.diagramLines(t, m.paneWidth(), m.bodyHeight()-2)
 	}
-	return nil
+	return m.detailLines(t)
 }

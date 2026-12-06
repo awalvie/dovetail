@@ -1,29 +1,29 @@
  dovetail  ·  test.db                                                                                                   
 ┏━ Tables 36 ━━━━━━━━━━━━━━┓┌─ addresses  ·  table  ·  1 parent  ·  2 children ────────────────────────────────────────┐
-┃/ filter                  ┃│Table                                                                                     │
-┃                          ┃│  table, rows ?                                                                           │
-┃▶ addresses              ?┃│                                                                                          │
-┃  api_keys               ?┃│Columns                                                                                   │
-┃  attachments            ?┃│  COLUMN       TYPE     NULL  PK                                                          │
-┃  cart_items             ?┃│  id           INTEGER        PK                                                          │
-┃  carts                  ?┃│  user_id      bigint                                                                     │
-┃  categories             ?┃│  line1        TEXT                                                                       │
-┃  comments               ?┃│  lin┏━ Keys ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓                                  │
-┃  employees              ?┃│  pos┃ t / d    focus the table list / the detail pane ┃                                  │
-┃  events                 ?┃│  cit┃                                                 ┃                                  │
-┃  invoices               ?┃│  cou┃ Table list                                      ┃                                  │
+┃/ filter                  ┃│                                                                                          │
+┃                          ┃│ ┌─ users ──┐            ┌─ addresses ────────────┐             ┌─ orders ──────────────┐ │
+┃▶ addresses              ?┃│ │ PK id    │◄─CASCADE─┐ │ PK id       INTEGER    │◄┬─NO ACTION─│ FK billing_addres…    │ │
+┃  api_keys               ?┃│ └──────────┘          └─│ FK user_id  bigint     │ └─NO ACTION─│ FK shipping_addre…  ? │ │
+┃  attachments            ?┃│                         │    line1    TEXT       │             └───────────────────────┘ │
+┃  cart_items             ?┃│                         │    line2    TEXT     ? │               ×2                      │
+┃  carts                  ?┃│                         │    postal_… TEXT       │                                       │
+┃  categories             ?┃│                         │    city     TEXT       │                                       │
+┃  comments               ?┃│     ┏━ Keys ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓                                  │
+┃  employees              ?┃│     ┃ t / d    focus the table list / the detail pane ┃                                  │
+┃  events                 ?┃│     ┃                                                 ┃                                  │
+┃  invoices               ?┃│     ┃ Table list                                      ┃                                  │
 ┃  messages               ?┃│     ┃ j / k    move down / up                         ┃                                  │
-┃  order_items            ?┃│Index┃ g / G    first / last table                     ┃                                  │
-┃  orders                 ?┃│    P┃ /        filter by name                         ┃                                  │
+┃  order_items            ?┃│     ┃ g / G    first / last table                     ┃                                  │
+┃  orders                 ?┃│     ┃ /        filter by name                         ┃                                  │
 ┃  payments               ?┃│     ┃ esc      clear the filter                       ┃                                  │
-┃  payouts                ?┃│Paren┃                                                 ┃                                  │
-┃  permissions            ?┃│  COL┃ Everywhere                                      ┃                                  │
-┃  product_tags           ?┃│  use┃ x        delete impact; esc closes it           ┃                                  │
+┃  payouts                ?┃│     ┃                                                 ┃                                  │
+┃  permissions            ?┃│     ┃ Everywhere                                      ┃                                  │
+┃  product_tags           ?┃│     ┃ x        delete impact; esc closes it           ┃                                  │
 ┃  product_variants       ?┃│     ┃ c        swap detail mode and diagram           ┃                                  │
-┃  products               ?┃│Child┃ [        show or hide the table list            ┃                                  │
-┃  refunds                ?┃│  COL┃ space    command menu                           ┃  NOTES                           │
-┃  reviews                ?┃│  id ┃ ?        this help                              ┃                                  │
-┃  role_permissions       ?┃│  id ┃ q        quit                                   ┃                                  │
+┃  products               ?┃│     ┃ [        show or hide the table list            ┃                                  │
+┃  refunds                ?┃│     ┃ space    command menu                           ┃                                  │
+┃  reviews                ?┃│     ┃ ?        this help                              ┃                                  │
+┃  role_permissions       ?┃│     ┃ q        quit                                   ┃                                  │
 ┃  roles                  ?┃│     ┃                                                 ┃                                  │
 ┃  seller_revenue      view┃│     ┃ esc closes this help                            ┃                                  │
 ┃  sellers                ?┃│     ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛                                  │

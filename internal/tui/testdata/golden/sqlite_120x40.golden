@@ -1,29 +1,29 @@
  dovetail  ·  test.db                                                                                                   
 ┏━ Tables 36 ━━━━━━━━━━━━━━┓┌─ addresses  ·  table  ·  1 parent  ·  2 children ────────────────────────────────────────┐
-┃/ filter                  ┃│Table                                                                                     │
-┃                          ┃│  table, rows ?                                                                           │
-┃▶ addresses              ?┃│                                                                                          │
-┃  api_keys               ?┃│Columns                                                                                   │
-┃  attachments            ?┃│  COLUMN       TYPE     NULL  PK                                                          │
-┃  cart_items             ?┃│  id           INTEGER        PK                                                          │
-┃  carts                  ?┃│  user_id      bigint                                                                     │
-┃  categories             ?┃│  line1        TEXT                                                                       │
-┃  comments               ?┃│  line2        TEXT     ?                                                                 │
-┃  employees              ?┃│  postal_code  TEXT                                                                       │
-┃  events                 ?┃│  city         TEXT                                                                       │
-┃  invoices               ?┃│  country      char(2)                                                                    │
+┃/ filter                  ┃│                                                                                          │
+┃                          ┃│ ┌─ users ──┐            ┌─ addresses ────────────┐             ┌─ orders ──────────────┐ │
+┃▶ addresses              ?┃│ │ PK id    │◄─CASCADE─┐ │ PK id       INTEGER    │◄┬─NO ACTION─│ FK billing_addres…    │ │
+┃  api_keys               ?┃│ └──────────┘          └─│ FK user_id  bigint     │ └─NO ACTION─│ FK shipping_addre…  ? │ │
+┃  attachments            ?┃│                         │    line1    TEXT       │             └───────────────────────┘ │
+┃  cart_items             ?┃│                         │    line2    TEXT     ? │               ×2                      │
+┃  carts                  ?┃│                         │    postal_… TEXT       │                                       │
+┃  categories             ?┃│                         │    city     TEXT       │                                       │
+┃  comments               ?┃│                         │    country  char(2)    │                                       │
+┃  employees              ?┃│                         └────────────────────────┘                                       │
+┃  events                 ?┃│                                                                                          │
+┃  invoices               ?┃│                                                                                          │
 ┃  messages               ?┃│                                                                                          │
-┃  order_items            ?┃│Indexes                                                                                   │
-┃  orders                 ?┃│    PRIMARY KEY  (id)                                                                     │
+┃  order_items            ?┃│                                                                                          │
+┃  orders                 ?┃│                                                                                          │
 ┃  payments               ?┃│                                                                                          │
-┃  payouts                ?┃│Parents                                                                                   │
-┃  permissions            ?┃│  COLUMNS  TABLE       ON DELETE  ROWS  NOTES                                             │
-┃  product_tags           ?┃│  user_id  users (id)  CASCADE    ~3                                                      │
+┃  payouts                ?┃│                                                                                          │
+┃  permissions            ?┃│                                                                                          │
+┃  product_tags           ?┃│                                                                                          │
 ┃  product_variants       ?┃│                                                                                          │
-┃  products               ?┃│Children                                                                                  │
-┃  refunds                ?┃│  COLUMNS  TABLE                         ON DELETE  ROWS  NOTES                           │
-┃  reviews                ?┃│  id       orders (billing_address_id)   NO ACTION  ?                                     │
-┃  role_permissions       ?┃│  id       orders (shipping_address_id)  NO ACTION  ?                                     │
+┃  products               ?┃│                                                                                          │
+┃  refunds                ?┃│                                                                                          │
+┃  reviews                ?┃│                                                                                          │
+┃  role_permissions       ?┃│                                                                                          │
 ┃  roles                  ?┃│                                                                                          │
 ┃  seller_revenue      view┃│                                                                                          │
 ┃  sellers                ?┃│                                                                                          │
@@ -37,4 +37,4 @@
 ┃  users             ◆19 ~3┃│                                                                                          │
 ┃◆N = hub table            ┃│                                                                                          │
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
- j/k move  d detail  / filter  x impact  c diagram  [ hide list  space menu  ? help  q quit
+ j/k move  d detail  / filter  x impact  c detail  [ hide list  space menu  ? help  q quit

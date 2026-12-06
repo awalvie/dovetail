@@ -103,6 +103,7 @@ func TestDetail(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			m := typed(open(s, colorprofile.ANSI, 120, 40, "/"), name)
 			m, _ = m.Update(key("enter"))
+			m = typed(m, "c")
 			golden.Assert(t, "detail_"+name, plain(m))
 		})
 	}
@@ -112,7 +113,7 @@ func TestFocusAndScroll(t *testing.T) {
 	s := loadSQLite(t)
 	m := typed(open(s, colorprofile.ANSI, 100, 24, "/"), "users")
 	m, _ = m.Update(key("enter"))
-	m = typed(m, "d")
+	m = typed(m, "cd")
 	golden.Assert(t, "focus_detail", plain(m))
 	m = typed(m, "jjjjjjjjjj")
 	golden.Assert(t, "focus_detail_scrolled", plain(m))
@@ -121,11 +122,18 @@ func TestFocusAndScroll(t *testing.T) {
 }
 
 func TestToggleDetailMode(t *testing.T) {
-	m := open(loadSQLite(t), colorprofile.ANSI, 120, 40, "c")
+	m := open(loadSQLite(t), colorprofile.ANSI, 120, 40, "")
 	golden.Assert(t, "mode_diagram", plain(m))
+	if strings.Contains(plain(m), "COLUMN") {
+		t.Fatal("the diagram is not the default")
+	}
 	m, _ = m.Update(key("c"))
 	if !strings.Contains(plain(m), "COLUMN") {
-		t.Fatal("second c did not bring detail mode back")
+		t.Fatal("c did not bring detail mode")
+	}
+	m, _ = m.Update(key("c"))
+	if strings.Contains(plain(m), "COLUMN") {
+		t.Fatal("second c did not bring the diagram back")
 	}
 }
 
@@ -221,5 +229,40 @@ func TestEmptySchema(t *testing.T) {
 func TestEnumsChecksTriggers(t *testing.T) {
 	m := typed(open(mixed(), colorprofile.ANSI, 120, 40, "/"), "users")
 	m, _ = m.Update(key("enter"))
+	m = typed(m, "c")
 	golden.Assert(t, "detail_enums_checks", plain(m))
+}
+
+// orders is the fixture table with four parent keys and four children.
+func TestDiagramOrders(t *testing.T) {
+	s := loadSQLite(t)
+	m := typed(open(s, colorprofile.ANSI, 120, 40, "/"), "orders")
+	m, _ = m.Update(key("enter"))
+	golden.Assert(t, "diagram_orders_120x40", plain(m))
+	golden.Assert(t, "diagram_orders_120x40_ansi", m.View().Content+"\n")
+	m = open(s, colorprofile.ASCII, 120, 40, "/")
+	m = typed(m, "orders")
+	m, _ = m.Update(key("enter"))
+	got := m.View().Content
+	if got != ansi.Strip(got) {
+		t.Fatal("NO_COLOR diagram has colour codes")
+	}
+	golden.Assert(t, "diagram_orders_nocolor", got+"\n")
+}
+
+func TestDiagramScrolls(t *testing.T) {
+	s := schema.New()
+	tall := &schema.Table{ID: "main.tall", Name: "tall"}
+	for i := 0; i < 40; i++ {
+		tall.Columns = append(tall.Columns, schema.Column{Name: fmt.Sprintf("col_%02d", i), Type: "int"})
+	}
+	s.Tables[tall.ID] = tall
+	m := open(s, colorprofile.ANSI, 100, 24, "d")
+	top := plain(m)
+	golden.Assert(t, "diagram_tall_top", top)
+	m = typed(m, "G")
+	if plain(m) == top {
+		t.Fatal("the diagram did not scroll")
+	}
+	golden.Assert(t, "diagram_tall_bottom", plain(m))
 }

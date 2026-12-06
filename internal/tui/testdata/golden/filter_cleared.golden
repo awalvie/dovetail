@@ -1,27 +1,27 @@
  dovetail  ·  test.db                                                                                                   
 ┏━ Tables 36 ━━━━━━━━━━━━━━┓┌─ order_items  ·  table  ·  2 parents  ·  1 child ────────────────────────────────────────┐
-┃/ filter                  ┃│Table                                                                                     │
-┃                          ┃│  table, rows ?                                                                           │
-┃  addresses              ?┃│                                                                                          │
-┃  api_keys               ?┃│Columns                                                                                   │
-┃  attachments            ?┃│  COLUMN       TYPE      NULL  PK                                                         │
-┃  cart_items             ?┃│  order_id     bigint          PK                                                         │
-┃  carts                  ?┃│  line_no      smallint        PK                                                         │
-┃  categories             ?┃│  variant_id   bigint                                                                     │
-┃  comments               ?┃│  quantity     INTEGER                                                                    │
-┃  employees              ?┃│  price_cents  INTEGER                                                                    │
+┃/ filter                  ┃│                                                                                          │
+┃                          ┃│ ┌─ orders ─────┐               ┌─ order_items ──────────────┐             ┌─ shipment… ┐ │
+┃  addresses              ?┃│ │ PK id        │◄─CASCADE──────│ PK FK order_id bigint      │◄──NO ACTION─│ PK FK …    │ │
+┃  api_keys               ?┃│ └──────────────┘               │ PK    line_no  smallint    │             │ PK FK …    │ │
+┃  attachments            ?┃│                             ┌──│ FK    variant… bigint      │             └────────────┘ │
+┃  cart_items             ?┃│ ┌─ product_va… ┐            │  │       quantity INTEGER     │                            │
+┃  carts                  ?┃│ │ PK id        │◄─NO ACTION─┘  │       price_c… INTEGER     │                            │
+┃  categories             ?┃│ └──────────────┘               └────────────────────────────┘                            │
+┃  comments               ?┃│                                                                                          │
+┃  employees              ?┃│                                                                                          │
 ┃  events                 ?┃│                                                                                          │
-┃  invoices               ?┃│Indexes                                                                                   │
-┃  messages               ?┃│    PRIMARY KEY  (order_id, line_no)                                                      │
+┃  invoices               ?┃│                                                                                          │
+┃  messages               ?┃│                                                                                          │
 ┃▶ order_items            ?┃│                                                                                          │
-┃  orders                 ?┃│Parents                                                                                   │
-┃  payments               ?┃│  COLUMNS     TABLE                  ON DELETE  ROWS  NOTES                               │
-┃  payouts                ?┃│  order_id    orders (id)            CASCADE    ?                                         │
-┃  permissions            ?┃│  variant_id  product_variants (id)  NO ACTION  ?                                         │
+┃  orders                 ?┃│                                                                                          │
+┃  payments               ?┃│                                                                                          │
+┃  payouts                ?┃│                                                                                          │
+┃  permissions            ?┃│                                                                                          │
 ┃  product_tags           ?┃│                                                                                          │
-┃  product_variants       ?┃│Children                                                                                  │
-┃  products               ?┃│  COLUMNS            TABLE                               ON DELETE  ROWS  NOTES           │
-┃  refunds                ?┃│  order_id, line_no  shipment_items (order_id, line_no)  NO ACTION  ?                     │
+┃  product_variants       ?┃│                                                                                          │
+┃  products               ?┃│                                                                                          │
+┃  refunds                ?┃│                                                                                          │
 ┃  reviews                ?┃│                                                                                          │
 ┃  role_permissions       ?┃│                                                                                          │
 ┃  roles                  ?┃│                                                                                          │
@@ -37,4 +37,4 @@
 ┃  users             ◆19 ~3┃│                                                                                          │
 ┃◆N = hub table            ┃│                                                                                          │
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
- j/k move  d detail  / filter  x impact  c diagram  [ hide list  space menu  ? help  q quit
+ j/k move  d detail  / filter  x impact  c detail  [ hide list  space menu  ? help  q quit

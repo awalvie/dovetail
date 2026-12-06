@@ -1,0 +1,24 @@
+ dovetail  ·  test.db                                                                               
+┌─ Tables 1 ───────────────┐┏━ tall  ·  table  ·  0 parents  ·  0 children  ·  1-20/44 ━━━━━━━━━━━━┓
+│/ filter                  │┃                                                                      ┃
+│                          │┃ ┌─ tall ────────┐                                                    ┃
+│▾ isolated                │┃ │ col_00 int    │                                                    ┃
+│▶ tall                   ?│┃ │ col_01 int    │                                                    ┃
+│                          │┃ │ col_02 int    │                                                    ┃
+│                          │┃ │ col_03 int    │                                                    ┃
+│                          │┃ │ col_04 int    │                                                    ┃
+│                          │┃ │ col_05 int    │                                                    ┃
+│                          │┃ │ col_06 int    │                                                    ┃
+│                          │┃ │ col_07 int    │                                                    ┃
+│                          │┃ │ col_08 int    │                                                    ┃
+│                          │┃ │ col_09 int    │                                                    ┃
+│                          │┃ │ col_10 int    │                                                    ┃
+│                          │┃ │ col_11 int    │                                                    ┃
+│                          │┃ │ col_12 int    │                                                    ┃
+│                          │┃ │ col_13 int    │                                                    ┃
+│                          │┃ │ col_14 int    │                                                    ┃
+│                          │┃ │ col_15 int    │                                                    ┃
+│                          │┃ │ col_16 int    │                                                    ┃
+│No foreign keys.          │┃ │ col_17 int    │                                                    ┃
+└──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+ j/k scroll  t list  / filter  x impact  c detail  [ hide list  space menu  ? help  q quit

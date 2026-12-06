@@ -1,29 +1,29 @@
  dovetail  ·  test.db                                                                                                   
 ┏━ addresses  ·  table  ·  1 parent  ·  2 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-┃Table                                                                                                                 ┃
-┃  table, rows ?                                                                                                       ┃
 ┃                                                                                                                      ┃
-┃Columns                                                                                                               ┃
-┃  COLUMN       TYPE     NULL  PK                                                                                      ┃
-┃  id           INTEGER        PK                                                                                      ┃
-┃  user_id      bigint                                                                                                 ┃
-┃  line1        TEXT                                                                                                   ┃
-┃  line2        TEXT     ?                                                                                             ┃
-┃  postal_code  TEXT                                                                                                   ┃
-┃  city         TEXT                                                                                                   ┃
-┃  country      char(2)                                                                                                ┃
+┃ ┌─ users ──┐            ┌─ addresses ───────────────┐             ┌─ orders ──────────────────┐                      ┃
+┃ │ PK id    │◄─CASCADE─┐ │ PK id          INTEGER    │◄┬─NO ACTION─│ FK billing_address_id     │                      ┃
+┃ └──────────┘          └─│ FK user_id     bigint     │ └─NO ACTION─│ FK shipping_address_id  ? │                      ┃
+┃                         │    line1       TEXT       │             └───────────────────────────┘                      ┃
+┃                         │    line2       TEXT     ? │               ×2                                               ┃
+┃                         │    postal_code TEXT       │                                                                ┃
+┃                         │    city        TEXT       │                                                                ┃
+┃                         │    country     char(2)    │                                                                ┃
+┃                         └───────────────────────────┘                                                                ┃
 ┃                                                                                                                      ┃
-┃Indexes                                                                                                               ┃
-┃    PRIMARY KEY  (id)                                                                                                 ┃
 ┃                                                                                                                      ┃
-┃Parents                                                                                                               ┃
-┃  COLUMNS  TABLE       ON DELETE  ROWS  NOTES                                                                         ┃
-┃  user_id  users (id)  CASCADE    ~3                                                                                  ┃
 ┃                                                                                                                      ┃
-┃Children                                                                                                              ┃
-┃  COLUMNS  TABLE                         ON DELETE  ROWS  NOTES                                                       ┃
-┃  id       orders (billing_address_id)   NO ACTION  ?                                                                 ┃
-┃  id       orders (shipping_address_id)  NO ACTION  ?                                                                 ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
 ┃                                                                                                                      ┃
 ┃                                                                                                                      ┃
 ┃                                                                                                                      ┃
@@ -37,4 +37,4 @@
 ┃                                                                                                                      ┃
 ┃                                                                                                                      ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- / filter  x impact  c diagram  [ show list  space menu  ? help  q quit
+ / filter  x impact  c detail  [ show list  space menu  ? help  q quit

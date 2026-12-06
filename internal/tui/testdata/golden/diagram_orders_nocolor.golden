@@ -1,0 +1,40 @@
+ dovetail  -  test.db                                                                                                   
+#= Tables 1/36 ============#+- orders  -  table  -  4 parents  -  4 children ------------------------------------------+
+#/ orders                  #|                                                                                          |
+#                          #| +- users ----+                 #= orders ===============#             +- invoices -----+ |
+#> orders                 ?#| | PK id      |<-NO ACTION----+ # PK id       INTEGER    #<+-NO ACTION-| FK order_id U  | |
+#                          #| +------------+               +-# FK buyer_id bigint     # |           +----------------+ |
+#                          #|                             +--# FK cart_id  bigint  U? # |                              |
+#                          #| +- carts ----+            +-+--# FK billing~ bigint     # |           +- messages -----+ |
+#                          #| | PK id      |<-NO ACTION-+++--# FK shippin~ bigint   ? # +-NO ACTION-| FK order_id  ? | |
+#                          #| +------------+            ||   #    status   TEXT       # |           +----------------+ |
+#                          #|                           ||   #    placed_~ TEXT     ? # |                              |
+#                          #| +- addresses +            ||   #========================# |           +- order_items --+ |
+#                          #| | PK id      |<-NO ACTION-++                              +-CASCADE---| PK FK orde~    | |
+#                          #| +------------+                                            |           +----------------+ |
+#                          #|   x2                                                      |                              |
+#                          #|                                                           |           +- shipments ----+ |
+#                          #|                                                           +-NO ACTION-| FK order_id    | |
+#                          #|                                                                       +----------------+ |
+#                          #|                                                                                          |
+#                          #|                                                                                          |
+#                          #|                                                                                          |
+#                          #|                                                                                          |
+#                          #|                                                                                          |
+#                          #|                                                                                          |
+#                          #|                                                                                          |
+#                          #|                                                                                          |
+#                          #|                                                                                          |
+#                          #|                                                                                          |
+#                          #|                                                                                          |
+#                          #|                                                                                          |
+#                          #|                                                                                          |
+#                          #|                                                                                          |
+#                          #|                                                                                          |
+#                          #|                                                                                          |
+#                          #|                                                                                          |
+#                          #|                                                                                          |
+#                          #|                                                                                          |
+#*N = hub table            #|                                                                                          |
+#==========================#+------------------------------------------------------------------------------------------+
+ j/k move  d detail  / filter  esc clear filter  x impact  c detail  [ hide list  space menu  ? help  q quit

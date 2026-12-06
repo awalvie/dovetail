@@ -44,8 +44,7 @@ const (
 
 // mode is what the right pane shows.
 //
-// Later tickets add to this: the diagram (modeDiagram, now a stub), the
-// delete impact on `x` (a new mode that rightPane draws), and the canvas
+// Later tickets add to this: the delete impact on `x` (a new mode that rightPane draws), and the canvas
 // on Tab (a new screen that View draws in place of the whole body).
 type mode int
 
@@ -90,9 +89,7 @@ func New(s *schema.Schema, o Options) Model {
 		st:     newStyles(colour),
 		g:      newGlyphs(colour),
 		groups: buildGroups(s),
-		// Detail mode is the only right pane that works yet. Start
-		// in it; make this modeDiagram when the diagram lands.
-		mode: modeDetail,
+		mode:   modeDiagram,
 	}
 	m.settle("")
 	return m
@@ -160,7 +157,7 @@ func (m Model) run(k string) (tea.Model, tea.Cmd) {
 	case "d":
 		m.focus = paneDetail
 	case "c":
-		// The diagram stub and detail mode swap.
+		// The diagram and detail mode swap.
 		if m.mode == modeImpact {
 			return m, nil
 		}
