@@ -11,7 +11,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
-	"syscall"
 	"time"
 )
 
@@ -226,7 +225,7 @@ func checkCommandSource(s Saved) error {
 	if st.Mode().Perm()&0o022 != 0 {
 		return fmt.Errorf("password_command refused: %s is writable by group or others", path)
 	}
-	if sys, ok := st.Sys().(*syscall.Stat_t); ok && int(sys.Uid) != os.Getuid() {
+	if !ownedByUser(st) {
 		return fmt.Errorf("password_command refused: %s is not owned by you", path)
 	}
 	return nil
