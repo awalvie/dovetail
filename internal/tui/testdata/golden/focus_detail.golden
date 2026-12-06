@@ -1,21 +1,21 @@
  dovetail  ·  test.db                                                                               
-┌─ Tables 1/36 ────────────┐┏━ users  ·  table  ·  1 parent  ·  18 children  ·  1-20/43 ━━━━━━━━━━━┓
+┌─ Tables 1/36 ────────────┐┏━ users  ·  table  ·  1 parent  ·  18 children  ·  1-20/42 ━━━━━━━━━━━┓
 │/ users                   │┃Table                                                                 ┃
 │                          │┃  table, rows ~3                                                      ┃
 │▶ users             ◆18 ~3│┃                                                                      ┃
 │                          │┃Columns                                                               ┃
-│                          │┃  COLUMN           TYPE     NULL  PK                                  ┃
+│                          │┃  COLUMN           TYPE     NULL  KEY                                 ┃
 │                          │┃  id               INTEGER        PK                                  ┃
-│                          │┃  email            TEXT                                               ┃
+│                          │┃  email            TEXT           U                                   ┃
 │                          │┃  display_name     TEXT                                               ┃
-│                          │┃  primary_team_id  bigint   ?                                         ┃
-│                          │┃  invited_by_id    bigint   ?                                         ┃
+│                          │┃  primary_team_id  bigint   ?     FK                                  ┃
+│                          │┃  invited_by_id    bigint   ?     FK                                  ┃
 │                          │┃  created_at       TEXT                                               ┃
 │                          │┃  deleted_at       TEXT     ?                                         ┃
 │                          │┃                                                                      ┃
 │                          │┃Indexes                                                               ┃
-│                          │┃                            PRIMARY KEY  (id)                         ┃
-│                          │┃  sqlite_autoindex_users_1  UNIQUE       (email)                      ┃
+│                          │┃  PRIMARY KEY  (id)                                                   ┃
+│                          │┃  UNIQUE       (email)  sqlite_autoindex_users_1                      ┃
 │                          │┃                                                                      ┃
 │                          │┃Parents                                                               ┃
 │                          │┃  COLUMNS          TABLE       ON DELETE  ROWS  NOTES                 ┃

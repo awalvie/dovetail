@@ -4,15 +4,15 @@
 ┃                          ┃│  table, rows ?                                                                           │
 ┃▶ order_items            ?┃│                                                                                          │
 ┃                          ┃│Columns                                                                                   │
-┃                          ┃│  COLUMN       TYPE      NULL  PK                                                         │
-┃                          ┃│  order_id     bigint          PK                                                         │
+┃                          ┃│  COLUMN       TYPE      NULL  KEY                                                        │
+┃                          ┃│  order_id     bigint          PK FK                                                      │
 ┃                          ┃│  line_no      smallint        PK                                                         │
-┃                          ┃│  variant_id   bigint                                                                     │
+┃                          ┃│  variant_id   bigint          FK                                                         │
 ┃                          ┃│  quantity     INTEGER                                                                    │
 ┃                          ┃│  price_cents  INTEGER                                                                    │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│Indexes                                                                                   │
-┃                          ┃│    PRIMARY KEY  (order_id, line_no)                                                      │
+┃                          ┃│  PRIMARY KEY  (order_id, line_no)                                                        │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│Parents                                                                                   │
 ┃                          ┃│  COLUMNS     TABLE                  ON DELETE  ROWS  NOTES                               │

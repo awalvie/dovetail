@@ -4,7 +4,7 @@
 ┃                          ┃│  view, rows ?                                                                            │
 ┃▶ seller_revenue      view┃│                                                                                          │
 ┃                          ┃│Columns                                                                                   │
-┃                          ┃│  COLUMN         TYPE     NULL  PK                                                        │
+┃                          ┃│  COLUMN         TYPE     NULL  KEY                                                       │
 ┃                          ┃│  seller_id      INTEGER  ?                                                               │
 ┃                          ┃│  legal_name     TEXT     ?                                                               │
 ┃                          ┃│  revenue_cents  -        ?                                                               │

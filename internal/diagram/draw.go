@@ -116,13 +116,8 @@ func marks(t *schema.Table, c *schema.Column) string {
 	if c.PKPos > 0 {
 		m = append(m, "PK")
 	}
-	for _, fk := range t.ForeignKeys {
-		for _, p := range fk.Pairs {
-			if strings.EqualFold(p.Child, c.Name) {
-				m = append(m, "FK")
-				return strings.Join(m, " ")
-			}
-		}
+	if t.IsForeignKeyColumn(c.Name) {
+		m = append(m, "FK")
 	}
 	return strings.Join(m, " ")
 }

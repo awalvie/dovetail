@@ -4,7 +4,7 @@
 ┃                          ┃│  table, rows ~120000, runs a trigger on delete                                           │
 ┃▾ public                  ┃│                                                                                          │
 ┃▶ users           ◆6 ~120k┃│Columns                                                                                   │
-┃                          ┃│  COLUMN  TYPE      NULL  PK                                                              │
+┃                          ┃│  COLUMN  TYPE      NULL  KEY                                                             │
 ┃                          ┃│  id      bigint          PK                                                              │
 ┃                          ┃│  state   status    ?                                                                     │
 ┃                          ┃│  ids     status[]                                                                        │

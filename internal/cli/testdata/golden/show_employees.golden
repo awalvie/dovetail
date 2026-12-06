@@ -15,6 +15,5 @@ user_id     users (id)      NO ACTION  ~3    one-to-one
 manager_id  employees (id)  NO ACTION  ?
 
 CHILDREN
-COLUMNS  TABLE                   ON DELETE  ROWS  NOTES
-id       employees (manager_id)  NO ACTION  ?
-id       refunds (approved_by)   NO ACTION  ?
+COLUMNS  TABLE                  ON DELETE  ROWS  NOTES
+id       refunds (approved_by)  NO ACTION  ?

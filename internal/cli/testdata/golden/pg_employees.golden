@@ -17,4 +17,3 @@ user_id     users (id)      NO ACTION  ~3    one-to-one
 CHILDREN
 COLUMNS  TABLE                          ON DELETE  ROWS  NOTES
 id       billing.refunds (approved_by)  NO ACTION  ?
-id       employees (manager_id)         NO ACTION  ?

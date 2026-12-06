@@ -39,4 +39,3 @@ id       tickets (assignee_id)      NO ACTION  ?
 id       tickets (reporter_id)      RESTRICT   ?
 id       user_profiles (user_id)    CASCADE    ?     one-to-one
 id       user_roles (user_id)       CASCADE    ?
-id       users (invited_by_id)      SET NULL   ~3

@@ -37,4 +37,3 @@ id       team_members (user_id)     CASCADE    ?
 id       teams (lead_id)            SET NULL   ?
 id       user_profiles (user_id)    CASCADE    ?     one-to-one
 id       user_roles (user_id)       CASCADE    ?
-id       users (invited_by_id)      SET NULL   ~3

@@ -4,13 +4,13 @@
 ┃                          ┃│  table, rows ?                                                                           │
 ┃▾ isolated                ┃│                                                                                          │
 ┃▶ LegacyImport           ?┃│Columns                                                                                   │
-┃                          ┃│  COLUMN        TYPE     NULL  PK                                                         │
+┃                          ┃│  COLUMN        TYPE     NULL  KEY                                                        │
 ┃                          ┃│  RowId         INTEGER        PK                                                         │
 ┃                          ┃│  Customer Ref  TEXT     ?                                                                │
 ┃                          ┃│  InvoiceNo     TEXT     ?                                                                │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│Indexes                                                                                   │
-┃                          ┃│    PRIMARY KEY  (RowId)                                                                  │
+┃                          ┃│  PRIMARY KEY  (RowId)                                                                    │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│Relations                                                                                 │
 ┃                          ┃│  No relations: isolated table.                                                           │

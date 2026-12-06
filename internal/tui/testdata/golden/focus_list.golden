@@ -1,11 +1,11 @@
  dovetail  ·  test.db                                                                               
-┏━ Tables 1/36 ━━━━━━━━━━━━┓┌─ users  ·  table  ·  1 parent  ·  18 children  ·  11-30/43 ──────────┐
+┏━ Tables 1/36 ━━━━━━━━━━━━┓┌─ users  ·  table  ·  1 parent  ·  18 children  ·  11-30/42 ──────────┐
 ┃/ users                   ┃│  created_at       TEXT                                               │
 ┃                          ┃│  deleted_at       TEXT     ?                                         │
 ┃▶ users             ◆18 ~3┃│                                                                      │
 ┃                          ┃│Indexes                                                               │
-┃                          ┃│                            PRIMARY KEY  (id)                         │
-┃                          ┃│  sqlite_autoindex_users_1  UNIQUE       (email)                      │
+┃                          ┃│  PRIMARY KEY  (id)                                                   │
+┃                          ┃│  UNIQUE       (email)  sqlite_autoindex_users_1                      │
 ┃                          ┃│                                                                      │
 ┃                          ┃│Parents                                                               │
 ┃                          ┃│  COLUMNS          TABLE       ON DELETE  ROWS  NOTES                 │

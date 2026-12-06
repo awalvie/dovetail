@@ -27,30 +27,54 @@ func table(rows [][]string) string {
 }
 
 // ColumnsText prints the columns of a table, with a header line.
-func ColumnsText(t *schema.Table) string { return columns(t, "yes", "no", "yes") }
+func ColumnsText(t *schema.Table) string { return columns(t) }
 
-// ColumnsMarked is ColumnsText with short marks: "?" for a nullable
-// column and "PK" for a primary key column.
-func ColumnsMarked(t *schema.Table) string { return columns(t, "?", "", "PK") }
+// ColumnsMarked is ColumnsText with short marks, like the diagram: "?"
+// for a nullable column, and PK, FK and U (unique alone) in the KEY column.
+func ColumnsMarked(t *schema.Table) string {
+	rows := [][]string{{"COLUMN", "TYPE", "NULL", "KEY"}}
+	for _, c := range t.Columns {
+		null := ""
+		if c.Nullable {
+			null = "?"
+		}
+		var key []string
+		if c.PKPos > 0 {
+			key = append(key, "PK")
+		}
+		if t.IsForeignKeyColumn(c.Name) {
+			key = append(key, "FK")
+		}
+		if c.PKPos == 0 && t.HasUniqueOn([]string{c.Name}) {
+			key = append(key, "U")
+		}
+		rows = append(rows, []string{c.Name, columnType(c), null, strings.Join(key, " ")})
+	}
+	return table(rows)
+}
 
-func columns(t *schema.Table, nullable, notNull, pkMark string) string {
+func columnType(c schema.Column) string {
+	typ := c.Type
+	if typ == "" {
+		typ = "-"
+	}
+	if c.Generated {
+		typ += " (generated)"
+	}
+	return typ
+}
+
+func columns(t *schema.Table) string {
 	rows := [][]string{{"COLUMN", "TYPE", "NULL", "PK"}}
 	for _, c := range t.Columns {
-		null, pk := notNull, ""
+		null, pk := "no", ""
 		if c.Nullable {
-			null = nullable
+			null = "yes"
 		}
 		if c.PKPos > 0 {
-			pk = pkMark
+			pk = "yes"
 		}
-		typ := c.Type
-		if typ == "" {
-			typ = "-"
-		}
-		if c.Generated {
-			typ += " (generated)"
-		}
-		rows = append(rows, []string{c.Name, typ, null, pk})
+		rows = append(rows, []string{c.Name, columnType(c), null, pk})
 	}
 	return table(rows)
 }
@@ -86,9 +110,10 @@ func ParentsText(s *schema.Schema, t *schema.Table) string {
 	return table(rows)
 }
 
-// ChildrenText prints the keys that point at the table.
+// ChildrenText prints the keys of other tables that point at the table. A
+// self reference shows under the parents only.
 func ChildrenText(s *schema.Schema, t *schema.Table) string {
-	in := s.Incoming(t.ID)
+	in := s.Children(t.ID)
 	rows := [][]string{{"COLUMNS", "TABLE", "ON DELETE", "ROWS", "NOTES"}}
 	for _, x := range in {
 		rows = append(rows, []string{strings.Join(x.Key.ParentColumns(), ", "),
@@ -124,7 +149,7 @@ func IndexesText(t *schema.Table) string {
 		if name == kind {
 			name = "" // SQLite names the key "PRIMARY KEY"
 		}
-		rows = append(rows, []string{name, kind, cols, note})
+		rows = append(rows, []string{kind, cols, name, note})
 	}
 	return table(rows)
 }

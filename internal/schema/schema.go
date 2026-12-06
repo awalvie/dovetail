@@ -271,6 +271,19 @@ func (t *Table) HasUniqueOn(cols []string) bool {
 	return false
 }
 
+// IsForeignKeyColumn reports whether the column is part of a foreign key
+// of the table.
+func (t *Table) IsForeignKeyColumn(name string) bool {
+	for _, fk := range t.ForeignKeys {
+		for _, p := range fk.Pairs {
+			if strings.EqualFold(p.Child, name) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // PrimaryKey returns the primary key columns in key order.
 func (t *Table) PrimaryKey() []string {
 	for _, ix := range t.Indexes {
