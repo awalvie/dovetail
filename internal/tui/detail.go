@@ -77,7 +77,7 @@ func (m *Model) crumb(t *schema.Table) string {
 	ids := append(append([]schema.TableID(nil), m.trail...), t.ID)
 	var out []string
 	if len(ids) > keep {
-		out = append(out, m.g.ellipsis)
+		out = append(out, m.g.Ellipsis)
 		ids = ids[len(ids)-keep:]
 	}
 	for _, id := range ids {

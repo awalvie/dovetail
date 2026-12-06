@@ -4,8 +4,21 @@ import (
 	"fmt"
 
 	"github.com/awalvie/dovetail/internal/render"
+	"github.com/awalvie/dovetail/internal/schema"
 	"github.com/spf13/cobra"
 )
+
+// findTable returns the one table with this name.
+func findTable(s *schema.Schema, name string) (*schema.Table, error) {
+	found := s.Find(name)
+	switch len(found) {
+	case 0:
+		return nil, fmt.Errorf("no table named %q", name)
+	case 1:
+		return found[0], nil
+	}
+	return nil, fmt.Errorf("%d tables are named %q; name the schema", len(found), name)
+}
 
 func newShowCmd() *cobra.Command {
 	var flags connFlags
@@ -22,15 +35,11 @@ func newShowCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			found := s.Find(name)
-			switch len(found) {
-			case 0:
-				return fmt.Errorf("no table named %q", name)
-			case 1:
-				return render.Show(cmd.OutOrStdout(), s, found[0])
-			default:
-				return fmt.Errorf("%d tables are named %q; name the schema", len(found), name)
+			t, err := findTable(s, name)
+			if err != nil {
+				return err
 			}
+			return render.Show(cmd.OutOrStdout(), s, t)
 		},
 	}
 	flags.add(cmd)

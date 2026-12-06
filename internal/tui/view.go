@@ -7,6 +7,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/awalvie/dovetail/internal/diagram"
+	"github.com/awalvie/dovetail/internal/glyph"
 	"github.com/awalvie/dovetail/internal/render"
 	"github.com/awalvie/dovetail/internal/schema"
 	"github.com/charmbracelet/x/ansi"
@@ -43,32 +44,25 @@ func (s styles) paint(st lipgloss.Style, text string) string {
 	return st.Render(text)
 }
 
-// glyphs are the drawing characters. They fall back to ASCII without
-// colour, because then the focus and selection marks must carry the look.
+// glyphs are the drawing characters: the shared set, and the marks of
+// the table list. They fall back to ASCII without colour, because then
+// the focus and selection marks must carry the look.
 type glyphs struct {
-	hub, times, cursor, open, ellipsis string
-	box                                [2]boxChars // light, heavy
+	glyph.Set
+	hub, cursor, open string
 }
-
-type boxChars struct{ tl, tr, bl, br, h, v string }
 
 func newGlyphs(unicode bool) glyphs {
 	if unicode {
-		return glyphs{"◆", "×", "▶", "▾", "…", [2]boxChars{
-			{"┌", "┐", "└", "┘", "─", "│"},
-			{"┏", "┓", "┗", "┛", "━", "┃"},
-		}}
+		return glyphs{glyph.SetFor(true), "◆", "▶", "▾"}
 	}
-	return glyphs{"*", "x", ">", "v", "~", [2]boxChars{
-		{"+", "+", "+", "+", "-", "|"},
-		{"#", "#", "#", "#", "=", "#"},
-	}}
+	return glyphs{glyph.SetFor(false), "*", ">", "v"}
 }
 
 // fit cuts a line to w cells, or pads it with spaces to w cells.
 func (m *Model) fit(s string, w int) string {
 	if ansi.StringWidth(s) > w {
-		return ansi.Truncate(s, w, m.g.ellipsis)
+		return ansi.Truncate(s, w, m.g.Ellipsis)
 	}
 	return s + strings.Repeat(" ", w-ansi.StringWidth(s))
 }
@@ -76,27 +70,27 @@ func (m *Model) fit(s string, w int) string {
 // box draws a pane with a title in its top border. Lines are cut or
 // padded to the inside. A focused pane has a heavy border.
 func (m *Model) box(title string, lines []string, w, h int, focused bool) []string {
-	bc := m.g.box[0]
+	bc := m.g.Light
 	paint := func(s string) string { return m.st.paint(m.st.dim, s) }
 	if focused {
-		bc = m.g.box[1]
+		bc = m.g.Heavy
 		paint = func(s string) string { return m.st.paint(m.st.accent, s) }
 	}
 	iw := w - 2
 	t := " " + title + " "
 	if ansi.StringWidth(t) > iw-2 {
-		t = ansi.Truncate(t, max(iw-2, 0), m.g.ellipsis)
+		t = ansi.Truncate(t, max(iw-2, 0), m.g.Ellipsis)
 	}
 	fill := max(iw-1-ansi.StringWidth(t), 0)
-	out := []string{paint(bc.tl+bc.h) + m.st.paint(m.st.bold, t) + paint(strings.Repeat(bc.h, fill)+bc.tr)}
+	out := []string{paint(bc.TL+bc.H) + m.st.paint(m.st.bold, t) + paint(strings.Repeat(bc.H, fill)+bc.TR)}
 	for i := 0; i < h-2; i++ {
 		l := ""
 		if i < len(lines) {
 			l = lines[i]
 		}
-		out = append(out, paint(bc.v)+m.fit(l, iw)+paint(bc.v))
+		out = append(out, paint(bc.V)+m.fit(l, iw)+paint(bc.V))
 	}
-	return append(out, paint(bc.bl+strings.Repeat(bc.h, iw)+bc.br))
+	return append(out, paint(bc.BL+strings.Repeat(bc.H, iw)+bc.BR))
 }
 
 // bodyHeight is the height of the panes: the screen less the title bar
@@ -133,20 +127,6 @@ func (m *Model) screen() string {
 	}
 	top := m.fit(m.st.paint(m.st.bold, " dovetail")+m.st.paint(m.st.dim, "  "+m.g.hubSep()+"  "+m.title), m.w)
 	return top + "\n" + strings.Join(body, "\n") + "\n" + m.footer()
-}
-
-func (g glyphs) hubMarkOne() string {
-	if g.hub == "◆" {
-		return "┼"
-	}
-	return "+"
-}
-
-func (g glyphs) hubMarkMany() string {
-	if g.hub == "◆" {
-		return "▼"
-	}
-	return "v"
 }
 
 func (g glyphs) hubSep() string {
@@ -249,7 +229,7 @@ func (m *Model) listLine(r row, selected, focused bool, iw int) string {
 	}
 	right := m.marks(r.e)
 	room := iw - 2 - ansi.StringWidth(right) - 1
-	name = ansi.Truncate(name, max(room, 1), m.g.ellipsis)
+	name = ansi.Truncate(name, max(room, 1), m.g.Ellipsis)
 	gap := max(iw-2-ansi.StringWidth(name)-ansi.StringWidth(right), 1)
 	rs := right
 	switch {
@@ -292,7 +272,7 @@ func (m *Model) helpBox() []string {
 		lines = append(lines, "", m.st.paint(m.st.bold, "Canvas"),
 			k("h/j/k/l", "focus the nearest table"), k("/", "jump to a table by name"),
 			k("enter", "open the table view"),
-			k(m.g.hubMarkOne(), "parent end of an edge"), k(m.g.hubMarkMany(), "child end of an edge"))
+			k(m.g.One, "parent end of an edge"), k(m.g.Many, "child end of an edge"))
 	} else if m.focus == paneList {
 		lines = append(lines, "", m.st.paint(m.st.bold, "Table list"),
 			k("j / k", "move down / up"), k("g / G", "first / last table"),

@@ -27,17 +27,24 @@ const (
 )
 
 func charsFor(unicode bool, k boxKind) chars {
-	c := chars{"┌", "┐", "└", "┘", "─", "│", "…", "×", "┼", "○┼", "<", "○<", "┼"}
-	if !unicode {
-		c = chars{"+", "+", "+", "+", "-", "|", "~", "x", "|", "o|", "<", "o<", "|"}
+	set := glyph.SetFor(unicode)
+	f := set.Light
+	if k == focusBox && !unicode {
+		f = set.Heavy
 	}
+	c := chars{ell: set.Ellipsis, times: set.Times,
+		tl: f.TL, tr: f.TR, bl: f.BL, br: f.BR, h: f.H, v: f.V}
 	switch {
-	case k == focusBox && !unicode:
-		c.tl, c.tr, c.bl, c.br, c.h, c.v = "#", "#", "#", "#", "=", "#"
-	case k == selectBox && unicode:
-		c.tl, c.tr, c.bl, c.br, c.h, c.v = "┏", "┓", "┗", "┛", "━", "┃"
-	case k == selectBox:
-		c.tl, c.tr, c.bl, c.br, c.h, c.v = "*", "*", "*", "*", "-", "!"
+	case unicode:
+		c.parentEnd, c.parentOpt, c.childMany, c.childOpt, c.one = "┼", "○┼", "<", "○<", "┼"
+		if k == selectBox {
+			c.tl, c.tr, c.bl, c.br, c.h, c.v = set.Heavy.TL, set.Heavy.TR, set.Heavy.BL, set.Heavy.BR, set.Heavy.H, set.Heavy.V
+		}
+	default:
+		c.parentEnd, c.parentOpt, c.childMany, c.childOpt, c.one = "|", "o|", "<", "o<", "|"
+		if k == selectBox {
+			c.tl, c.tr, c.bl, c.br, c.h, c.v = "*", "*", "*", "*", "-", "!"
+		}
 	}
 	return c
 }

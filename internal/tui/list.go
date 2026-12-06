@@ -229,7 +229,7 @@ func (m *Model) marks(e entry) string {
 		p = append(p, fmt.Sprintf("%s%d", m.g.hub, e.hub))
 	}
 	if e.t.Partitions > 0 {
-		p = append(p, fmt.Sprintf("%s%d", m.g.times, e.t.Partitions))
+		p = append(p, fmt.Sprintf("%s%d", m.g.Times, e.t.Partitions))
 	}
 	switch e.t.Kind {
 	case schema.KindView:

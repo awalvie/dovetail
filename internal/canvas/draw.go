@@ -35,10 +35,8 @@ func (m *Canvas) Draw(focus schema.TableID, unicode bool) *glyph.Grid {
 		}
 	}
 	r := &router{w: m.W, h: m.H, obstacle: obstacle, used: make([]glyph.Dir, m.W*m.H)}
-	manyMark, oneMark := "▼", "┼"
-	if !unicode {
-		manyMark, oneMark = "v", "+"
-	}
+	set := glyph.SetFor(unicode)
+	manyMark, oneMark := set.Many, set.One
 	// Edges between the same two tables run side by side, and they go
 	// first, while there is room.
 	type pair struct{ p, c schema.TableID }
@@ -94,9 +92,9 @@ func (m *Canvas) Draw(focus schema.TableID, unicode bool) *glyph.Grid {
 // loop draws a self reference as a short hook on the right of the box.
 func loop(g *glyph.Grid, b Box, unicode bool) {
 	x, y := b.X+b.W, b.Y+1
-	many, one := "◀", "┼"
+	many, one := "◀", glyph.SetFor(unicode).One
 	if !unicode {
-		many, one = "<", "+"
+		many = "<"
 	}
 	g.Line(diagram.Focus, glyph.Point{X: x, Y: y}, glyph.Point{X: x + 2, Y: y},
 		glyph.Point{X: x + 2, Y: y + 1}, glyph.Point{X: x, Y: y + 1})
@@ -105,15 +103,12 @@ func loop(g *glyph.Grid, b Box, unicode bool) {
 }
 
 func drawBox(g *glyph.Grid, b Box, focus, unicode bool, st glyph.Style) {
-	tl, tr, bl, br, h, v := "┌", "┐", "└", "┘", "─", "│"
-	switch {
-	case focus && unicode:
-		tl, tr, bl, br, h, v = "┏", "┓", "┗", "┛", "━", "┃"
-	case focus:
-		tl, tr, bl, br, h, v = "#", "#", "#", "#", "=", "#"
-	case !unicode:
-		tl, tr, bl, br, h, v = "+", "+", "+", "+", "-", "|"
+	set := glyph.SetFor(unicode)
+	f := set.Light
+	if focus {
+		f = set.Heavy
 	}
+	tl, tr, bl, br, h, v := f.TL, f.TR, f.BL, f.BR, f.H, f.V
 	for x := 1; x < b.W-1; x++ {
 		g.Put(b.X+x, b.Y, h, st)
 		g.Put(b.X+x, b.Y+b.H-1, h, st)

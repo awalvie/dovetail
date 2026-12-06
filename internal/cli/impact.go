@@ -25,15 +25,10 @@ func newImpactCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			found := s.Find(name)
-			switch len(found) {
-			case 0:
-				return fmt.Errorf("no table named %q", name)
-			case 1:
-			default:
-				return fmt.Errorf("%d tables are named %q; name the schema", len(found), name)
+			t, err := findTable(s, name)
+			if err != nil {
+				return err
 			}
-			t := found[0]
 			if t.Kind == schema.KindView || t.Kind == schema.KindMaterializedView {
 				return fmt.Errorf("%s is a %s: it holds no rows to delete", name, t.Kind)
 			}
