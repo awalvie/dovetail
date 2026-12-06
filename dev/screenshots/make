@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Make the README screenshots in assets/screenshots with VHS.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp" dev/screenshots/screenshots.gif' EXIT
+go build -o "$tmp/bin/dovetail" ./cmd/dovetail
+mkdir -p "$tmp/config" assets/screenshots
+XDG_CONFIG_HOME="$tmp/config" PATH="$tmp/bin:$PATH" \
+  nix --extra-experimental-features "nix-command flakes" run nixpkgs#vhs -- dev/screenshots/screenshots.tape
