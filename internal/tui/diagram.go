@@ -97,7 +97,7 @@ func (m *Model) showSelection(t *schema.Table) {
 	if m.sel.Side == diagram.NoSide {
 		return
 	}
-	h := m.bodyHeight() - 2
+	h := m.paneRows()
 	_, row := m.diagramLines(t, m.paneWidth(), h)
 	switch {
 	case row < 0:

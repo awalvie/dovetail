@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/awalvie/dovetail/internal/diagram"
 	"github.com/awalvie/dovetail/internal/render"
 	"github.com/awalvie/dovetail/internal/schema"
 )
@@ -23,7 +24,36 @@ func (m *Model) rightPane(w, h int) (string, []string) {
 		return m.title2(t, strings.TrimSpace("Delete impact "+m.scrollTitle(len(lines), h))), m.window(lines, h)
 	}
 	lines := m.paneLines(t)
+	if m.statusShown() {
+		// The last row tells the selected edge, with its rule.
+		arrow := "→"
+		if m.g.hub != "◆" {
+			arrow = "->"
+		}
+		h--
+		win := m.window(lines, h)
+		for len(win) < h {
+			win = append(win, "")
+		}
+		status := m.st.do(m.st.dim, " "+diagram.Describe(m.s, t, m.sel, arrow))
+		return m.title2(t, m.scrollTitle(len(lines), h)), append(win, status)
+	}
 	return m.title2(t, m.scrollTitle(len(lines), h)), m.window(lines, h)
+}
+
+// statusShown reports whether the right pane keeps its last row for the
+// selected edge.
+func (m *Model) statusShown() bool {
+	return m.mode == modeDiagram && m.sel.Side != diagram.NoSide
+}
+
+// paneRows is the number of lines of the right pane that show the
+// diagram or the detail text.
+func (m *Model) paneRows() int {
+	if m.statusShown() {
+		return m.bodyHeight() - 3
+	}
+	return m.bodyHeight() - 2
 }
 
 // title2 is the title of the right pane: the table, then a note.
@@ -124,7 +154,7 @@ func (m *Model) detailLines(t *schema.Table) []string {
 // canScroll reports whether the right pane has more than one page.
 func (m *Model) canScroll() bool {
 	t := m.focused()
-	return t != nil && len(m.paneLines(t)) > m.bodyHeight()-2
+	return t != nil && len(m.paneLines(t)) > m.paneRows()
 }
 
 func (m *Model) clampScroll() {
@@ -133,7 +163,7 @@ func (m *Model) clampScroll() {
 		m.scroll = 0
 		return
 	}
-	m.scroll = max(min(m.scroll, len(m.paneLines(t))-(m.bodyHeight()-2)), 0)
+	m.scroll = max(min(m.scroll, len(m.paneLines(t))-m.paneRows()), 0)
 }
 
 func (m *Model) scrollTitle(n, h int) string {

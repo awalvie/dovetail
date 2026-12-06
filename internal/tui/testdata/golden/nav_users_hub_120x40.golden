@@ -1,26 +1,26 @@
  dovetail  ·  test.db                                                                                                   
 ┌─ Tables 1/36 ────────────┐┏━ users  ·  table  ·  1 parent  ·  18 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 │/ users                   │┃                                                                                          ┃
-│                          │┃ ┌─ tea… ┐                ┌─ users ────────────────┐        ┌─ children 18 ─────────────┐ ┃
-│▶ users             ◆18 ~3│┃ │ PK id │─○┼─NO ACT─┐ ┌○┼│ PK id       INTEGER    │─┬─┼───<│ addr…  user_id  CASCADE   │ ┃
-│                          │┃ └───────┘           │ │  │    email    TEXT    U  │ ├─┼───<│ api_…  user_id  CASCADE   │ ┃
-│                          │┃                     │ │  │    display… TEXT       │ ├─○┼─○<│ carts  user_i…  CASCADE   │ ┃
-│                          │┃                     └─┼○<│ FK primary… bigint   ? │ ├─┼───<│ team…  user_id  CASCADE   │ ┃
-│                          │┃                       └○<│ FK invited… bigint   ? │ ├─○┼──┼│ user…  user_i…  CASCADE   │ ┃
-│                          │┃                          │    created… TEXT       │ ├─┼───<│ user…  user_id  CASCADE   │ ┃
-│                          │┃                          │    deleted… TEXT     ? │ ├─○┼─○<│ teams  lead_i…  SET NULL  │ ┃
-│                          │┃                          └────────────────────────┘ ├─┼───<│ atta…  upload…  NO ACTION │ ┃
-│                          │┃                          ↺ self invited_by_id  SET… ├─┼───<│ comm…  author…  NO ACTION │ ┃
-│                          │┃                                                     ├─┼───┼│ empl…  user_id  NO ACTION │ ┃
-│                          │┃                                                     ├─○┼─○<│ even…  actor_…  NO ACTION │ ┃
-│                          │┃                                                     ├─┼───<│ mess…  recipi…  NO ACTION │ ┃
-│                          │┃                                                     ├─┼───<│ mess…  sender…  NO ACTION │ ┃
-│                          │┃                                                     ├─┼───<│ orde…  buyer_…  NO ACTION │ ┃
-│                          │┃                                                     ├─○┼─○<│ prod…  create…  NO ACTION │ ┃
-│                          │┃                                                     ├─○┼─○<│ prod…  update…  NO ACTION │ ┃
-│                          │┃                                                     ├─┼───<│ revi…  author…  NO ACTION │ ┃
-│                          │┃                                                     └─┼───<│ sell…  owner_…  NO ACTION │ ┃
-│                          │┃                                                            └───────────────────────────┘ ┃
+│                          │┃ ┌─ teams ┐         ┌─ users ───────────────────────┐        ┌─ children 18 ────────────┐ ┃
+│▶ users             ◆18 ~3│┃ │ PK id  │─○┼─┐ ┌○┼│ PK id              INTEGER    │─┬─┼───<│ addresses      user_id   │ ┃
+│                          │┃ └────────┘    │ │  │    email           TEXT    U  │ ├─┼───<│ api_keys       user_id   │ ┃
+│                          │┃               │ │  │    display_name    TEXT       │ ├─○┼─○<│ carts          user_id…  │ ┃
+│                          │┃               └─┼○<│ FK primary_team_id bigint   ? │ ├─┼───<│ team_members   user_id   │ ┃
+│                          │┃                 └○<│ FK invited_by_id   bigint   ? │ ├─○┼──┼│ user_profiles  user_id…  │ ┃
+│                          │┃                    │    created_at      TEXT       │ ├─┼───<│ user_roles     user_id   │ ┃
+│                          │┃                    │    deleted_at      TEXT     ? │ ├─○┼─○<│ teams          lead_id…  │ ┃
+│                          │┃                    └───────────────────────────────┘ ├─┼───<│ attachments    uploade…  │ ┃
+│                          │┃                    ↺ self invited_by_id  SET NULL    ├─┼───<│ comments       author_…  │ ┃
+│                          │┃                                                      ├─┼───┼│ employees      user_id   │ ┃
+│                          │┃                                                      ├─○┼─○<│ events         actor_i…  │ ┃
+│                          │┃                                                      ├─┼───<│ messages       recipie…  │ ┃
+│                          │┃                                                      ├─┼───<│ messages       sender_…  │ ┃
+│                          │┃                                                      ├─┼───<│ orders         buyer_id  │ ┃
+│                          │┃                                                      ├─○┼─○<│ products       created…  │ ┃
+│                          │┃                                                      ├─○┼─○<│ products       updated…  │ ┃
+│                          │┃                                                      ├─┼───<│ reviews        author_…  │ ┃
+│                          │┃                                                      └─┼───<│ sellers        owner_id  │ ┃
+│                          │┃                                                             └──────────────────────────┘ ┃
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃

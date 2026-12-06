@@ -46,17 +46,7 @@ func (d *drawer) block(b *block, x, w int, sel Selection, side Side) int {
 // list draws a list box: one row per foreign key.
 func (d *drawer) list(b *block, x, w int, sel Selection, on bool, marker string) int {
 	d.frame(x, b.y, w, len(b.rows), b.title, plainBox, 0)
-	nw, cw, rw := b.lw[0], b.lw[1], b.lw[2]
-	over := 4 + nw + 2 + cw + 2 + rw - w
-	cut := func(v *int, floor int) {
-		n := min(max(over, 0), max(*v-floor, 0))
-		*v -= n
-		over -= n
-	}
-	cut(&nw, minFocus)
-	cut(&cw, minFocus)
-	cut(&nw, 5)
-	cut(&cw, 5)
+	nw, cw, rw := listWidths(b, w)
 	selRow := -1
 	for i, r := range b.rows {
 		y := b.y + 1 + i
@@ -74,7 +64,9 @@ func (d *drawer) list(b *block, x, w int, sel Selection, on bool, marker string)
 		case schema.SetNull, schema.SetDefault:
 			rs = SetNull
 		}
-		d.g.Put(x+2+nw+2+cw+2, y, r.rule, rs)
+		if rw > 0 {
+			d.g.Put(x+2+nw+2+cw+2, y, r.rule, rs)
+		}
 	}
 	return selRow
 }

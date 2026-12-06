@@ -35,6 +35,6 @@
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
-│◆N = hub table            │┃                                                                                          ┃
+│◆N = hub table            │┃ refunds.payment_id → payments.id  ON DELETE NO ACTION                                    ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
  h/j/k/l select  enter go to  t tables  / filter  esc clear  x impact  c detail  [ hide list  tab canvas  space menu

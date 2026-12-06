@@ -1,13 +1,13 @@
  dovetail  ·  test.db                                                                                                   
 ┏━ Tables 36 ━━━━━━━━━━━━━━┓┌─ addresses  ·  table  ·  1 parent  ·  2 children ────────────────────────────────────────┐
 ┃/ filter                  ┃│                                                                                          │
-┃                          ┃│ ┌─ use… ┐          ┌─ addresses ────────────┐               ┌─ orders ×2 ──────────────┐ │
-┃▶ addresses              ?┃│ │ PK id │─┼─CASC─┐ │ PK id       INTEGER    │─┬─┼──NO ACT──<│ FK billing_address_id    │ │
-┃  api_keys               ?┃│ └───────┘        └<│ FK user_id  bigint     │ └─○┼─NO ACT─○<│ FK shipping_address_…  ? │ │
-┃  attachments            ?┃│                    │    line1    TEXT       │               └──────────────────────────┘ │
-┃  cart_items             ?┃│                    │    line2    TEXT     ? │                                            │
-┃  carts                  ?┃│                    │    postal_… TEXT       │                                            │
-┃  categories             ?┃│                    │    city     TEXT       │                                            │
+┃                          ┃│ ┌─ users ┐     ┌─ addresses ───────────────┐        ┌─ orders ×2 ───────────────┐        │
+┃▶ addresses              ?┃│ │ PK id  │─┼─┐ │ PK id          INTEGER    │─┬─┼───<│ FK billing_address_id     │        │
+┃  api_keys               ?┃│ └────────┘   └<│ FK user_id     bigint     │ └─○┼─○<│ FK shipping_address_id  ? │        │
+┃  attachments            ?┃│                │    line1       TEXT       │        └───────────────────────────┘        │
+┃  cart_items             ?┃│                │    line2       TEXT     ? │                                             │
+┃  carts                  ?┃│                │    postal_code TEXT       │                                             │
+┃  categories             ?┃│                │    city        TEXT       │                                             │
 ┃  comments               ?┃│       ┏━ Keys ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓                                   │
 ┃  employees              ?┃│       ┃ t / d     focus the table list / the diagram ┃                                   │
 ┃  events                 ?┃│       ┃                                              ┃                                   │

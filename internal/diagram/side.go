@@ -109,6 +109,7 @@ type block struct {
 	hardW int // least width at all
 	sp    spec
 	lw    [3]int // list box: widths of the name, column and rule cells
+	lmin  [4]int // list box: least widths of the name and column cells, soft then hard
 }
 
 type listRow struct {
@@ -160,12 +161,6 @@ func (d *drawer) side(t *schema.Table, parents, chips bool) *sideData {
 			r.e.item = i
 			sd.items = append(sd.items, Item{Table: r.t, Key: r.e.fk})
 		}
-		if chips {
-			for i, r := range rows {
-				sd.blocks = append(sd.blocks, d.chip(r.name+"."+r.cols, []*edge{r.e}, i))
-			}
-			return sd
-		}
 		sd.blocks = []*block{d.listBox(rows, parents)}
 		return sd
 	}
@@ -186,7 +181,7 @@ func (d *drawer) side(t *schema.Table, parents, chips bool) *sideData {
 		b := &block{kind: boxBlock, t: n.t, cols: n.cols, title: title, edges: n.edges, item: i, sp: sp}
 		b.h = len(n.cols) + 2
 		b.w = sp.width(title)
-		b.minW = max(sp.floor(), 8)
+		b.minW = max(sp.floor(), 8, runewidth.StringWidth(title)+5) // keep the title
 		b.hardW = min(b.minW, max(4+sp.fixed()+3, 8))
 		for _, e := range n.edges {
 			e.yN = max(indexOf(n.cols, e.entry), 0) // made absolute by stack
@@ -255,12 +250,79 @@ func (d *drawer) listBox(rows []listRow, parents bool) *block {
 		b.edges = append(b.edges, r.e)
 	}
 	b.title = title + " " + itoa(len(rows))
+	titleW := runewidth.StringWidth(b.title) + 5
+	// Names come first. Cut the cols, then drop the rule (the status line
+	// of the selected edge tells it), then cut the names.
+	cwMin, nwMin := listFloors(rows, nw, cw, minFocus)
+	cwHard, nwHard := listFloors(rows, nw, cw, 5)
 	b.lw = [3]int{nw, cw, rw}
-	b.w = max(4+nw+2+cw+2+rw, runewidth.StringWidth(b.title)+5)
-	b.minW = max(4+min(nw, minFocus)+2+min(cw, minFocus)+2+rw, runewidth.StringWidth(b.title)+5)
-	b.minW = min(b.minW, b.w)
-	b.hardW = min(b.minW, max(4+min(nw, 5)+2+min(cw, 5)+2+rw, runewidth.StringWidth(b.title)+5))
+	b.lmin = [4]int{nwMin, cwMin, nwHard, cwHard}
+	b.w = max(4+nw+2+cw+2+rw, titleW)
+	b.minW = min(max(4+nw+2+cwMin, titleW), b.w)
+	b.hardW = min(max(4+nwHard+2+cwHard, titleW), b.minW)
 	return b
+}
+
+// listFloors returns the least widths of the cols cell and the name cell
+// at which no two rows look the same. A cell is cut to floor, and
+// further only if rows stay apart.
+func listFloors(rows []listRow, nw, cw, floor int) (cwMin, nwMin int) {
+	apart := func(nw, cw int) bool {
+		seen := map[string]bool{}
+		for _, r := range rows {
+			k := runewidth.Truncate(r.name, nw, "…") + "\x00" + runewidth.Truncate(r.cols, cw, "…")
+			if seen[k] {
+				return false
+			}
+			seen[k] = true
+		}
+		return true
+	}
+	cwMin = cw
+	for w := min(cw, floor); w < cw; w++ {
+		if apart(nw, w) {
+			cwMin = w
+			break
+		}
+	}
+	nwMin = nw
+	for w := min(nw, floor); w < nw; w++ {
+		if apart(w, cwMin) {
+			nwMin = w
+			break
+		}
+	}
+	return
+}
+
+// listWidths returns the widths of the name, cols and rule cells of a
+// list box w cells wide. A rule width of 0 means the rule is dropped.
+func listWidths(b *block, w int) (nw, cw, rw int) {
+	nw, cw, rw = b.lw[0], b.lw[1], b.lw[2]
+	over := 4 + nw + 2 + cw + 2 + rw - w
+	if over > 0 {
+		n := min(over, cw-b.lmin[1])
+		cw, over = cw-n, over-n
+	}
+	if over > 0 {
+		over, rw = over-(rw+2), 0
+	}
+	if over > 0 {
+		n := min(over, nw-b.lmin[0])
+		nw, over = nw-n, over-n
+	}
+	if over > 0 { // still too wide: cut to the hard floors
+		n := min(over, cw-b.lmin[3])
+		cw, over = cw-n, over-n
+	}
+	if over > 0 {
+		n := min(over, nw-b.lmin[2])
+		nw, over = nw-n, over-n
+	}
+	if over > 0 { // as a last resort, cut the names
+		nw = max(nw-over, 1)
+	}
+	return
 }
 
 // stack gives the blocks of a side their rows, and returns the bottom.
@@ -302,44 +364,29 @@ func labCells(lab int) int {
 	return 1
 }
 
-// labelWidth returns the widest label of a side in three forms: the
-// rule with the columns of a composite key, the rule alone, and the
-// short rule.
-func labelWidth(sd *sideData) (full, rule, short int) {
+// labelWidth returns the widest label of a side in two forms: the rule
+// with the columns of a composite key, and the rule alone.
+func labelWidth(sd *sideData) (full, rule int) {
 	if sd.list {
 		return
 	}
 	for _, b := range sd.blocks {
 		for _, e := range b.edges {
-			f, r, a := labelTexts(b, e.yN)
+			f, r := labelTexts(b, e.yN)
 			full = max(full, runewidth.StringWidth(f))
 			rule = max(rule, runewidth.StringWidth(r))
-			short = max(short, runewidth.StringWidth(a))
 		}
 	}
 	return
 }
 
-// abbr is a short form of a rule, for a narrow pane.
-func abbr(r schema.Rule) string {
-	switch r {
-	case schema.Restrict:
-		return "RESTR"
-	case schema.Cascade:
-		return "CASC"
-	case schema.SetDefault:
-		return "SET DEF"
-	case schema.SetNull:
-		return "SET NULL"
-	}
-	return "NO ACT"
-}
-
 // labelTexts are the label of the edges that end in row y of b: the
-// rule, with the columns of a composite key; the rule alone; and the
-// short rule. Edges that end in the same row share one label.
-func labelTexts(b *block, y int) (full, rule, short string) {
-	var fs, rs, as []string
+// rule, with the columns of a composite key; and the rule alone. Edges
+// that end in the same row share one label. A rule is never shortened:
+// when there is no room, the label goes, and the status line of the
+// selected edge tells the rule.
+func labelTexts(b *block, y int) (full, rule string) {
+	var fs, rs []string
 	for _, e := range b.edges {
 		if e.yN != y {
 			continue
@@ -355,24 +402,20 @@ func labelTexts(b *block, y int) (full, rule, short string) {
 		if !contains(rs, r) {
 			rs = append(rs, r)
 		}
-		if a := abbr(e.fk.OnDelete); !contains(as, a) {
-			as = append(as, a)
-		}
 	}
-	return strings.Join(fs, "/"), strings.Join(rs, "/"), strings.Join(as, "/")
+	return strings.Join(fs, "/"), strings.Join(rs, "/")
 }
 
 // edgeLabel is the longest form of the label for row y of b that fits
-// in w cells, and its style.
+// in w cells, and its style. It is empty when no form fits.
 func edgeLabel(b *block, y, w int) (string, glyph.Style) {
-	full, rule, short := labelTexts(b, y)
-	text := short
+	full, rule := labelTexts(b, y)
+	text := ""
 	for _, c := range []string{rule, full} {
 		if runewidth.StringWidth(c) <= w {
 			text = c
 		}
 	}
-	text = runewidth.Truncate(text, w, "…")
 	st := Dim
 	for _, e := range b.edges {
 		if e.yN != y {

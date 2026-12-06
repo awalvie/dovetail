@@ -1,26 +1,26 @@
  dovetail  ·  test.db                                                                    
 ┌─ Tables 1/36 ────────────┐┏━ users  ·  table  ·  1 parent  ·  18 children ━━━━━━━━━━━━┓
 │/ users                   │┃                                                           ┃
-│                          │┃ [ tea… ]─○┼─NO ACT─┐    ┌─ users ────────┐ ┌─┼───<[ ad… ] ┃
-│▶ users             ◆18 ~3│┃                    │ ┌○┼│ PK id          │─┼─┼───<[ ap… ] ┃
-│                          │┃                    │ │  │    email    U  │ ├─○┼─○<[ ca… ] ┃
-│                          │┃                    │ │  │    display…    │ ├─┼───<[ te… ] ┃
-│                          │┃                    └─┼○<│ FK primary…  ? │ ├─○┼──┼[ us… ] ┃
-│                          │┃                      └○<│ FK invited…  ? │ ├─┼───<[ us… ] ┃
-│                          │┃                         │    created…    │ ├─○┼─○<[ te… ] ┃
-│                          │┃                         │    deleted…  ? │ ├─┼───<[ at… ] ┃
-│                          │┃                         └────────────────┘ ├─┼───<[ co… ] ┃
-│                          │┃                         ↺ self invited_by… ├─┼───┼[ em… ] ┃
-│                          │┃                                            ├─○┼─○<[ ev… ] ┃
-│                          │┃                                            ├─┼───<[ me… ] ┃
-│                          │┃                                            ├─┼───<[ me… ] ┃
-│                          │┃                                            ├─┼───<[ or… ] ┃
-│                          │┃                                            ├─○┼─○<[ pr… ] ┃
-│                          │┃                                            ├─○┼─○<[ pr… ] ┃
-│                          │┃                                            ├─┼───<[ re… ] ┃
-│                          │┃                                            └─┼───<[ se… ] ┃
-│                          │┃                                                           ┃
-│                          │┃                                                           ┃
+│                          │┃ [ te… ]─○┼─┐    ┌─ users ─────┐        ┌─ children 18 ──┐ ┃
+│▶ users             ◆18 ~3│┃            │ ┌○┼│ PK id       │─┬─┼───<│ addres…  user… │ ┃
+│                          │┃            │ │  │    email U  │ ├─┼───<│ api_ke…  user… │ ┃
+│                          │┃            │ │  │    disp…    │ ├─○┼─○<│ carts    user… │ ┃
+│                          │┃            └─┼○<│ FK prim…  ? │ ├─┼───<│ team_m…  user… │ ┃
+│                          │┃              └○<│ FK invi…  ? │ ├─○┼──┼│ user_p…  user… │ ┃
+│                          │┃                 │    crea…    │ ├─┼───<│ user_r…  user… │ ┃
+│                          │┃                 │    dele…  ? │ ├─○┼─○<│ teams    lead… │ ┃
+│                          │┃                 └─────────────┘ ├─┼───<│ attach…  uplo… │ ┃
+│                          │┃                 ↺ self invited… ├─┼───<│ commen…  auth… │ ┃
+│                          │┃                                 ├─┼───┼│ employ…  user… │ ┃
+│                          │┃                                 ├─○┼─○<│ events   acto… │ ┃
+│                          │┃                                 ├─┼───<│ messag…  reci… │ ┃
+│                          │┃                                 ├─┼───<│ messag…  send… │ ┃
+│                          │┃                                 ├─┼───<│ orders   buye… │ ┃
+│                          │┃                                 ├─○┼─○<│ produc…  crea… │ ┃
+│                          │┃                                 ├─○┼─○<│ produc…  upda… │ ┃
+│                          │┃                                 ├─┼───<│ reviews  auth… │ ┃
+│                          │┃                                 └─┼───<│ sellers  owne… │ ┃
+│                          │┃                                        └────────────────┘ ┃
 │                          │┃                                                           ┃
 │                          │┃                                                           ┃
 │                          │┃                                                           ┃

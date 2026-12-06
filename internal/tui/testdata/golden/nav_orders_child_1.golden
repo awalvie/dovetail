@@ -1,20 +1,20 @@
  dovetail  ·  test.db                                                                                                   
 ┌─ Tables 1/36 ────────────┐┏━ orders  ·  table  ·  4 parents  ·  4 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 │/ orders                  │┃                                                                                          ┃
-│                          │┃ ┌─ use… ┐                ┌─ orders ───────────────────┐               ┌─ invoices ─────┐ ┃
-│▶ orders                 ?│┃ │ PK id │─┼──NO ACT───┐  │ PK id           INTEGER    │─┬─┼──NO ACT──┼│ FK order_id U  │ ┃
-│                          │┃ └───────┘             └─<│ FK buyer_id     bigint     │ │             └────────────────┘ ┃
-│                          │┃                       ┌─┼│ FK cart_id      bigint  U? │ │                                ┃
-│                          │┃ ┌─ car… ┐           ┌─┼─<│ FK billing_add… bigint     │ │             ┏━ messages ━━━━━┓ ┃
-│                          │┃ │ PK id │─○┼─NO ACT─┼┬┴○<│ FK shipping_ad… bigint   ? │ ├─○┼─NO ACT─○<┃ FK order_id  ? ┃ ┃
-│                          │┃ └───────┘           ││   │    status       TEXT       │ │             ┗━━━━━━━━━━━━━━━━┛ ┃
-│                          │┃                     ││   │    placed_at    TEXT     ? │ │                                ┃
-│                          │┃ ┌─ add… ┐           ││   └────────────────────────────┘ │             ┌─ order_items ──┐ ┃
-│                          │┃ │ PK id │─○┼─NO ACT─┴┘                                  ├─┼──CASC────<│ PK FK order_id │ ┃
-│                          │┃ └───────┘                                               │             └────────────────┘ ┃
-│                          │┃                                                         │                                ┃
-│                          │┃                                                         │             ┌─ shipments ────┐ ┃
-│                          │┃                                                         └─┼──NO ACT──<│ FK order_id    │ ┃
+│                          │┃ ┌─ users ───────┐         ┌─ orders ─────────────────────────┐        ┌─ invoices ─────┐ ┃
+│▶ orders                 ?│┃ │ PK id         │─┼────┐  │ PK id                 INTEGER    │─┬─┼───┼│ FK order_id U  │ ┃
+│                          │┃ └───────────────┘      └─<│ FK buyer_id           bigint     │ │      └────────────────┘ ┃
+│                          │┃                        ┌─┼│ FK cart_id            bigint  U? │ │                         ┃
+│                          │┃ ┌─ carts ───────┐    ┌─┼─<│ FK billing_address_id bigint     │ │      ┏━ messages ━━━━━┓ ┃
+│                          │┃ │ PK id         │─○┼─┼┬┴○<│ FK shipping_address_… bigint   ? │ ├─○┼─○<┃ FK order_id  ? ┃ ┃
+│                          │┃ └───────────────┘    ││   │    status             TEXT       │ │      ┗━━━━━━━━━━━━━━━━┛ ┃
+│                          │┃                      ││   │    placed_at          TEXT     ? │ │                         ┃
+│                          │┃ ┌─ addresses ×2 ┐    ││   └──────────────────────────────────┘ │      ┌─ order_items ──┐ ┃
+│                          │┃ │ PK id         │─○┼─┴┘                                        ├─┼───<│ PK FK order_id │ ┃
+│                          │┃ └───────────────┘                                              │      └────────────────┘ ┃
+│                          │┃                                                                │                         ┃
+│                          │┃                                                                │      ┌─ shipments ────┐ ┃
+│                          │┃                                                                └─┼───<│ FK order_id    │ ┃
 │                          │┃                                                                       └────────────────┘ ┃
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
@@ -35,6 +35,6 @@
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
-│◆N = hub table            │┃                                                                                          ┃
+│◆N = hub table            │┃ messages.order_id → orders.id  ON DELETE NO ACTION                                       ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
  h/j/k/l select  enter go to  t tables  / filter  esc clear  x impact  c detail  [ hide list  tab canvas  space menu

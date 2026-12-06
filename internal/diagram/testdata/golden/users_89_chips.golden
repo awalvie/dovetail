@@ -1,24 +1,24 @@
 
- [ teams ]─○┼─NO ACT──┐    ┌─ users ───────────────┐ ┌─┼───<[ addresses.user_id ]
-                      │ ┌○┼│ PK id                 │─┼─┼───<[ api_keys.user_id ]
-                      │ │  │    email           U  │ ├─○┼─○<[ carts.user_id ? ]
-                      │ │  │    display_name       │ ├─┼───<[ team_members.user_id ]
-                      └─┼○<│ FK primary_team_id  ? │ ├─○┼──┼[ user_profiles.user_id ? ]
-                        └○<│ FK invited_by_id    ? │ ├─┼───<[ user_roles.user_id ]
-                           │    created_at         │ ├─○┼─○<[ teams.lead_id ? ]
-                           │    deleted_at       ? │ ├─┼───<[ attachments.uploader_id ]
-                           └───────────────────────┘ ├─┼───<[ comments.author_id ]
-                           ↺ self invited_by_id  SE… ├─┼───┼[ employees.user_id ]
-                                                     ├─○┼─○<[ events.actor_id ? ]
-                                                     ├─┼───<[ messages.recipient_id ]
-                                                     ├─┼───<[ messages.sender_id ]
-                                                     ├─┼───<[ orders.buyer_id ]
-                                                     ├─○┼─○<[ products.created_by_id ? ]
-                                                     ├─○┼─○<[ products.updated_by_id ? ]
-                                                     ├─┼───<[ reviews.author_id ]
-                                                     └─┼───<[ sellers.owner_id ]
-
-
+ [ teams ]─○┼─┐    ┌─ users ───────────────┐        ┌─ children 18 ────────────────────┐
+              │ ┌○┼│ PK id                 │─┬─┼───<│ addresses      user_id           │
+              │ │  │    email           U  │ ├─┼───<│ api_keys       user_id           │
+              │ │  │    display_name       │ ├─○┼─○<│ carts          user_id…          │
+              └─┼○<│ FK primary_team_id  ? │ ├─┼───<│ team_members   user_id           │
+                └○<│ FK invited_by_id    ? │ ├─○┼──┼│ user_profiles  user_id…          │
+                   │    created_at         │ ├─┼───<│ user_roles     user_id           │
+                   │    deleted_at       ? │ ├─○┼─○<│ teams          lead_id…          │
+                   └───────────────────────┘ ├─┼───<│ attachments    uploade…          │
+                   ↺ self invited_by_id  SE… ├─┼───<│ comments       author_…          │
+                                             ├─┼───┼│ employees      user_id           │
+                                             ├─○┼─○<│ events         actor_i…          │
+                                             ├─┼───<│ messages       recipie…          │
+                                             ├─┼───<│ messages       sender_…          │
+                                             ├─┼───<│ orders         buyer_id          │
+                                             ├─○┼─○<│ products       created…          │
+                                             ├─○┼─○<│ products       updated…          │
+                                             ├─┼───<│ reviews        author_…          │
+                                             └─┼───<│ sellers        owner_id          │
+                                                    └──────────────────────────────────┘
 
 
 

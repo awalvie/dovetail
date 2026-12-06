@@ -63,7 +63,7 @@ func (m *Model) paneLines(t *schema.Table) []string {
 	case modeImpact:
 		return m.impactLines(t)
 	case modeDiagram:
-		lines, _ := m.diagramLines(t, m.paneWidth(), m.bodyHeight()-2)
+		lines, _ := m.diagramLines(t, m.paneWidth(), m.paneRows())
 		return lines
 	}
 	return m.detailLines(t)

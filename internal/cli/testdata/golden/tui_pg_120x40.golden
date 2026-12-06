@@ -1,15 +1,15 @@
  dovetail  ·  db                                                                                                        
 ┏━ Tables 48 ━━━━━━━━━━━━━━┓┌─ addresses  ·  table  ·  1 parent  ·  2 children ────────────────────────────────────────┐
 ┃/ filter                  ┃│                                                                                          │
-┃                          ┃│ ┌─ use… ┐          ┌─ addresses ─────────────────┐               ┌─ orders ×2 ─────────┐ │
-┃▾ public                  ┃│ │ PK id │─┼─CASC─┐ │ PK id       bigint          │─┬─┼──NO ACT──<│ FK billing_addr…    │ │
-┃▶ addresses              ?┃│ └───────┘        └<│ FK user_id  bigint          │ └─○┼─NO ACT─○<│ FK shipping_add…  ? │ │
-┃  api_keys               ?┃│                    │    line1    text            │               └─────────────────────┘ │
-┃  attachments            ?┃│                    │    line2    text          ? │                                       │
-┃  cart_items             ?┃│                    │    postal_… text            │                                       │
-┃  carts                  ?┃│                    │    city     text            │                                       │
-┃  categories             ?┃│                    │    country  character(2)    │                                       │
-┃  comments               ?┃│                    └─────────────────────────────┘                                       │
+┃                          ┃│ ┌─ users ┐     ┌─ addresses ────────────────────┐        ┌─ orders ×2 ───────────────┐   │
+┃▾ public                  ┃│ │ PK id  │─┼─┐ │ PK id          bigint          │─┬─┼───<│ FK billing_address_id     │   │
+┃▶ addresses              ?┃│ └────────┘   └<│ FK user_id     bigint          │ └─○┼─○<│ FK shipping_address_id  ? │   │
+┃  api_keys               ?┃│                │    line1       text            │        └───────────────────────────┘   │
+┃  attachments            ?┃│                │    line2       text          ? │                                        │
+┃  cart_items             ?┃│                │    postal_code text            │                                        │
+┃  carts                  ?┃│                │    city        text            │                                        │
+┃  categories             ?┃│                │    country     character(2)    │                                        │
+┃  comments               ?┃│                └────────────────────────────────┘                                        │
 ┃  employees              ?┃│                                                                                          │
 ┃  messages               ?┃│                                                                                          │
 ┃  order_items            ?┃│                                                                                          │

@@ -1,13 +1,13 @@
  dovetail  ·  test.db                                                                                                   
 ┌─ Tables 1/36 ────────────┐┏━ employees  ·  table  ·  1 parent  ·  1 child ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 │/ employees               │┃                                                                                          ┃
-│                          │┃ ┌─ use… ┐               ┌─ employees ──────────────┐               ┌─ refunds ─────────┐ ┃
-│▶ employees              ?│┃ │ PK id │─┼─NO ACT─┐ ┌○┼│ PK id         INTEGER    │───○┼─NO ACT─○<│ FK approved_by  ? │ ┃
-│                          │┃ └───────┘          └─┼─┼│ FK user_id    bigint  U  │               └───────────────────┘ ┃
-│                          │┃                      └○<│ FK manager_id bigint   ? │                                     ┃
-│                          │┃                         │    title      TEXT       │                                     ┃
-│                          │┃                         └──────────────────────────┘                                     ┃
-│                          │┃                         ↺ self manager_id  NO ACTION                                     ┃
+│                          │┃ ┌─ users ┐                  ┌─ employees ──────────────┐        ┌─ refunds ─────────┐    ┃
+│▶ employees              ?│┃ │ PK id  │─┼─NO ACTION─┐ ┌○┼│ PK id         INTEGER    │───○┼─○<│ FK approved_by  ? │    ┃
+│                          │┃ └────────┘             └─┼─┼│ FK user_id    bigint  U  │        └───────────────────┘    ┃
+│                          │┃                          └○<│ FK manager_id bigint   ? │                                 ┃
+│                          │┃                             │    title      TEXT       │                                 ┃
+│                          │┃                             └──────────────────────────┘                                 ┃
+│                          │┃                             ↺ self manager_id  NO ACTION                                 ┃
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃

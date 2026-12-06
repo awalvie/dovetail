@@ -1,15 +1,15 @@
  dovetail  ·  test.db                                                                              
 ┏━ addresses  ·  table  ·  1 parent  ·  2 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃                                                                                                 ┃
-┃ ┌─ users ┐          ┌─ addresses ───────────────┐                 ┌─ orders ×2 ───────────────┐ ┃
-┃ │ PK id  │─┼─CASC─┐ │ PK id          INTEGER    │─┬─┼──NO ACT────<│ FK billing_address_id     │ ┃
-┃ └────────┘        └<│ FK user_id     bigint     │ └─○┼─NO ACT───○<│ FK shipping_address_id  ? │ ┃
-┃                     │    line1       TEXT       │                 └───────────────────────────┘ ┃
-┃                     │    line2       TEXT     ? │                                               ┃
-┃                     │    postal_code TEXT       │                                               ┃
-┃                     │    city        TEXT       │                                               ┃
-┃                     │    country     char(2)    │                                               ┃
-┃                     └───────────────────────────┘                                               ┃
+┃ ┌─ users ┐             ┌─ addresses ───────────────┐        ┌─ orders ×2 ───────────────┐       ┃
+┃ │ PK id  │─┼─CASCADE─┐ │ PK id          INTEGER    │─┬─┼───<│ FK billing_address_id     │       ┃
+┃ └────────┘           └<│ FK user_id     bigint     │ └─○┼─○<│ FK shipping_address_id  ? │       ┃
+┃                        │    line1       TEXT       │        └───────────────────────────┘       ┃
+┃                        │    line2       TEXT     ? │                                            ┃
+┃                        │    postal_code TEXT       │                                            ┃
+┃                        │    city        TEXT       │                                            ┃
+┃                        │    country     char(2)    │                                            ┃
+┃                        └───────────────────────────┘                                            ┃
 ┃                                                                                                 ┃
 ┃                                                                                                 ┃
 ┃                                                                                                 ┃

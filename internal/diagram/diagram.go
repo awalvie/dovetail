@@ -76,6 +76,28 @@ func Hub(s *schema.Schema, t *schema.Table) bool {
 	return len(d.group(t, false)) > listMax
 }
 
+// Describe says in one line what the selected edge is: the key, from the
+// child columns to the parent columns, and its ON DELETE rule. The rule
+// shows nowhere else when the pane is too narrow for edge labels. arrow
+// goes between the two ends. It returns "" with no selection.
+func Describe(s *schema.Schema, t *schema.Table, sel Selection, arrow string) string {
+	parents, children := Items(s, t)
+	items := parents
+	if sel.Side == Children {
+		items = children
+	}
+	if sel.Side == NoSide || sel.Index < 0 || sel.Index >= len(items) {
+		return ""
+	}
+	fk := items[sel.Index].Key
+	child, parent := t, items[sel.Index].Table
+	if sel.Side == Children {
+		child, parent = parent, child
+	}
+	return render.Label(s, child) + "." + columnsText(fk.ChildColumns()) + " " + arrow + " " +
+		render.Label(s, parent) + "." + columnsText(fk.ParentColumns()) + "  ON DELETE " + fk.OnDelete.String()
+}
+
 type drawer struct {
 	s  *schema.Schema
 	o  Options
@@ -162,8 +184,8 @@ func Layout(s *schema.Schema, t *schema.Table, sel Selection, w, h int, o Option
 	fwHard := focusSpec.floor() - focusSpec.nameW + min(focusSpec.nameW, 3)
 	lw, lwMin, lwHard := column(P)
 	rw, rwMin, rwHard := column(C)
-	labL, labLs, labLa := labelWidth(P)
-	labR, labRs, labRa := labelWidth(C)
+	labL, labLs := labelWidth(P)
+	labR, labRs := labelWidth(C)
 
 	// The marks at the ends of the edges: 1 cell for a bar or a foot,
 	// 2 with a circle.
@@ -205,8 +227,11 @@ func Layout(s *schema.Schema, t *schema.Table, sel Selection, w, h int, o Option
 	}
 	shrink(&labL, labLs) // drop the columns of a composite key
 	shrink(&labR, labRs)
-	shrink(&labL, labLa) // then use the short rule
-	shrink(&labR, labRa)
+	for _, lab := range []*int{&labR, &labL} { // then drop the rules: never cut one
+		if excess() > 0 {
+			*lab = 0
+		}
+	}
 	shrink(&rw, rwMin) // then the neighbours, up to the key names
 	shrink(&lw, lwMin)
 	shrink(&fw, fwMin) // then the focused table

@@ -212,3 +212,35 @@ func TestSelectionRow(t *testing.T) {
 		t.Fatal("no row for the selection")
 	}
 }
+
+// A rule is whole or absent: never CASC, NO ACT and the like.
+func TestRulesAreNeverShortened(t *testing.T) {
+	s := load(t)
+	for _, name := range []string{"orders", "users", "addresses"} {
+		for w := 70; w <= 130; w += 3 {
+			got := lay(t, s, name, diagram.Selection{}, w, true)
+			for _, bad := range []string{"CASC ", "CASC─", "NO ACT ", "NO ACT─", "NO ACT…", "SET…", "RESTR ", "SET DEF "} {
+				if strings.Contains(got, bad) {
+					t.Fatalf("%s at %d has %q:\n%s", name, w, bad, got)
+				}
+			}
+		}
+	}
+}
+
+// The status line of the selected edge says the rule, whatever the width.
+func TestDescribe(t *testing.T) {
+	s := load(t)
+	u := table(t, s, "users")
+	_, children := diagram.Items(s, u)
+	if len(children) < 4 {
+		t.Fatal("users has too few children")
+	}
+	got := diagram.Describe(s, u, diagram.Selection{Side: diagram.Children, Index: 3}, "->")
+	if !strings.Contains(got, "ON DELETE ") || !strings.Contains(got, "-> users.id") {
+		t.Fatalf("got %q", got)
+	}
+	if diagram.Describe(s, u, diagram.Selection{}, "->") != "" {
+		t.Fatal("text with no selection")
+	}
+}

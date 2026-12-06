@@ -1,13 +1,13 @@
  dovetail  ·  test.db                                                                                                   
 ┏━ Tables 36 ━━━━━━━━━━━━━━┓┌─ order_items  ·  table  ·  2 parents  ·  1 child ────────────────────────────────────────┐
 ┃/ filter                  ┃│                                                                                          │
-┃                          ┃│ ┌─ orders ────┐            ┌─ order_items ──────────────┐             ┌─ shipment_ite… ┐ │
-┃  addresses              ?┃│ │ PK id       │─┼─CASC────<│ PK FK order_id    bigint   │───┼─NO ACT─<│ PK FK order_id │ │
-┃  api_keys               ?┃│ └─────────────┘            │ PK    line_no     smallint │             │ PK FK line_no  │ │
-┃  attachments            ?┃│                          ┌<│ FK    variant_id  bigint   │             └────────────────┘ │
-┃  cart_items             ?┃│ ┌─ product_v… ┐          │ │       quantity    INTEGER  │                                │
-┃  carts                  ?┃│ │ PK id       │─┼─NO ACT─┘ │       price_cents INTEGER  │                                │
-┃  categories             ?┃│ └─────────────┘            └────────────────────────────┘                                │
+┃                          ┃│ ┌─ orders ──────────┐     ┌─ order_items ──────────────┐      ┌─ shipment_items ┐        │
+┃  addresses              ?┃│ │ PK id             │─┼──<│ PK FK order_id    bigint   │───┼─<│ PK FK order_id  │        │
+┃  api_keys               ?┃│ └───────────────────┘     │ PK    line_no     smallint │      │ PK FK line_no   │        │
+┃  attachments            ?┃│                         ┌<│ FK    variant_id  bigint   │      └─────────────────┘        │
+┃  cart_items             ?┃│ ┌─ product_variants ┐   │ │       quantity    INTEGER  │                                 │
+┃  carts                  ?┃│ │ PK id             │─┼─┘ │       price_cents INTEGER  │                                 │
+┃  categories             ?┃│ └───────────────────┘     └────────────────────────────┘                                 │
 ┃  comments               ?┃│                                                                                          │
 ┃  employees              ?┃│                                                                                          │
 ┃  events                 ?┃│                                                                                          │
