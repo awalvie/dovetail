@@ -101,7 +101,7 @@ Planned.
 ```
 nix develop             # Go, PostgreSQL, sqlite3, govulncheck, goreleaser
 go test ./...
-go test ./... -update   # rewrite golden files; review the diff
+DOVETAIL_UPDATE=1 go test ./...   # rewrite golden files; review the diff
 ```
 
 Test fixtures: `testdata/complex_sqlite.sql` is the SQLite copy of `testdata/complex.sql`. `testdata/edge_sqlite.sql` holds broken keys and unique-index edge cases. PostgreSQL tests start a throwaway server from `testdata/complex.sql`. They skip when `initdb` is not on PATH, so run them in `nix develop`.

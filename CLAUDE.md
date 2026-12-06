@@ -7,7 +7,7 @@ Dovetail shows the schema of a live database as a diagram in the terminal (Go).
 - Dev shell: `nix develop` (Go, PostgreSQL, sqlite3, govulncheck, goreleaser)
 - Test: `nix develop -c go test ./...`
 - TUI: `internal/tui` (Bubble Tea v2). Tests send messages and compare `View()` with golden files in `internal/tui/testdata/golden`
-- Update golden files: `nix develop -c go test ./internal/tui ./internal/diagram -update`, then review the diff
+- Update golden files: `DOVETAIL_UPDATE=1 nix develop -c go test ./...`, then review the diff
 - Diagram layout: `internal/diagram` (pure `Layout`, tested with golden files) on the grid in `internal/glyph`
 - Canvas: `internal/canvas` (layout with `nulab/autog`, edge routing, spatial moves); `internal/tui/canvas.go` holds pan and jump
 - Release check: `nix develop -c goreleaser check` and `nix develop -c goreleaser release --snapshot --clean`. A tag `v*` runs `.github/workflows/release.yml`
