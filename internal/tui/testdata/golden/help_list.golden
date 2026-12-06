@@ -8,17 +8,17 @@
 ┃  cart_items             ?┃│  id           INTEGER        PK                                                          │
 ┃  carts                  ?┃│  user_id      bigint                                                                     │
 ┃  categories             ?┃│  line1        TEXT                                                                       │
-┃  comments               ?┃│  line2        TEXT     ?                                                                 │
-┃  employees              ?┃│  pos┏━ Keys ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓                                  │
-┃  events                 ?┃│  cit┃ t / d    focus the table list / the detail pane ┃                                  │
-┃  invoices               ?┃│  cou┃                                                 ┃                                  │
-┃  messages               ?┃│     ┃ Table list                                      ┃                                  │
-┃  order_items            ?┃│Index┃ j / k    move down / up                         ┃                                  │
-┃  orders                 ?┃│    P┃ g / G    first / last table                     ┃                                  │
-┃  payments               ?┃│     ┃ /        filter by name                         ┃                                  │
-┃  payouts                ?┃│Paren┃ esc      clear the filter                       ┃                                  │
-┃  permissions            ?┃│  COL┃                                                 ┃                                  │
-┃  product_tags           ?┃│  use┃ Everywhere                                      ┃                                  │
+┃  comments               ?┃│  lin┏━ Keys ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓                                  │
+┃  employees              ?┃│  pos┃ t / d    focus the table list / the detail pane ┃                                  │
+┃  events                 ?┃│  cit┃                                                 ┃                                  │
+┃  invoices               ?┃│  cou┃ Table list                                      ┃                                  │
+┃  messages               ?┃│     ┃ j / k    move down / up                         ┃                                  │
+┃  order_items            ?┃│Index┃ g / G    first / last table                     ┃                                  │
+┃  orders                 ?┃│    P┃ /        filter by name                         ┃                                  │
+┃  payments               ?┃│     ┃ esc      clear the filter                       ┃                                  │
+┃  payouts                ?┃│Paren┃                                                 ┃                                  │
+┃  permissions            ?┃│  COL┃ Everywhere                                      ┃                                  │
+┃  product_tags           ?┃│  use┃ x        delete impact; esc closes it           ┃                                  │
 ┃  product_variants       ?┃│     ┃ c        swap detail mode and diagram           ┃                                  │
 ┃  products               ?┃│Child┃ [        show or hide the table list            ┃                                  │
 ┃  refunds                ?┃│  COL┃ space    command menu                           ┃  NOTES                           │

@@ -17,12 +17,12 @@
 ┃  orders                 ?┃│    PRIMARY┃ ▶ Focus the table list            t ┃                                        │
 ┃  payments               ?┃│           ┃   Focus the detail pane           d ┃                                        │
 ┃  payouts                ?┃│Parents    ┃   Swap detail mode and diagram    c ┃                                        │
-┃  permissions            ?┃│  COLUMNS  ┃   Filter the table list           / ┃                                        │
-┃  product_tags           ?┃│  user_id  ┃   Show or hide the table list     [ ┃                                        │
-┃  product_variants       ?┃│           ┃   Help                            ? ┃                                        │
-┃  products               ?┃│Children   ┃   Quit                            q ┃                                        │
-┃  refunds                ?┃│  COLUMNS  ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛  ROWS  NOTES                           │
-┃  reviews                ?┃│  id       orders (billing_address_id)   NO ACTION  ?                                     │
+┃  permissions            ?┃│  COLUMNS  ┃   Show the delete impact          x ┃                                        │
+┃  product_tags           ?┃│  user_id  ┃   Filter the table list           / ┃                                        │
+┃  product_variants       ?┃│           ┃   Show or hide the table list     [ ┃                                        │
+┃  products               ?┃│Children   ┃   Help                            ? ┃                                        │
+┃  refunds                ?┃│  COLUMNS  ┃   Quit                            q ┃  ROWS  NOTES                           │
+┃  reviews                ?┃│  id       ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛  ?                                     │
 ┃  role_permissions       ?┃│  id       orders (shipping_address_id)  NO ACTION  ?                                     │
 ┃  roles                  ?┃│                                                                                          │
 ┃  seller_revenue      view┃│                                                                                          │

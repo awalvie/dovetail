@@ -52,6 +52,7 @@ type mode int
 const (
 	modeDiagram mode = iota
 	modeDetail
+	modeImpact // delete impact; `x` opens it and Esc goes back to `back`
 )
 
 // Model is the Bubble Tea model. It holds all state and reads the
@@ -72,6 +73,7 @@ type Model struct {
 
 	focus       pane
 	mode        mode
+	back        mode // the mode that Esc returns to from the delete impact
 	scroll      int  // first visible line of the detail pane
 	listToggled bool // true when `[` flipped the default
 	overlay     overlay
@@ -159,6 +161,9 @@ func (m Model) run(k string) (tea.Model, tea.Cmd) {
 		m.focus = paneDetail
 	case "c":
 		// The diagram stub and detail mode swap.
+		if m.mode == modeImpact {
+			return m, nil
+		}
 		if m.mode == modeDetail {
 			m.mode = modeDiagram
 		} else {
@@ -173,8 +178,12 @@ func (m Model) run(k string) (tea.Model, tea.Cmd) {
 	case "/":
 		m.focusList()
 		m.filtering = true
+	case "x":
+		m.openImpact()
 	case "esc":
-		if m.filter != "" {
+		if m.mode == modeImpact {
+			m.closeImpact()
+		} else if m.filter != "" {
 			m.setFilter("")
 		}
 	case "j", "down":
@@ -276,6 +285,7 @@ func commands() []command {
 		{"Focus the table list", "t", func(m *Model) tea.Cmd { m.focusList(); return nil }},
 		{"Focus the detail pane", "d", func(m *Model) tea.Cmd { m.focus = paneDetail; return nil }},
 		{"Swap detail mode and diagram", "c", func(m *Model) tea.Cmd { *m = m.runModel("c"); return nil }},
+		{"Show the delete impact", "x", func(m *Model) tea.Cmd { m.openImpact(); return nil }},
 		{"Filter the table list", "/", func(m *Model) tea.Cmd { *m = m.runModel("/"); return nil }},
 		{"Show or hide the table list", "[", func(m *Model) tea.Cmd { *m = m.runModel("["); return nil }},
 		{"Help", "?", func(m *Model) tea.Cmd { m.overlay = overlayHelp; return nil }},

@@ -15,6 +15,7 @@ Available Commands:
   completion  Generate the autocompletion script for the specified shell
   export      Print the whole schema as a diagram in another format
   help        Help about any command
+  impact      Print what a delete in a table removes, nulls or blocks
   show        Print the columns and relations of a table
 
 Flags:

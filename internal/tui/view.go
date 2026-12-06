@@ -279,7 +279,7 @@ func (m *Model) helpBox() []string {
 			k("j / k", "scroll down / up"), k("g / G", "top / bottom"))
 	}
 	lines = append(lines, "", m.st.do(m.st.bold, "Everywhere"),
-		k("c", "swap detail mode and diagram"), k("[", "show or hide the table list"),
+		k("x", "delete impact; esc closes it"), k("c", "swap detail mode and diagram"), k("[", "show or hide the table list"),
 		k("space", "command menu"), k("?", "this help"), k("q", "quit"), "",
 		m.st.do(m.st.dim, "esc closes this help"))
 	return m.popup("Keys", lines)
@@ -342,9 +342,14 @@ func (m *Model) footer() string {
 		if m.filter != "" {
 			hs = append(hs, hint{"esc", "clear filter"})
 		}
+		if m.mode == modeImpact {
+			hs = append(hs, hint{"esc", "close impact"})
+		} else {
+			hs = append(hs, hint{"x", "impact"})
+		}
 		if m.mode == modeDetail {
 			hs = append(hs, hint{"c", "diagram"})
-		} else {
+		} else if m.mode == modeDiagram {
 			hs = append(hs, hint{"c", "detail"})
 		}
 		if m.listShown() {

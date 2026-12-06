@@ -19,6 +19,9 @@ func (m *Model) rightPane(w, h int) (string, []string) {
 		return "Detail", []string{m.st.do(m.st.dim, "No table to show.")}
 	}
 	switch m.mode {
+	case modeImpact:
+		lines := m.impactLines(t)
+		return m.title2(t, strings.TrimSpace("Delete impact "+m.scrollTitle(len(lines), h))), m.window(lines, h)
 	case modeDiagram:
 		return m.title2(t, "Diagram"), m.diagramLines(t, w, h)
 	}
@@ -102,16 +105,16 @@ func (m *Model) detailLines(t *schema.Table) []string {
 // canScroll reports whether the detail pane has more than one page.
 func (m *Model) canScroll() bool {
 	t := m.focused()
-	return t != nil && m.mode == modeDetail && len(m.detailLines(t)) > m.bodyHeight()-2
+	return t != nil && len(m.paneLines(t)) > m.bodyHeight()-2
 }
 
 func (m *Model) clampScroll() {
 	t := m.focused()
-	if t == nil || m.mode != modeDetail || m.tooSmall() {
+	if t == nil || m.tooSmall() {
 		m.scroll = 0
 		return
 	}
-	m.scroll = max(min(m.scroll, len(m.detailLines(t))-(m.bodyHeight()-2)), 0)
+	m.scroll = max(min(m.scroll, len(m.paneLines(t))-(m.bodyHeight()-2)), 0)
 }
 
 func (m *Model) scrollTitle(n, h int) string {

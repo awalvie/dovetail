@@ -1,0 +1,24 @@
+ dovetail  ·  test.db                                                                               
+┌─ Tables 1/36 ────────────┐┏━ users  ·  table  ·  2 parents  ·  19 children  ·  Delete impact 1-…━┓
+│/ users                   │┃users                                                                 ┃
+│                          │┃  removes      addresses (user_id)                                    ┃
+│▶ users             ◆19 ~3│┃    may block    orders (billing_address_id)  NO ACTION               ┃
+│                          │┃    may block    orders (shipping_address_id)  NO ACTION              ┃
+│                          │┃  removes      api_keys (user_id)                                     ┃
+│                          │┃  removes      carts (user_id)                                        ┃
+│                          │┃    removes      cart_items (cart_id)                                 ┃
+│                          │┃    may block    orders (cart_id)  NO ACTION                          ┃
+│                          │┃  removes      team_members (user_id)                                 ┃
+│                          │┃  removes      user_profiles (user_id)                                ┃
+│                          │┃  removes      user_roles (user_id)                                   ┃
+│                          │┃  nulls        teams (lead_id)                                        ┃
+│                          │┃  nulls        users (invited_by_id)                                  ┃
+│                          │┃  may block    attachments (uploader_id)  NO ACTION                   ┃
+│                          │┃  may block    comments (author_id)  NO ACTION                        ┃
+│                          │┃  may block    employees (user_id)  NO ACTION                         ┃
+│                          │┃  may block    events (actor_id)  NO ACTION                           ┃
+│                          │┃  may block    messages (recipient_id)  NO ACTION                     ┃
+│                          │┃  may block    messages (sender_id)  NO ACTION                        ┃
+│◆N = hub table            │┃  may block    orders (buyer_id)  NO ACTION                           ┃
+└──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+ j/k scroll  t list  / filter  esc clear filter  esc close impact  [ hide list  space menu  ? help

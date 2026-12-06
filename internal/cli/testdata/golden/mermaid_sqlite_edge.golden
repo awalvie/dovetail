@@ -1,4 +1,17 @@
 erDiagram
+    cycle_a {
+        INTEGER id PK
+        INTEGER c_id FK
+    }
+    cycle_b {
+        INTEGER id PK
+        INTEGER a_id FK
+    }
+    cycle_c {
+        INTEGER id PK
+        INTEGER b_id FK
+        INTEGER a_id FK
+    }
     ghost_child {
         INTEGER id PK
         INTEGER ghost_id FK
@@ -26,6 +39,10 @@ erDiagram
         TEXT email
         TEXT tag
     }
+    cycle_c |o--o{ cycle_a : "c_id"
+    cycle_a |o--o{ cycle_b : "a_id"
+    cycle_b |o--o{ cycle_c : "b_id"
+    cycle_a |o--o{ cycle_c : "a_id"
     parent |o--o{ implicit_child : "parent_id"
     parent |o--o{ loose_child : "tag"
     parent |o--o{ one_expr : "parent_id"

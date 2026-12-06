@@ -9,15 +9,15 @@
 │  carts                  ?│┃  user_id      bigint                                                                     ┃
 │  categories             ?│┃  line1        TEXT                                                                       ┃
 │  comments               ?│┃  line2        TEXT     ?                                                                 ┃
-│  employees              ?│┃  postal_code  TEXT                                                                       ┃
-│  events                 ?│┃  cit┏━ Keys ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓                                  ┃
-│  invoices               ?│┃  cou┃ t / d    focus the table list / the detail pane ┃                                  ┃
-│  messages               ?│┃     ┃                                                 ┃                                  ┃
-│  order_items            ?│┃Index┃ Detail pane                                     ┃                                  ┃
-│  orders                 ?│┃    P┃ j / k    scroll down / up                       ┃                                  ┃
-│  payments               ?│┃     ┃ g / G    top / bottom                           ┃                                  ┃
-│  payouts                ?│┃Paren┃                                                 ┃                                  ┃
-│  permissions            ?│┃  COL┃ Everywhere                                      ┃                                  ┃
+│  employees              ?│┃  pos┏━ Keys ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓                                  ┃
+│  events                 ?│┃  cit┃ t / d    focus the table list / the detail pane ┃                                  ┃
+│  invoices               ?│┃  cou┃                                                 ┃                                  ┃
+│  messages               ?│┃     ┃ Detail pane                                     ┃                                  ┃
+│  order_items            ?│┃Index┃ j / k    scroll down / up                       ┃                                  ┃
+│  orders                 ?│┃    P┃ g / G    top / bottom                           ┃                                  ┃
+│  payments               ?│┃     ┃                                                 ┃                                  ┃
+│  payouts                ?│┃Paren┃ Everywhere                                      ┃                                  ┃
+│  permissions            ?│┃  COL┃ x        delete impact; esc closes it           ┃                                  ┃
 │  product_tags           ?│┃  use┃ c        swap detail mode and diagram           ┃                                  ┃
 │  product_variants       ?│┃     ┃ [        show or hide the table list            ┃                                  ┃
 │  products               ?│┃Child┃ space    command menu                           ┃                                  ┃

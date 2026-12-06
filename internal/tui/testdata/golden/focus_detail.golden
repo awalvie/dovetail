@@ -21,4 +21,4 @@
 │                          │┃  COLUMNS          TABLE       ON DELETE  ROWS  NOTES                 ┃
 │◆N = hub table            │┃  primary_team_id  teams (id)  NO ACTION  ?                           ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- j/k scroll  t list  / filter  esc clear filter  c diagram  [ hide list  space menu  ? help  q quit
+ j/k scroll  t list  / filter  esc clear filter  x impact  c diagram  [ hide list  space menu

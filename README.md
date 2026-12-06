@@ -2,17 +2,20 @@
 
 Dovetail shows the schema of a live database as a diagram in the terminal.
 
-Work in progress. Today it opens a table list with detail mode, and has two plain-text commands:
+Work in progress. Today it opens a table list with detail mode, and has three plain-text commands:
 
 ```
 dovetail [postgres-url | sqlite-file]
 dovetail show <table> [postgres-url | sqlite-file]
+dovetail impact <table> [postgres-url | sqlite-file]
 dovetail export --mermaid [postgres-url | sqlite-file]
 ```
 
 `dovetail` with no command opens the TUI. The list shows tables by schema, with `◆N` for a hub table (more than 5 children), `~rows` or `?`, partitions folded as `×N`, views marked `view`, and isolated tables last. The right pane shows detail mode: columns (`?` is nullable), indexes, enum values, CHECKs, parents and children. The diagram is not built yet.
 
-Keys: `j`/`k` move or scroll, `g`/`G` first or last, `/` filter, `t`/`d` focus the list or the detail pane, `c` swap detail mode and diagram, `[` show or hide the list, `<space>` command menu, `?` help, `q` quit. The footer shows only keys that work now. The list hides below 100 columns. Below 80x24 dovetail says the terminal is too small. It uses the 16 ANSI colours; with `NO_COLOR` it uses ASCII marks.
+Keys: `j`/`k` move or scroll, `g`/`G` first or last, `/` filter, `t`/`d` focus the list or the detail pane, `x` delete impact (Esc closes it), `c` swap detail mode and diagram, `[` show or hide the list, `<space>` command menu, `?` help, `q` quit. The footer shows only keys that work now. The list hides below 100 columns. Below 80x24 dovetail says the terminal is too small. It uses the 16 ANSI colours; with `NO_COLOR` it uses ASCII marks.
+
+`impact` prints the delete impact of a table: a tree of the child tables that a delete removes (CASCADE, followed down), nulls (SET NULL, with columns), sets to default (SET DEFAULT) or may block (NO ACTION, RESTRICT). It keeps every path, stops where a path returns to a table above it, marks tables that run a trigger on delete, and skips keys that are not enforced. It ends with a note on what it cannot know. For SQLite it warns that `PRAGMA foreign_keys` is off by default. `x` shows the same tree in the TUI.
 
 `export --mermaid` prints the tables as a Mermaid `erDiagram`: columns with PK and FK marks, and one relation per foreign key. The parent end is `||` when the key is required and `|o` when it can be NULL. The child end is `o{`, or `o|` for a one-to-one link. Views and partitions are left out.
 

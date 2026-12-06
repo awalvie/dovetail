@@ -1,0 +1,24 @@
+ dovetail  ·  test.db                                                                               
+┌─ Tables 1/36 ────────────┐┏━ users  ·  table  ·  2 parents  ·  19 children  ·  Delete impact 12…━┓
+│/ users                   │┃  nulls        teams (lead_id)                                        ┃
+│                          │┃  nulls        users (invited_by_id)                                  ┃
+│▶ users             ◆19 ~3│┃  may block    attachments (uploader_id)  NO ACTION                   ┃
+│                          │┃  may block    comments (author_id)  NO ACTION                        ┃
+│                          │┃  may block    employees (user_id)  NO ACTION                         ┃
+│                          │┃  may block    events (actor_id)  NO ACTION                           ┃
+│                          │┃  may block    messages (recipient_id)  NO ACTION                     ┃
+│                          │┃  may block    messages (sender_id)  NO ACTION                        ┃
+│                          │┃  may block    orders (buyer_id)  NO ACTION                           ┃
+│                          │┃  may block    products (created_by_id)  NO ACTION                    ┃
+│                          │┃  may block    products (updated_by_id)  NO ACTION                    ┃
+│                          │┃  may block    reviews (author_id)  NO ACTION                         ┃
+│                          │┃  may block    sellers (owner_id)  NO ACTION                          ┃
+│                          │┃                                                                      ┃
+│                          │┃Limits: this follows foreign key rules only. It counts no rows.       ┃
+│                          │┃Triggers, rules, deferred keys and keys that are not enforced can     ┃
+│                          │┃change the result.                                                    ┃
+│                          │┃Warning: SQLite applies foreign keys only when a connection runs      ┃
+│                          │┃PRAGMA foreign_keys = ON. It is off by default, so your app may not   ┃
+│◆N = hub table            │┃follow these rules.                                                   ┃
+└──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+ j/k scroll  t list  / filter  esc clear filter  esc close impact  [ hide list  space menu  ? help
