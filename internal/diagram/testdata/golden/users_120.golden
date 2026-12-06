@@ -1,0 +1,30 @@
+
+ ┌─ teams ┐                  ┌─ users ───────────────────────┐        ┌─ children 18 ─────────────────────────────┐
+ │ PK id  │─○┼─NO ACTION─┬┬○┼│ PK id              INTEGER    │─┬─┼───<│ addresses      user_id          CASCADE   │
+ └────────┘              ││  │    email           TEXT    U  │ ├─┼───<│ api_keys       user_id          CASCADE   │
+                         ││  │    display_name    TEXT       │ ├─○┼─○<│ carts          user_id ?        CASCADE   │
+                         │└○<│ FK primary_team_id bigint   ? │ ├─┼───<│ team_members   user_id          CASCADE   │
+                         └─○<│ FK invited_by_id   bigint   ? │ ├─○┼──┼│ user_profiles  user_id ?        CASCADE   │
+                             │    created_at      TEXT       │ ├─┼───<│ user_roles     user_id          CASCADE   │
+                             │    deleted_at      TEXT     ? │ ├─○┼─○<│ teams          lead_id ?        SET NULL  │
+                             └───────────────────────────────┘ ├─┼───<│ attachments    uploader_id      NO ACTION │
+                             ↺ self invited_by_id  SET NULL    ├─┼───<│ comments       author_id        NO ACTION │
+                                                               ├─┼───┼│ employees      user_id          NO ACTION │
+                                                               ├─○┼─○<│ events         actor_id ?       NO ACTION │
+                                                               ├─┼───<│ messages       recipient_id     NO ACTION │
+                                                               ├─┼───<│ messages       sender_id        NO ACTION │
+                                                               ├─┼───<│ orders         buyer_id         NO ACTION │
+                                                               ├─○┼─○<│ products       created_by_id ?  NO ACTION │
+                                                               ├─○┼─○<│ products       updated_by_id ?  NO ACTION │
+                                                               ├─┼───<│ reviews        author_id        NO ACTION │
+                                                               └─┼───<│ sellers        owner_id         NO ACTION │
+                                                                      └───────────────────────────────────────────┘
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,30 @@
+
+ +- users +                 #= employees ==============#                  +- refunds ---------+
+ | PK id  |-|-NO ACTION-++o|# PK id         INTEGER    #---o|-NO ACTION-o<| FK approved_by  ? |
+ +--------+             |+-|# FK user_id    bigint  U  #                  +-------------------+
+                        +-o<# FK manager_id bigint   ? #
+                            #    title      TEXT       #
+                            #==========================#
+                            self manager_id  NO ACTION
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

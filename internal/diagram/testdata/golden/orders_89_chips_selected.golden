@@ -1,0 +1,30 @@
+
+        [ users ]─┼──NO ACT────┐  ┌─ orders ──────────────────┐ ┌─┼──NO ACT──┼[ invoi… ]
+        [▶carts ]─○┼─NO ACT───┐│  │ PK id                     │─┼─○┼─NO ACT─○<[ messa… ]
+ [ addresses ×2 ]─○┼─NO ACT─┬┐│└─<│ FK buyer_id               │ ├─┼──CASC────<[ order… ]
+                            ││└──┼│ FK cart_id             U? │ └─┼──NO ACT──<[ shipm… ]
+                            │└───<│ FK billing_address_id     │
+                            └───○<│ FK shipping_address_id  ? │
+                                  │    status                 │
+                                  │    placed_at            ? │
+                                  └───────────────────────────┘
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

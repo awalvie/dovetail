@@ -1,0 +1,30 @@
+
+ +- use~ +                #= orders ===================#               +- invoices -----+
+ | PK id |-|--NO ACT---+  # PK id           INTEGER    #-+-|--NO ACT--|| FK order_id U  |
+ +-------+             +-<# FK buyer_id     bigint     # |             +----------------+
+                       +-|# FK cart_id      bigint  U? # |
+ +- car~ +           +-+-<# FK billing_add~ bigint     # |             +- messages -----+
+ | PK id |-o|-NO ACT-+++o<# FK shipping_ad~ bigint   ? # +-o|-NO ACT-o<| FK order_id  ? |
+ +-------+           ||   #    status       TEXT       # |             +----------------+
+                     ||   #    placed_at    TEXT     ? # |
+ +- add~ +           ||   #============================# |             +- order_items --+
+ | PK id |-o|-NO ACT-++                                  +-|--CASC----<| PK FK order_id |
+ +-------+                                               |             +----------------+
+                                                         |
+                                                         |             +- shipments ----+
+                                                         +-|--NO ACT--<| FK order_id    |
+                                                                       +----------------+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

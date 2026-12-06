@@ -1,0 +1,30 @@
+
+ ┌─ users ───────┐                   ┌─ orders ──────────────────────────┐                  ┌─ invoices ─────┐
+ │ PK id         │─┼──NO ACTION───┐  │ PK id                  INTEGER    │─┬─┼──NO ACTION──┼│ FK order_id U  │
+ └───────────────┘                └─<│ FK buyer_id            bigint     │ │                └────────────────┘
+                                  ┌─┼│ FK cart_id             bigint  U? │ │
+ ┌─ carts ───────┐              ┌─┼─<│ FK billing_address_id  bigint     │ │                ┌─ messages ─────┐
+ │ PK id         │─○┼─NO ACTION─┼┬┴○<│ FK shipping_address_id bigint   ? │ ├─○┼─NO ACTION─○<│ FK order_id  ? │
+ └───────────────┘              ││   │    status              TEXT       │ │                └────────────────┘
+                                ││   │    placed_at           TEXT     ? │ │
+ ┌─ addresses ×2 ┐              ││   └───────────────────────────────────┘ │                ┌─ order_items ──┐
+ │ PK id         │─○┼─NO ACTION─┴┘                                         ├─┼──CASCADE────<│ PK FK order_id │
+ └───────────────┘                                                         │                └────────────────┘
+                                                                           │
+                                                                           │                ┌─ shipments ────┐
+                                                                           └─┼──NO ACTION──<│ FK order_id    │
+                                                                                            └────────────────┘
+
+
+
+
+
+
+
+
+
+
+
+
+
+
