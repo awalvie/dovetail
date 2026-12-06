@@ -61,7 +61,10 @@ Name a table in a schema as `schema.table`. PostgreSQL 14 or later is needed.
 | `[` | Show or hide the list |
 | `<space>` | Command menu |
 | `?` | Help |
+| `Tab` | Switch between the table view and the canvas |
 | `q` | Quit |
+
+In the canvas, `h` `j` `k` `l` move focus to the nearest table in that direction, `/` jumps to a table by name (`Enter` keeps, `Esc` cancels) and `Enter` opens the table view on the focused table. The canvas shows every table in layers, parents above children, with the name and row estimate. Only the focused table has edges, with `┼` at the parent end and `▼` at the child end (`+` and `v` in ASCII). The view pans to keep the focused table on screen.
 
 The list hides below 100 columns. Below 80x24 dovetail says the terminal is too small. It uses the 16 ANSI colours. With `NO_COLOR` it uses ASCII marks.
 

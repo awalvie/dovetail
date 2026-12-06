@@ -21,7 +21,7 @@
           version = "0.1.0";
           src = ./.;
           subPackages = [ "cmd/dovetail" ];
-          vendorHash = "sha256-xX1mOg+5mZZtMUawO5QbHoRddB+IIrx96oQnl7WfG7E=";
+          vendorHash = "sha256-b+qXhAOwVWOLyBsFcX3rNYJtcg0eOfkDUcQa1urtcGw=";
           env.CGO_ENABLED = 0;
           ldflags = [
             "-s"
