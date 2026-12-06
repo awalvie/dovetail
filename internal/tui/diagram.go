@@ -8,15 +8,16 @@ import (
 )
 
 // diagramLines draws the table view diagram of t, w cells wide. It
-// returns every line; the pane shows a window of them.
-func (m *Model) diagramLines(t *schema.Table, w, h int) []string {
+// returns every line, and the line of the selected neighbour or -1;
+// the pane shows a window of the lines.
+func (m *Model) diagramLines(t *schema.Table, w, h int) ([]string, int) {
 	unicode := m.g.hub == "◆"
-	g := diagram.Layout(m.s, t, w, h, diagram.Options{Unicode: unicode})
+	g, row := diagram.Layout(m.s, t, m.sel, w, h, diagram.Options{Unicode: unicode})
 	cs := glyph.ASCII
 	if unicode {
 		cs = glyph.Unicode
 	}
-	return g.Render(cs, m.paintCell)
+	return g.Render(cs, m.paintCell), row
 }
 
 // paintCell maps a diagram style to a terminal style.
@@ -30,6 +31,135 @@ func (m *Model) paintCell(s glyph.Style, text string) string {
 		return m.st.do(lipgloss.NewStyle().Foreground(lipgloss.ANSIColor(1)), text)
 	case diagram.SetNull:
 		return m.st.do(m.st.hub, text)
+	case diagram.Select:
+		return m.st.do(m.st.hub.Bold(true), text)
 	}
 	return text
+}
+
+// diagramFocused reports whether h/j/k/l select neighbours: the diagram
+// is in the right pane and the right pane has the keys.
+func (m *Model) diagramFocused() bool {
+	return m.focus == paneDetail && m.mode == modeDiagram && m.focused() != nil
+}
+
+// resetNav drops the selection and the breadcrumb. Moving in the table
+// list starts a new path.
+func (m *Model) resetNav() {
+	m.sel, m.trail = diagram.Selection{}, nil
+}
+
+// selectKey moves the selection with h, j, k or l.
+func (m *Model) selectKey(k string) {
+	t := m.focused()
+	ps, cs := diagram.Items(m.s, t)
+	side := func(s diagram.Side) []diagram.Item {
+		if s == diagram.Parents {
+			return ps
+		}
+		return cs
+	}
+	switch k {
+	case "h", "left":
+		switch {
+		case m.sel.Side == diagram.Children:
+			m.sel = diagram.Selection{}
+		case m.sel.Side == diagram.NoSide && len(ps) > 0:
+			m.sel = diagram.Selection{Side: diagram.Parents}
+		}
+	case "l", "right":
+		switch {
+		case m.sel.Side == diagram.Parents:
+			m.sel = diagram.Selection{}
+		case m.sel.Side == diagram.NoSide && len(cs) > 0:
+			m.sel = diagram.Selection{Side: diagram.Children}
+		}
+	case "j", "down", "k", "up":
+		if m.sel.Side == diagram.NoSide {
+			if k == "j" || k == "down" {
+				m.step(1)
+			} else {
+				m.step(-1)
+			}
+			return
+		}
+		d := 1
+		if k == "k" || k == "up" {
+			d = -1
+		}
+		m.sel.Index = max(min(m.sel.Index+d, len(side(m.sel.Side))-1), 0)
+	}
+	m.showSelection(t)
+}
+
+// showSelection scrolls the diagram so that the selected neighbour shows.
+func (m *Model) showSelection(t *schema.Table) {
+	if m.sel.Side == diagram.NoSide {
+		return
+	}
+	h := m.bodyHeight() - 2
+	_, row := m.diagramLines(t, m.paneWidth(), h)
+	switch {
+	case row < 0:
+	case row < m.scroll+1:
+		m.scroll = max(row-1, 0)
+	case row >= m.scroll+h-1:
+		m.scroll = row - h + 2
+	}
+	m.clampScroll()
+}
+
+// enter centres the diagram on the selected neighbour.
+func (m *Model) enter() {
+	t := m.focused()
+	if t == nil || m.sel.Side == diagram.NoSide {
+		return
+	}
+	ps, cs := diagram.Items(m.s, t)
+	items := ps
+	if m.sel.Side == diagram.Children {
+		items = cs
+	}
+	if m.sel.Index >= len(items) {
+		return
+	}
+	if m.goTo(items[m.sel.Index].Table.ID) {
+		m.trail = append(m.trail, t.ID)
+	}
+}
+
+// goBack goes to the table before the last Enter.
+func (m *Model) goBack() {
+	if len(m.trail) == 0 {
+		return
+	}
+	id := m.trail[len(m.trail)-1]
+	if m.goTo(id) {
+		m.trail = m.trail[:len(m.trail)-1]
+	}
+}
+
+// goTo puts the cursor of the table list on a table. It clears the
+// filter when that hides the table. It reports whether the table is
+// listed.
+func (m *Model) goTo(id schema.TableID) bool {
+	find := func() int {
+		for i, r := range m.visibleRows() {
+			if r.selectable() && r.e.t.ID == id {
+				return i
+			}
+		}
+		return -1
+	}
+	i := find()
+	if i < 0 && m.filter != "" {
+		m.setFilter("")
+		i = find()
+	}
+	if i < 0 {
+		return false
+	}
+	m.cursor, m.scroll, m.sel = i, 0, diagram.Selection{}
+	m.fitList()
+	return true
 }

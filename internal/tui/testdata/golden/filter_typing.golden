@@ -1,13 +1,13 @@
  dovetail  ·  test.db                                                                                                   
 ┏━ Tables 2/36 ━━━━━━━━━━━━┓┌─ order_items  ·  table  ·  2 parents  ·  1 child ────────────────────────────────────────┐
 ┃/ ord                     ┃│                                                                                          │
-┃                          ┃│ ┌─ orders ─────┐               ┌─ order_items ──────────────┐             ┌─ shipment… ┐ │
-┃▶ order_items            ?┃│ │ PK id        │◄─CASCADE──────│ PK FK order_id bigint      │◄──NO ACTION─│ PK FK …    │ │
-┃  orders                 ?┃│ └──────────────┘               │ PK    line_no  smallint    │             │ PK FK …    │ │
-┃                          ┃│                             ┌──│ FK    variant… bigint      │             └────────────┘ │
-┃                          ┃│ ┌─ product_va… ┐            │  │       quantity INTEGER     │                            │
-┃                          ┃│ │ PK id        │◄─NO ACTION─┘  │       price_c… INTEGER     │                            │
-┃                          ┃│ └──────────────┘               └────────────────────────────┘                            │
+┃                          ┃│ ┌─ orders ────┐            ┌─ order_items ──────────────┐             ┌─ shipment_ite… ┐ │
+┃▶ order_items            ?┃│ │ PK id       │─┼─CASC────<│ PK FK order_id    bigint   │───┼─NO ACT─<│ PK FK order_id │ │
+┃  orders                 ?┃│ └─────────────┘            │ PK    line_no     smallint │             │ PK FK line_no  │ │
+┃                          ┃│                          ┌<│ FK    variant_id  bigint   │             └────────────────┘ │
+┃                          ┃│ ┌─ product_v… ┐          │ │       quantity    INTEGER  │                                │
+┃                          ┃│ │ PK id       │─┼─NO ACT─┘ │       price_cents INTEGER  │                                │
+┃                          ┃│ └─────────────┘            └────────────────────────────┘                                │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │

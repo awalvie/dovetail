@@ -21,4 +21,4 @@
 ┃                          ┃│  id       comments (author_id)       NO ACTION  ?                    │
 ┃◆N = hub table            ┃│  id       employees (user_id)        NO ACTION  ?     one-to-one     │
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────┘
- j/k move  d detail  / filter  esc clear filter  x impact  c diagram  [ hide list  space menu
+ j/k move  d detail  / filter  esc clear  x impact  c diagram  [ hide list  space menu  ? help

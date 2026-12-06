@@ -28,7 +28,7 @@ func (m *Model) rightPane(w, h int) (string, []string) {
 
 // title2 is the title of the right pane: the table, then a note.
 func (m *Model) title2(t *schema.Table, note string) string {
-	s := render.Label(m.s, t) + "  " + m.g.hubSep() + "  " + t.Kind.String()
+	s := m.crumb(t) + "  " + m.g.hubSep() + "  " + t.Kind.String()
 	if t.Kind == schema.KindTable || t.Kind == schema.KindPartitioned {
 		s += "  " + m.g.hubSep() + "  " + count(m.parents(t), "parent") + "  " + m.g.hubSep() + "  " + count(len(m.s.Incoming(t.ID)), "child")
 	}
@@ -36,6 +36,28 @@ func (m *Model) title2(t *schema.Table, note string) string {
 		s += "  " + m.g.hubSep() + "  " + note
 	}
 	return s
+}
+
+// crumb is the path that Enter followed, ending at t. A long path keeps
+// its last tables.
+func (m *Model) crumb(t *schema.Table) string {
+	const keep = 5
+	sep := " → "
+	if m.g.hub != "◆" {
+		sep = " -> "
+	}
+	ids := append(append([]schema.TableID(nil), m.trail...), t.ID)
+	var out []string
+	if len(ids) > keep {
+		out = append(out, m.g.ellipsis)
+		ids = ids[len(ids)-keep:]
+	}
+	for _, id := range ids {
+		if x := m.s.Tables[id]; x != nil {
+			out = append(out, render.Label(m.s, x))
+		}
+	}
+	return strings.Join(out, sep)
 }
 
 func (m *Model) parents(t *schema.Table) int {

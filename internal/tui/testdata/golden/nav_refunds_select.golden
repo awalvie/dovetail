@@ -1,0 +1,40 @@
+ dovetail  ·  test.db                                                                                                   
+┌─ Tables 1/36 ────────────┐┏━ refunds  ·  table  ·  2 parents  ·  0 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+│/ refunds                 │┃                                                                                          ┃
+│                          │┃ ┏━ payments ━┓                 ┌─ refunds ──────────────────┐                            ┃
+│▶ refunds                ?│┃ ┃ PK id      ┃─┼──NO ACTION─┐  │ PK id           INTEGER    │                            ┃
+│                          │┃ ┗━━━━━━━━━━━━┛              └─<│ FK payment_id   bigint     │                            ┃
+│                          │┃                             ┌○<│ FK approved_by  bigint   ? │                            ┃
+│                          │┃ ┌─ employees ┐              │  │    amount_cents INTEGER    │                            ┃
+│                          │┃ │ PK id      │─○┼─NO ACTION─┘  │    reason       TEXT     ? │                            ┃
+│                          │┃ └────────────┘                 └────────────────────────────┘                            ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│◆N = hub table            │┃                                                                                          ┃
+└──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+ h/j/k/l select  enter go to  t tables  / filter  esc clear  x impact  c detail  [ hide list  space menu  ? help  q quit

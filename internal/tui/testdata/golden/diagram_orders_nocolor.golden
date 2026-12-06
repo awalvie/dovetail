@@ -1,20 +1,20 @@
  dovetail  -  test.db                                                                                                   
 #= Tables 1/36 ============#+- orders  -  table  -  4 parents  -  4 children ------------------------------------------+
 #/ orders                  #|                                                                                          |
-#                          #| +- users ----+                 #= orders ===============#             +- invoices -----+ |
-#> orders                 ?#| | PK id      |<-NO ACTION----+ # PK id       INTEGER    #<+-NO ACTION-| FK order_id U  | |
-#                          #| +------------+               +-# FK buyer_id bigint     # |           +----------------+ |
-#                          #|                             +--# FK cart_id  bigint  U? # |                              |
-#                          #| +- carts ----+            +-+--# FK billing~ bigint     # |           +- messages -----+ |
-#                          #| | PK id      |<-NO ACTION-+++--# FK shippin~ bigint   ? # +-NO ACTION-| FK order_id  ? | |
-#                          #| +------------+            ||   #    status   TEXT       # |           +----------------+ |
-#                          #|                           ||   #    placed_~ TEXT     ? # |                              |
-#                          #| +- addresses +            ||   #========================# |           +- order_items --+ |
-#                          #| | PK id      |<-NO ACTION-++                              +-CASCADE---| PK FK orde~    | |
-#                          #| +------------+                                            |           +----------------+ |
-#                          #|   x2                                                      |                              |
-#                          #|                                                           |           +- shipments ----+ |
-#                          #|                                                           +-NO ACTION-| FK order_id    | |
+#                          #| +- use~ +                #= orders ===================#               +- invoices -----+ |
+#> orders                 ?#| | PK id |-|--NO ACT---+  # PK id           INTEGER    #-+-|--NO ACT--|| FK order_id U  | |
+#                          #| +-------+             +-<# FK buyer_id     bigint     # |             +----------------+ |
+#                          #|                       +-|# FK cart_id      bigint  U? # |                                |
+#                          #| +- car~ +           +-+-<# FK billing_add~ bigint     # |             +- messages -----+ |
+#                          #| | PK id |-o|-NO ACT-+++o<# FK shipping_ad~ bigint   ? # +-o|-NO ACT-o<| FK order_id  ? | |
+#                          #| +-------+           ||   #    status       TEXT       # |             +----------------+ |
+#                          #|                     ||   #    placed_at    TEXT     ? # |                                |
+#                          #| +- add~ +           ||   #============================# |             +- order_items --+ |
+#                          #| | PK id |-o|-NO ACT-++                                  +-|--CASC----<| PK FK order_id | |
+#                          #| +-------+                                               |             +----------------+ |
+#                          #|                                                         |                                |
+#                          #|                                                         |             +- shipments ----+ |
+#                          #|                                                         +-|--NO ACT--<| FK order_id    | |
 #                          #|                                                                       +----------------+ |
 #                          #|                                                                                          |
 #                          #|                                                                                          |
@@ -37,4 +37,4 @@
 #                          #|                                                                                          |
 #*N = hub table            #|                                                                                          |
 #==========================#+------------------------------------------------------------------------------------------+
- j/k move  d detail  / filter  esc clear filter  x impact  c detail  [ hide list  space menu  ? help  q quit
+ j/k move  d diagram  / filter  esc clear  x impact  c detail  [ hide list  space menu  ? help  q quit

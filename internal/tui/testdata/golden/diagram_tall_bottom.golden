@@ -1,24 +1,24 @@
  dovetail  ·  test.db                                                                               
 ┌─ Tables 1 ───────────────┐┏━ tall  ·  table  ·  0 parents  ·  0 children  ·  25-44/44 ━━━━━━━━━━━┓
-│/ filter                  │┃ │ col_22 int    │                                                    ┃
-│                          │┃ │ col_23 int    │                                                    ┃
-│▾ isolated                │┃ │ col_24 int    │                                                    ┃
-│▶ tall                   ?│┃ │ col_25 int    │                                                    ┃
-│                          │┃ │ col_26 int    │                                                    ┃
-│                          │┃ │ col_27 int    │                                                    ┃
-│                          │┃ │ col_28 int    │                                                    ┃
-│                          │┃ │ col_29 int    │                                                    ┃
-│                          │┃ │ col_30 int    │                                                    ┃
-│                          │┃ │ col_31 int    │                                                    ┃
-│                          │┃ │ col_32 int    │                                                    ┃
-│                          │┃ │ col_33 int    │                                                    ┃
-│                          │┃ │ col_34 int    │                                                    ┃
-│                          │┃ │ col_35 int    │                                                    ┃
-│                          │┃ │ col_36 int    │                                                    ┃
-│                          │┃ │ col_37 int    │                                                    ┃
-│                          │┃ │ col_38 int    │                                                    ┃
-│                          │┃ │ col_39 int    │                                                    ┃
-│                          │┃ └───────────────┘                                                    ┃
+│/ filter                  │┃ │ col_22 │                                                           ┃
+│                          │┃ │ col_23 │                                                           ┃
+│▾ isolated                │┃ │ col_24 │                                                           ┃
+│▶ tall                   ?│┃ │ col_25 │                                                           ┃
+│                          │┃ │ col_26 │                                                           ┃
+│                          │┃ │ col_27 │                                                           ┃
+│                          │┃ │ col_28 │                                                           ┃
+│                          │┃ │ col_29 │                                                           ┃
+│                          │┃ │ col_30 │                                                           ┃
+│                          │┃ │ col_31 │                                                           ┃
+│                          │┃ │ col_32 │                                                           ┃
+│                          │┃ │ col_33 │                                                           ┃
+│                          │┃ │ col_34 │                                                           ┃
+│                          │┃ │ col_35 │                                                           ┃
+│                          │┃ │ col_36 │                                                           ┃
+│                          │┃ │ col_37 │                                                           ┃
+│                          │┃ │ col_38 │                                                           ┃
+│                          │┃ │ col_39 │                                                           ┃
+│                          │┃ └────────┘                                                           ┃
 │No foreign keys.          │┃                                                                      ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- j/k scroll  t list  / filter  x impact  c detail  [ hide list  space menu  ? help  q quit
+ h/j/k/l select  t tables  / filter  x impact  c detail  [ hide list  space menu  ? help  q quit

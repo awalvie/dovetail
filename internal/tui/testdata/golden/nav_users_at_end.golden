@@ -1,0 +1,40 @@
+ dovetail  ·  test.db                                                                                                   
+┌─ Tables 36 ──────────────┐┏━ refunds → payments → invoices → orders → users  ·  table  ·  2 parents  ·  19 children ━┓
+│/ filter                  │┃                                                                                          ┃
+│                          │┃ ┌─ tea… ┐               ┌─ users ────────────────┐        ┌─ children 18 ──────────────┐ ┃
+│  addresses              ?│┃ │ PK id │─○┼─NO ACT─┬┬○┼│ PK id       INTEGER    │─┬─┼───<│ addr…  user_id   CASCADE   │ ┃
+│  api_keys               ?│┃ └───────┘           ││  │    email    TEXT    U  │ ├─┼───<│ api_…  user_id   CASCADE   │ ┃
+│  attachments            ?│┃                     ││  │    display… TEXT       │ ├─○┼─○<│ carts  user_id…  CASCADE   │ ┃
+│  cart_items             ?│┃                     │└○<│ FK primary… bigint   ? │ ├─┼───<│ team…  user_id   CASCADE   │ ┃
+│  carts                  ?│┃                     └─○<│ FK invited… bigint   ? │ ├─○┼──┼│ user…  user_id…  CASCADE   │ ┃
+│  categories             ?│┃                         │    created… TEXT       │ ├─┼───<│ user…  user_id   CASCADE   │ ┃
+│  comments               ?│┃                         │    deleted… TEXT     ? │ ├─○┼─○<│ teams  lead_id…  SET NULL  │ ┃
+│  employees              ?│┃                         └────────────────────────┘ ├─┼───<│ atta…  uploade…  NO ACTION │ ┃
+│  events                 ?│┃                         ↺ self invited_by_id  SET… ├─┼───<│ comm…  author_…  NO ACTION │ ┃
+│  invoices               ?│┃                                                    ├─┼───┼│ empl…  user_id   NO ACTION │ ┃
+│  messages               ?│┃                                                    ├─○┼─○<│ even…  actor_i…  NO ACTION │ ┃
+│  order_items            ?│┃                                                    ├─┼───<│ mess…  recipie…  NO ACTION │ ┃
+│  orders                 ?│┃                                                    ├─┼───<│ mess…  sender_…  NO ACTION │ ┃
+│  payments               ?│┃                                                    ├─┼───<│ orde…  buyer_id  NO ACTION │ ┃
+│  payouts                ?│┃                                                    ├─○┼─○<│ prod…  created…  NO ACTION │ ┃
+│  permissions            ?│┃                                                    ├─○┼─○<│ prod…  updated…  NO ACTION │ ┃
+│  product_tags           ?│┃                                                    ├─┼───<│ revi…  author_…  NO ACTION │ ┃
+│  product_variants       ?│┃                                                    └─┼───<│ sell…  owner_id  NO ACTION │ ┃
+│  products               ?│┃                                                           └────────────────────────────┘ ┃
+│  refunds                ?│┃                                                                                          ┃
+│  reviews                ?│┃                                                                                          ┃
+│  role_permissions       ?│┃                                                                                          ┃
+│  roles                  ?│┃                                                                                          ┃
+│  seller_revenue      view│┃                                                                                          ┃
+│  sellers                ?│┃                                                                                          ┃
+│  shipment_items         ?│┃                                                                                          ┃
+│  shipments              ?│┃                                                                                          ┃
+│  tags                   ?│┃                                                                                          ┃
+│  team_members           ?│┃                                                                                          ┃
+│  teams                  ?│┃                                                                                          ┃
+│  user_profiles          ?│┃                                                                                          ┃
+│  user_roles             ?│┃                                                                                          ┃
+│▶ users             ◆19 ~3│┃                                                                                          ┃
+│◆N = hub table            │┃                                                                                          ┃
+└──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+ h/j/k/l select  t tables  backspace back  / filter  x impact  c detail  [ hide list  space menu  ? help  q quit

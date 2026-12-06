@@ -1,13 +1,13 @@
  dovetail  ·  test.db                                                                                                   
 ┏━ Tables 36 ━━━━━━━━━━━━━━┓┌─ order_items  ·  table  ·  2 parents  ·  1 child ────────────────────────────────────────┐
 ┃/ filter                  ┃│                                                                                          │
-┃                          ┃│ ┌─ orders ─────┐               ┌─ order_items ──────────────┐             ┌─ shipment… ┐ │
-┃  addresses              ?┃│ │ PK id        │◄─CASCADE──────│ PK FK order_id bigint      │◄──NO ACTION─│ PK FK …    │ │
-┃  api_keys               ?┃│ └──────────────┘               │ PK    line_no  smallint    │             │ PK FK …    │ │
-┃  attachments            ?┃│                             ┌──│ FK    variant… bigint      │             └────────────┘ │
-┃  cart_items             ?┃│ ┌─ product_va… ┐            │  │       quantity INTEGER     │                            │
-┃  carts                  ?┃│ │ PK id        │◄─NO ACTION─┘  │       price_c… INTEGER     │                            │
-┃  categories             ?┃│ └──────────────┘               └────────────────────────────┘                            │
+┃                          ┃│ ┌─ orders ────┐            ┌─ order_items ──────────────┐             ┌─ shipment_ite… ┐ │
+┃  addresses              ?┃│ │ PK id       │─┼─CASC────<│ PK FK order_id    bigint   │───┼─NO ACT─<│ PK FK order_id │ │
+┃  api_keys               ?┃│ └─────────────┘            │ PK    line_no     smallint │             │ PK FK line_no  │ │
+┃  attachments            ?┃│                          ┌<│ FK    variant_id  bigint   │             └────────────────┘ │
+┃  cart_items             ?┃│ ┌─ product_v… ┐          │ │       quantity    INTEGER  │                                │
+┃  carts                  ?┃│ │ PK id       │─┼─NO ACT─┘ │       price_cents INTEGER  │                                │
+┃  categories             ?┃│ └─────────────┘            └────────────────────────────┘                                │
 ┃  comments               ?┃│                                                                                          │
 ┃  employees              ?┃│                                                                                          │
 ┃  events                 ?┃│                                                                                          │
@@ -37,4 +37,4 @@
 ┃  users             ◆19 ~3┃│                                                                                          │
 ┃◆N = hub table            ┃│                                                                                          │
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
- j/k move  d detail  / filter  x impact  c detail  [ hide list  space menu  ? help  q quit
+ j/k move  d diagram  / filter  x impact  c detail  [ hide list  space menu  ? help  q quit

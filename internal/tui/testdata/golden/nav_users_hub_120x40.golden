@@ -1,0 +1,40 @@
+ dovetail  ·  test.db                                                                                                   
+┌─ Tables 1/36 ────────────┐┏━ users  ·  table  ·  2 parents  ·  19 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+│/ users                   │┃                                                                                          ┃
+│                          │┃ ┌─ tea… ┐               ┌─ users ────────────────┐        ┌─ children 18 ──────────────┐ ┃
+│▶ users             ◆19 ~3│┃ │ PK id │─○┼─NO ACT─┬┬○┼│ PK id       INTEGER    │─┬─┼───<│ addr…  user_id   CASCADE   │ ┃
+│                          │┃ └───────┘           ││  │    email    TEXT    U  │ ├─┼───<│ api_…  user_id   CASCADE   │ ┃
+│                          │┃                     ││  │    display… TEXT       │ ├─○┼─○<│ carts  user_id…  CASCADE   │ ┃
+│                          │┃                     │└○<│ FK primary… bigint   ? │ ├─┼───<│ team…  user_id   CASCADE   │ ┃
+│                          │┃                     └─○<│ FK invited… bigint   ? │ ├─○┼──┼│ user…  user_id…  CASCADE   │ ┃
+│                          │┃                         │    created… TEXT       │ ├─┼───<│ user…  user_id   CASCADE   │ ┃
+│                          │┃                         │    deleted… TEXT     ? │ ├─○┼─○<│ teams  lead_id…  SET NULL  │ ┃
+│                          │┃                         └────────────────────────┘ ├─┼───<│ atta…  uploade…  NO ACTION │ ┃
+│                          │┃                         ↺ self invited_by_id  SET… ├─┼───<│ comm…  author_…  NO ACTION │ ┃
+│                          │┃                                                    ├─┼───┼│ empl…  user_id   NO ACTION │ ┃
+│                          │┃                                                    ├─○┼─○<│ even…  actor_i…  NO ACTION │ ┃
+│                          │┃                                                    ├─┼───<│ mess…  recipie…  NO ACTION │ ┃
+│                          │┃                                                    ├─┼───<│ mess…  sender_…  NO ACTION │ ┃
+│                          │┃                                                    ├─┼───<│ orde…  buyer_id  NO ACTION │ ┃
+│                          │┃                                                    ├─○┼─○<│ prod…  created…  NO ACTION │ ┃
+│                          │┃                                                    ├─○┼─○<│ prod…  updated…  NO ACTION │ ┃
+│                          │┃                                                    ├─┼───<│ revi…  author_…  NO ACTION │ ┃
+│                          │┃                                                    └─┼───<│ sell…  owner_id  NO ACTION │ ┃
+│                          │┃                                                           └────────────────────────────┘ ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│◆N = hub table            │┃                                                                                          ┃
+└──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+ h/j/k/l select  t tables  / filter  esc clear  x impact  c detail  [ hide list  space menu  ? help  q quit

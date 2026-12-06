@@ -5,6 +5,7 @@ import (
 	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/awalvie/dovetail/internal/diagram"
 	"github.com/awalvie/dovetail/internal/schema"
 	"github.com/charmbracelet/colorprofile"
 )
@@ -77,6 +78,9 @@ type Model struct {
 	listToggled bool // true when `[` flipped the default
 	overlay     overlay
 	menu        int
+
+	sel   diagram.Selection // the selected neighbour in the diagram
+	trail []schema.TableID  // the tables that Enter left, oldest first
 }
 
 // New builds the model for a schema. It draws nothing until it gets a
@@ -145,9 +149,21 @@ func (m Model) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 
 // run does the action of a key in the normal state.
 func (m Model) run(k string) (tea.Model, tea.Cmd) {
+	if m.diagramFocused() {
+		switch k {
+		case "h", "j", "k", "l", "left", "right", "up", "down":
+			m.selectKey(k)
+			return m, nil
+		case "enter":
+			m.enter()
+			return m, nil
+		}
+	}
 	switch k {
 	case "q":
 		return m, tea.Quit
+	case "backspace":
+		m.goBack()
 	case "?":
 		m.overlay = overlayHelp
 	case "space":
@@ -167,6 +183,7 @@ func (m Model) run(k string) (tea.Model, tea.Cmd) {
 			m.mode = modeDetail
 		}
 		m.scroll = 0
+		m.sel = diagram.Selection{}
 	case "[":
 		m.listToggled = !m.listToggled
 		if !m.listShown() {
@@ -280,7 +297,7 @@ type command struct {
 func commands() []command {
 	return []command{
 		{"Focus the table list", "t", func(m *Model) tea.Cmd { m.focusList(); return nil }},
-		{"Focus the detail pane", "d", func(m *Model) tea.Cmd { m.focus = paneDetail; return nil }},
+		{"Focus the diagram pane", "d", func(m *Model) tea.Cmd { m.focus = paneDetail; return nil }},
 		{"Swap detail mode and diagram", "c", func(m *Model) tea.Cmd { *m = m.runModel("c"); return nil }},
 		{"Show the delete impact", "x", func(m *Model) tea.Cmd { m.openImpact(); return nil }},
 		{"Filter the table list", "/", func(m *Model) tea.Cmd { *m = m.runModel("/"); return nil }},

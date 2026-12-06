@@ -6,6 +6,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/awalvie/dovetail/internal/diagram"
 	"github.com/awalvie/dovetail/internal/render"
 	"github.com/awalvie/dovetail/internal/schema"
 	"github.com/charmbracelet/x/ansi"
@@ -268,12 +269,16 @@ func (m *Model) over(body, box []string) []string {
 }
 
 func (m *Model) helpBox() []string {
-	k := func(key, what string) string { return m.fit(m.st.do(m.st.bold, key), 9) + what }
-	lines := []string{k("t / d", "focus the table list / the detail pane")}
+	k := func(key, what string) string { return m.fit(m.st.do(m.st.bold, key), 10) + what }
+	lines := []string{k("t / d", "focus the table list / the diagram")}
 	if m.focus == paneList {
 		lines = append(lines, "", m.st.do(m.st.bold, "Table list"),
 			k("j / k", "move down / up"), k("g / G", "first / last table"),
 			k("/", "filter by name"), k("esc", "clear the filter"))
+	} else if m.mode == modeDiagram {
+		lines = append(lines, "", m.st.do(m.st.bold, "Diagram"),
+			k("h/j/k/l", "select a neighbour"), k("enter", "go to the selected one"),
+			k("backspace", "go back"), k("g / G", "top / bottom"))
 	} else {
 		lines = append(lines, "", m.st.do(m.st.bold, "Detail pane"),
 			k("j / k", "scroll down / up"), k("g / G", "top / bottom"))
@@ -329,21 +334,36 @@ func (m *Model) footer() string {
 	default:
 		if m.focus == paneList {
 			hs = append(hs, hint{"j/k", "move"})
-			hs = append(hs, hint{"d", "detail"})
+			switch m.mode {
+			case modeDiagram:
+				hs = append(hs, hint{"d", "diagram"})
+			case modeDetail:
+				hs = append(hs, hint{"d", "detail"})
+			default:
+				hs = append(hs, hint{"d", "impact"})
+			}
 		} else {
-			if m.canScroll() {
+			if m.diagramFocused() {
+				hs = append(hs, hint{"h/j/k/l", "select"})
+				if m.sel.Side != diagram.NoSide {
+					hs = append(hs, hint{"enter", "go to"})
+				}
+			} else if m.canScroll() {
 				hs = append(hs, hint{"j/k", "scroll"})
 			}
 			if m.listShown() {
-				hs = append(hs, hint{"t", "list"})
+				hs = append(hs, hint{"t", "tables"})
 			}
+		}
+		if len(m.trail) > 0 {
+			hs = append(hs, hint{"backspace", "back"})
 		}
 		hs = append(hs, hint{"/", "filter"})
 		if m.filter != "" {
-			hs = append(hs, hint{"esc", "clear filter"})
+			hs = append(hs, hint{"esc", "clear"})
 		}
 		if m.mode == modeImpact {
-			hs = append(hs, hint{"esc", "close impact"})
+			hs = append(hs, hint{"esc", "close"})
 		} else {
 			hs = append(hs, hint{"x", "impact"})
 		}

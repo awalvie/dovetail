@@ -1,0 +1,30 @@
+ dovetail  ·  test.db                                                                    
+┌─ Tables 36 ──────────────┐┏━ orders → messages  ·  table  ·  3 parents  ·  0 childre…━┓
+│/ filter                  │┃                                                           ┃
+│                          │┃ [ users ×2 ]─┼──NO ACTION──┬┐  ┌─ messages ─────────┐     ┃
+│  addresses              ?│┃   [ orders ]─○┼─NO ACTION─┐││  │ PK id              │     ┃
+│  api_keys               ?│┃                           ││└─<│ FK sender_id       │     ┃
+│  attachments            ?│┃                           │└──<│ FK recipient_id    │     ┃
+│  cart_items             ?│┃                           └──○<│ FK order_id      ? │     ┃
+│  carts                  ?│┃                                │    body            │     ┃
+│  categories             ?│┃                                └────────────────────┘     ┃
+│  comments               ?│┃                                                           ┃
+│  employees              ?│┃                                                           ┃
+│  events                 ?│┃                                                           ┃
+│  invoices               ?│┃                                                           ┃
+│▶ messages               ?│┃                                                           ┃
+│  order_items            ?│┃                                                           ┃
+│  orders                 ?│┃                                                           ┃
+│  payments               ?│┃                                                           ┃
+│  payouts                ?│┃                                                           ┃
+│  permissions            ?│┃                                                           ┃
+│  product_tags           ?│┃                                                           ┃
+│  product_variants       ?│┃                                                           ┃
+│  products               ?│┃                                                           ┃
+│  refunds                ?│┃                                                           ┃
+│  reviews                ?│┃                                                           ┃
+│  role_permissions       ?│┃                                                           ┃
+│  roles                  ?│┃                                                           ┃
+│◆N = hub table            │┃                                                           ┃
+└──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+ h/j/k/l select  t tables  backspace back  / filter  x impact  c detail  [ hide list

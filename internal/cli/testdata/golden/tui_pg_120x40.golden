@@ -1,15 +1,15 @@
  dovetail  ·  db                                                                                                        
 ┏━ Tables 48 ━━━━━━━━━━━━━━┓┌─ addresses  ·  table  ·  1 parent  ·  2 children ────────────────────────────────────────┐
 ┃/ filter                  ┃│                                                                                          │
-┃                          ┃│ ┌─ users ──┐            ┌─ addresses ─────────────────┐             ┌─ orders ─────────┐ │
-┃▾ public                  ┃│ │ PK id    │◄─CASCADE─┐ │ PK id       bigint          │◄┬─NO ACTION─│ FK billing_a…    │ │
-┃▶ addresses              ?┃│ └──────────┘          └─│ FK user_id  bigint          │ └─NO ACTION─│ FK shipping_…  ? │ │
-┃  api_keys               ?┃│                         │    line1    text            │             └──────────────────┘ │
-┃  attachments            ?┃│                         │    line2    text          ? │               ×2                 │
-┃  cart_items             ?┃│                         │    postal_… text            │                                  │
-┃  carts                  ?┃│                         │    city     text            │                                  │
-┃  categories             ?┃│                         │    country  character(2)    │                                  │
-┃  comments               ?┃│                         └─────────────────────────────┘                                  │
+┃                          ┃│ ┌─ use… ┐          ┌─ addresses ─────────────────┐               ┌─ orders ×2 ─────────┐ │
+┃▾ public                  ┃│ │ PK id │─┼─CASC─┐ │ PK id       bigint          │─┬─┼──NO ACT──<│ FK billing_addr…    │ │
+┃▶ addresses              ?┃│ └───────┘        └<│ FK user_id  bigint          │ └─○┼─NO ACT─○<│ FK shipping_add…  ? │ │
+┃  api_keys               ?┃│                    │    line1    text            │               └─────────────────────┘ │
+┃  attachments            ?┃│                    │    line2    text          ? │                                       │
+┃  cart_items             ?┃│                    │    postal_… text            │                                       │
+┃  carts                  ?┃│                    │    city     text            │                                       │
+┃  categories             ?┃│                    │    country  character(2)    │                                       │
+┃  comments               ?┃│                    └─────────────────────────────┘                                       │
 ┃  employees              ?┃│                                                                                          │
 ┃  messages               ?┃│                                                                                          │
 ┃  order_items            ?┃│                                                                                          │
@@ -37,4 +37,4 @@
 ┃  tickets                ?┃│                                                                                          │
 ┃◆N = hub table            ┃│                                                                                          │
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
- j/k move  d detail  / filter  x impact  c detail  [ hide list  space menu  ? help  q quit
+ j/k move  d diagram  / filter  x impact  c detail  [ hide list  space menu  ? help  q quit

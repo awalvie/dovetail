@@ -37,4 +37,4 @@
 ┃                          ┃│  id       products (created_by_id)   NO ACTION  ?                                        │
 ┃◆N = hub table            ┃│  id       products (updated_by_id)   NO ACTION  ?                                        │
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
- j/k move  d detail  / filter  esc clear filter  x impact  c diagram  [ hide list  space menu  ? help  q quit
+ j/k move  d detail  / filter  esc clear  x impact  c diagram  [ hide list  space menu  ? help  q quit

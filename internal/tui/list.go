@@ -126,6 +126,7 @@ func (m *Model) focused() *schema.Table {
 // when that table is still listed.
 func (m *Model) settle(keep schema.TableID) {
 	rows := m.visibleRows()
+	was := m.focused()
 	m.cursor = -1
 	for i, r := range rows {
 		if r.selectable() && r.e.t.ID == keep {
@@ -142,6 +143,9 @@ func (m *Model) settle(keep schema.TableID) {
 		}
 	}
 	m.scroll = 0
+	if now := m.focused(); (was == nil) != (now == nil) || (was != nil && was.ID != now.ID) {
+		m.resetNav()
+	}
 	m.fitList()
 }
 
@@ -163,11 +167,13 @@ func (m *Model) moveCursor(n int) {
 		m.cursor = i
 	}
 	m.scroll = 0
+	m.resetNav()
 	m.fitList()
 }
 
 // cursorEdge moves the cursor to the first or last table row.
 func (m *Model) cursorEdge(last bool) {
+	m.resetNav()
 	if last {
 		m.cursor = len(m.visibleRows())
 		m.moveCursor(-1)
