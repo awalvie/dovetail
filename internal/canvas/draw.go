@@ -1,0 +1,276 @@
+package canvas
+
+import (
+	"container/heap"
+
+	"github.com/awalvie/dovetail/internal/diagram"
+	"github.com/awalvie/dovetail/internal/glyph"
+	"github.com/awalvie/dovetail/internal/schema"
+)
+
+// Draw draws the whole map on a grid. Only the focused table gets
+// edges. A table that is not a neighbour of the focused table is dim.
+func (m *Map) Draw(focus schema.TableID, unicode bool) *glyph.Grid {
+	g := glyph.New(m.W, m.H)
+	edges := m.edgesOf(focus)
+	near := map[schema.TableID]bool{focus: true}
+	for _, e := range edges {
+		near[e.parent], near[e.child] = true, true
+	}
+	obstacle := make([]bool, m.W*m.H)
+	for _, b := range m.Boxes {
+		st := diagram.Dim
+		switch {
+		case b.ID == focus:
+			st = diagram.Focus
+		case near[b.ID]:
+			st = 0
+		}
+		drawBox(g, b, b.ID == focus, unicode, st)
+		for y := b.Y; y < b.Y+b.H; y++ {
+			for x := b.X; x < b.X+b.W; x++ {
+				obstacle[y*m.W+x] = true
+			}
+		}
+	}
+	r := &router{w: m.W, h: m.H, obstacle: obstacle, used: make([]glyph.Dir, m.W*m.H)}
+	manyMark, oneMark := "▼", "┼"
+	if !unicode {
+		manyMark, oneMark = "v", "+"
+	}
+	for _, e := range edges {
+		pb, _ := m.Box(e.parent)
+		cb, _ := m.Box(e.child)
+		if e.parent == e.child {
+			loop(g, pb, unicode)
+			continue
+		}
+		path := r.route(pb, cb)
+		if path == nil {
+			continue
+		}
+		g.Line(diagram.Focus, corners(path)...)
+		g.Put(path[0].X, path[0].Y, oneMark, diagram.Focus)
+		end := manyMark
+		if e.one {
+			end = oneMark
+		}
+		last := path[len(path)-1]
+		g.Put(last.X, last.Y, end, diagram.Focus)
+	}
+	return g
+}
+
+// loop draws a self reference as a short hook on the right of the box.
+func loop(g *glyph.Grid, b Box, unicode bool) {
+	x, y := b.X+b.W, b.Y+1
+	many, one := "◀", "┼"
+	if !unicode {
+		many, one = "<", "+"
+	}
+	g.Line(diagram.Focus, glyph.Point{X: x, Y: y}, glyph.Point{X: x + 2, Y: y},
+		glyph.Point{X: x + 2, Y: y + 1}, glyph.Point{X: x, Y: y + 1})
+	g.Put(x, y, one, diagram.Focus)
+	g.Put(x, y+1, many, diagram.Focus)
+}
+
+func drawBox(g *glyph.Grid, b Box, focus, unicode bool, st glyph.Style) {
+	tl, tr, bl, br, h, v := "┌", "┐", "└", "┘", "─", "│"
+	switch {
+	case focus && unicode:
+		tl, tr, bl, br, h, v = "┏", "┓", "┗", "┛", "━", "┃"
+	case focus:
+		tl, tr, bl, br, h, v = "#", "#", "#", "#", "=", "#"
+	case !unicode:
+		tl, tr, bl, br, h, v = "+", "+", "+", "+", "-", "|"
+	}
+	for x := 1; x < b.W-1; x++ {
+		g.Put(b.X+x, b.Y, h, st)
+		g.Put(b.X+x, b.Y+b.H-1, h, st)
+	}
+	g.Put(b.X, b.Y, tl, st)
+	g.Put(b.X+b.W-1, b.Y, tr, st)
+	g.Put(b.X, b.Y+b.H-1, bl, st)
+	g.Put(b.X+b.W-1, b.Y+b.H-1, br, st)
+	for y := 1; y < b.H-1; y++ {
+		g.Put(b.X, b.Y+y, v, st)
+		g.Put(b.X+b.W-1, b.Y+y, v, st)
+	}
+	g.Put(b.X+2, b.Y+1, b.Name, st)
+	g.Put(b.X+2, b.Y+2, b.Rows, st)
+}
+
+// edge is one foreign key of the focused table, drawn from the parent
+// down to the child.
+type edge struct {
+	parent, child schema.TableID
+	one           bool
+}
+
+// edgesOf lists the foreign keys that leave and enter a table.
+func (m *Map) edgesOf(id schema.TableID) []edge {
+	t, ok := m.s.Tables[id]
+	if !ok {
+		return nil
+	}
+	var out []edge
+	for _, fk := range t.ForeignKeys {
+		if _, ok := m.by[fk.Parent]; ok {
+			out = append(out, edge{fk.Parent, id, fk.OneToOne})
+		}
+	}
+	for _, in := range m.s.Incoming(id) {
+		if in.Child.ID == id {
+			continue // the loop is in the first list
+		}
+		if _, ok := m.by[in.Child.ID]; ok {
+			out = append(out, edge{id, in.Child.ID, in.Key.OneToOne})
+		}
+	}
+	return out
+}
+
+// corners reduces a path of cells to its end points and its turns.
+func corners(p []glyph.Point) []glyph.Point {
+	out := []glyph.Point{p[0]}
+	for i := 1; i < len(p)-1; i++ {
+		if p[i].X-p[i-1].X != p[i+1].X-p[i].X || p[i].Y-p[i-1].Y != p[i+1].Y-p[i].Y {
+			out = append(out, p[i])
+		}
+	}
+	return append(out, p[len(p)-1])
+}
+
+// router finds paths for edges on the cells between the boxes. An edge
+// may cross another edge at a right angle but never run along it, so
+// two edges never share a line.
+type router struct {
+	w, h     int
+	obstacle []bool
+	used     []glyph.Dir
+}
+
+var (
+	steps = [4]glyph.Dir{glyph.N, glyph.E, glyph.S, glyph.W}
+	dx    = [4]int{0, 1, 0, -1}
+	dy    = [4]int{-1, 0, 1, 0}
+)
+
+func opposite(d glyph.Dir) glyph.Dir {
+	switch d {
+	case glyph.N:
+		return glyph.S
+	case glyph.S:
+		return glyph.N
+	case glyph.E:
+		return glyph.W
+	}
+	return glyph.E
+}
+
+type item struct{ state, cost int }
+type queue []item
+
+func (q queue) Len() int            { return len(q) }
+func (q queue) Less(i, j int) bool  { return q[i].cost < q[j].cost || (q[i].cost == q[j].cost && q[i].state < q[j].state) }
+func (q queue) Swap(i, j int)       { q[i], q[j] = q[j], q[i] }
+func (q *queue) Push(x any)         { *q = append(*q, x.(item)) }
+func (q *queue) Pop() any           { o := *q; v := o[len(o)-1]; *q = o[:len(o)-1]; return v }
+func (r *router) free(x, y int) bool { return x >= 0 && y >= 0 && x < r.w && y < r.h && !r.obstacle[y*r.w+x] }
+
+// route finds a path from below the parent box to above the child box.
+// The first cell and the last cell are for the marks; the path leaves
+// the parent and enters the child straight down. It records the path.
+func (r *router) route(p, c Box) []glyph.Point {
+	const turn, cross = 4, 6
+	target := map[int]int{} // cell -> x of the end mark
+	for x := c.X + 1; x < c.X+c.W-1; x++ {
+		q, q2 := c.Y-1, c.Y-2
+		if r.free(x, q) && r.free(x, q2) && r.used[q*r.w+x] == 0 && r.used[q2*r.w+x] == 0 {
+			target[q2*r.w+x] = x
+		}
+	}
+	dist := map[int]int{}
+	prev := map[int]int{}
+	var pq queue
+	state := func(x, y, d int) int { return (y*r.w+x)*4 + d }
+	for x := p.X + 1; x < p.X+p.W-1; x++ {
+		a, a2 := p.Y+p.H, p.Y+p.H+1
+		if r.free(x, a) && r.free(x, a2) && r.used[a*r.w+x] == 0 && r.used[a2*r.w+x] == 0 {
+			s := state(x, a2, 2)
+			dist[s], prev[s] = 0, -1
+			heap.Push(&pq, item{s, 0})
+		}
+	}
+	end := -1
+	for pq.Len() > 0 {
+		it := heap.Pop(&pq).(item)
+		if it.cost > dist[it.state] {
+			continue
+		}
+		cell, d := it.state/4, it.state%4
+		x, y := cell%r.w, cell/r.w
+		if _, ok := target[cell]; ok {
+			end = it.state
+			break
+		}
+		for nd := 0; nd < 4; nd++ {
+			if nd == (d+2)%4 {
+				continue
+			}
+			here := r.used[cell]
+			if here != 0 && nd != d {
+				continue // on a crossing: go straight on
+			}
+			nx, ny := x+dx[nd], y+dy[nd]
+			if !r.free(nx, ny) {
+				continue
+			}
+			cost := 1
+			if nd != d {
+				cost += turn
+			}
+			if u := r.used[ny*r.w+nx]; u != 0 {
+				straightNS := u == glyph.N|glyph.S && (nd == 1 || nd == 3)
+				straightEW := u == glyph.E|glyph.W && (nd == 0 || nd == 2)
+				if !straightNS && !straightEW {
+					continue
+				}
+				cost += cross
+			}
+			s := state(nx, ny, nd)
+			if old, ok := dist[s]; !ok || it.cost+cost < old {
+				dist[s], prev[s] = it.cost+cost, it.state
+				heap.Push(&pq, item{s, it.cost + cost})
+			}
+		}
+	}
+	if end < 0 {
+		return nil
+	}
+	var rev []glyph.Point
+	for s := end; s >= 0; s = prev[s] {
+		cell := s / 4
+		rev = append(rev, glyph.Point{X: cell % r.w, Y: cell / r.w})
+	}
+	path := make([]glyph.Point, 0, len(rev)+2)
+	ex := target[end/4]
+	path = append(path, glyph.Point{X: rev[len(rev)-1].X, Y: p.Y + p.H})
+	for i := len(rev) - 1; i >= 0; i-- {
+		path = append(path, rev[i])
+	}
+	path = append(path, glyph.Point{X: ex, Y: c.Y - 1})
+	for i := 1; i < len(path); i++ {
+		a, b := path[i-1], path[i]
+		for k, d := range steps {
+			if b.X-a.X == dx[k] && b.Y-a.Y == dy[k] {
+				r.used[a.Y*r.w+a.X] |= d
+				r.used[b.Y*r.w+b.X] |= opposite(d)
+			}
+		}
+	}
+	for _, q := range []glyph.Point{path[0], path[len(path)-1]} {
+		r.used[q.Y*r.w+q.X] = glyph.N | glyph.E | glyph.S | glyph.W
+	}
+	return path
+}

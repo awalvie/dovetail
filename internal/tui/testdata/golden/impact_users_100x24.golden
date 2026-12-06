@@ -21,4 +21,4 @@
 │                          │┃  may block    messages (sender_id)  NO ACTION                        ┃
 │◆N = hub table            │┃  may block    orders (buyer_id)  NO ACTION                           ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- j/k scroll  t tables  / filter  esc clear  esc close  [ hide list  space menu  ? help  q quit
+ j/k scroll  t tables  / filter  esc clear  esc close  [ hide list  tab canvas  space menu  ? help

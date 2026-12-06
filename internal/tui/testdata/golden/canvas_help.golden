@@ -1,0 +1,40 @@
+ dovetail  ·  test.db                                                                                                   
+┏━ Canvas · 36 tables · addresses ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                ┌─────────┐                           ┃
+┃                                                                                │ users   │                           ┃
+┃                                                                                │ ~3 rows │                           ┃
+┃                                                                                └─────────┘                           ┃
+┃                                      ┏━ Keys ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓ ┼                                    ┃
+┃                                      ┃ tab       back to the table view       ┃ │                                    ┃
+┃                                      ┃                                        ┃ │                                    ┃
+┃                                      ┃ Canvas                                 ┃ │                                    ┃
+┃                                      ┃ h/j/k/l   focus the nearest table      ┃─┘                                    ┃
+┃                                      ┃ /         jump to a table by name      ┃                                      ┃
+┃─────────┐                            ┃ enter     open the table view          ┃                                      ┃
+┃achments │                            ┃ ┼         parent end of an edge        ┃                                      ┃
+┃s ?      │                            ┃ ▼         child end of an edge         ┃                                      ┃
+┃─────────┘                            ┃                                        ┃                                      ┃
+┃                                      ┃ Everywhere                             ┃                                      ┃
+┃                                      ┃ x         delete impact; esc closes it ┃                                      ┃
+┃                                      ┃ c         swap detail mode and diagram ┃                                      ┃
+┃                                      ┃ [         show or hide the table list  ┃──┐                                   ┃
+┃                                      ┃ tab       table view / canvas          ┃─┐│                                   ┃
+┃                                      ┃ space     command menu                 ┃ ▼▼                                   ┃
+┃                                      ┃ ?         this help                    ┃┌────────┐                            ┃
+┃                                      ┃ q         quit                         ┃│ orders │                            ┃
+┃                                      ┃                                        ┃│ rows ? │                            ┃
+┃                                      ┃ esc closes this help                   ┃└────────┘                            ┃
+┃                                      ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                           ┌──────────┃
+┃                                                                                                           │ messages ┃
+┃                                                                                                           │ rows ?   ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+ esc close

@@ -121,8 +121,10 @@ func (m *Model) screen() string {
 		return fmt.Sprintf("Terminal too small: dovetail needs %dx%d and this is %dx%d.",
 			minW, minH, m.w, m.h)
 	}
-	// A later ticket draws the canvas (Tab) here, in place of the body.
 	body := m.body()
+	if m.cv.on {
+		body = m.canvasBody()
+	}
 	switch m.overlay {
 	case overlayHelp:
 		body = m.over(body, m.helpBox())
@@ -131,6 +133,20 @@ func (m *Model) screen() string {
 	}
 	top := m.fit(m.st.do(m.st.bold, " dovetail")+m.st.do(m.st.dim, "  "+m.g.hubSep()+"  "+m.title), m.w)
 	return top + "\n" + strings.Join(body, "\n") + "\n" + m.footer()
+}
+
+func (g glyphs) hubMarkOne() string {
+	if g.hub == "◆" {
+		return "┼"
+	}
+	return "+"
+}
+
+func (g glyphs) hubMarkMany() string {
+	if g.hub == "◆" {
+		return "▼"
+	}
+	return "v"
 }
 
 func (g glyphs) hubSep() string {
@@ -271,7 +287,13 @@ func (m *Model) over(body, box []string) []string {
 func (m *Model) helpBox() []string {
 	k := func(key, what string) string { return m.fit(m.st.do(m.st.bold, key), 10) + what }
 	lines := []string{k("t / d", "focus the table list / the diagram")}
-	if m.focus == paneList {
+	if m.cv.on {
+		lines = []string{k("tab", "back to the table view")}
+		lines = append(lines, "", m.st.do(m.st.bold, "Canvas"),
+			k("h/j/k/l", "focus the nearest table"), k("/", "jump to a table by name"),
+			k("enter", "open the table view"),
+			k(m.g.hubMarkOne(), "parent end of an edge"), k(m.g.hubMarkMany(), "child end of an edge"))
+	} else if m.focus == paneList {
 		lines = append(lines, "", m.st.do(m.st.bold, "Table list"),
 			k("j / k", "move down / up"), k("g / G", "first / last table"),
 			k("/", "filter by name"), k("esc", "clear the filter"))
@@ -285,6 +307,7 @@ func (m *Model) helpBox() []string {
 	}
 	lines = append(lines, "", m.st.do(m.st.bold, "Everywhere"),
 		k("x", "delete impact; esc closes it"), k("c", "swap detail mode and diagram"), k("[", "show or hide the table list"),
+		k("tab", "table view / canvas"),
 		k("space", "command menu"), k("?", "this help"), k("q", "quit"), "",
 		m.st.do(m.st.dim, "esc closes this help"))
 	return m.popup("Keys", lines)
@@ -331,6 +354,11 @@ func (m *Model) footer() string {
 		hs = []hint{{"j/k", "move"}, {"enter", "run"}, {"esc", "close"}}
 	case m.filtering:
 		hs = []hint{{"type", "filter"}, {"up/down", "move"}, {"enter", "keep"}, {"esc", "clear"}}
+	case m.cv.jumping:
+		hs = []hint{{"type", "jump"}, {"enter", "keep"}, {"esc", "cancel"}}
+	case m.cv.on:
+		hs = []hint{{"h/j/k/l", "move"}, {"/", "jump"}, {"enter", "open"}, {"tab", "table view"},
+			{"space", "menu"}, {"?", "help"}, {"q", "quit"}}
 	default:
 		if m.focus == paneList {
 			hs = append(hs, hint{"j/k", "move"})
@@ -377,7 +405,7 @@ func (m *Model) footer() string {
 		} else {
 			hs = append(hs, hint{"[", "show list"})
 		}
-		hs = append(hs, hint{"space", "menu"}, hint{"?", "help"}, hint{"q", "quit"})
+		hs = append(hs, hint{"tab", "canvas"}, hint{"space", "menu"}, hint{"?", "help"}, hint{"q", "quit"})
 	}
 	out, used := " ", 1
 	for i, h := range hs {

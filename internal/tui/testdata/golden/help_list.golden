@@ -21,13 +21,13 @@
 ┃  product_tags           ?┃│       ┃ x         delete impact; esc closes it       ┃                                   │
 ┃  product_variants       ?┃│       ┃ c         swap detail mode and diagram       ┃                                   │
 ┃  products               ?┃│       ┃ [         show or hide the table list        ┃                                   │
-┃  refunds                ?┃│       ┃ space     command menu                       ┃                                   │
-┃  reviews                ?┃│       ┃ ?         this help                          ┃                                   │
-┃  role_permissions       ?┃│       ┃ q         quit                               ┃                                   │
-┃  roles                  ?┃│       ┃                                              ┃                                   │
-┃  seller_revenue      view┃│       ┃ esc closes this help                         ┃                                   │
-┃  sellers                ?┃│       ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛                                   │
-┃  shipment_items         ?┃│                                                                                          │
+┃  refunds                ?┃│       ┃ tab       table view / canvas                ┃                                   │
+┃  reviews                ?┃│       ┃ space     command menu                       ┃                                   │
+┃  role_permissions       ?┃│       ┃ ?         this help                          ┃                                   │
+┃  roles                  ?┃│       ┃ q         quit                               ┃                                   │
+┃  seller_revenue      view┃│       ┃                                              ┃                                   │
+┃  sellers                ?┃│       ┃ esc closes this help                         ┃                                   │
+┃  shipment_items         ?┃│       ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛                                   │
 ┃  shipments              ?┃│                                                                                          │
 ┃  tags                   ?┃│                                                                                          │
 ┃  team_members           ?┃│                                                                                          │

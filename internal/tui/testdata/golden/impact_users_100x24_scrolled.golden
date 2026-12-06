@@ -21,4 +21,4 @@
 │                          │┃PRAGMA foreign_keys = ON. It is off by default, so your app may not   ┃
 │◆N = hub table            │┃follow these rules.                                                   ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- j/k scroll  t tables  / filter  esc clear  esc close  [ hide list  space menu  ? help  q quit
+ j/k scroll  t tables  / filter  esc clear  esc close  [ hide list  tab canvas  space menu  ? help

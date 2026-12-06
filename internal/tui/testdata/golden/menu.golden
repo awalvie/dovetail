@@ -12,17 +12,17 @@
 ┃  employees              ?┃│                    └────────────────────────┘                                            │
 ┃  events                 ?┃│                                                                                          │
 ┃  invoices               ?┃│                                                                                          │
-┃  messages               ?┃│                                                                                          │
-┃  order_items            ?┃│           ┏━ Commands ━━━━━━━━━━━━━━━━━━━━━━━━━━┓                                        │
-┃  orders                 ?┃│           ┃ ▶ Focus the table list            t ┃                                        │
-┃  payments               ?┃│           ┃   Focus the diagram pane          d ┃                                        │
-┃  payouts                ?┃│           ┃   Swap detail mode and diagram    c ┃                                        │
-┃  permissions            ?┃│           ┃   Show the delete impact          x ┃                                        │
-┃  product_tags           ?┃│           ┃   Filter the table list           / ┃                                        │
-┃  product_variants       ?┃│           ┃   Show or hide the table list     [ ┃                                        │
-┃  products               ?┃│           ┃   Help                            ? ┃                                        │
-┃  refunds                ?┃│           ┃   Quit                            q ┃                                        │
-┃  reviews                ?┃│           ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛                                        │
+┃  messages               ?┃│          ┏━ Commands ━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓                                       │
+┃  order_items            ?┃│          ┃ ▶ Focus the table list            t   ┃                                       │
+┃  orders                 ?┃│          ┃   Focus the diagram pane          d   ┃                                       │
+┃  payments               ?┃│          ┃   Swap detail mode and diagram    c   ┃                                       │
+┃  payouts                ?┃│          ┃   Show the delete impact          x   ┃                                       │
+┃  permissions            ?┃│          ┃   Filter the table list           /   ┃                                       │
+┃  product_tags           ?┃│          ┃   Show or hide the table list     [   ┃                                       │
+┃  product_variants       ?┃│          ┃   Switch table view and canvas    tab ┃                                       │
+┃  products               ?┃│          ┃   Help                            ?   ┃                                       │
+┃  refunds                ?┃│          ┃   Quit                            q   ┃                                       │
+┃  reviews                ?┃│          ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛                                       │
 ┃  role_permissions       ?┃│                                                                                          │
 ┃  roles                  ?┃│                                                                                          │
 ┃  seller_revenue      view┃│                                                                                          │

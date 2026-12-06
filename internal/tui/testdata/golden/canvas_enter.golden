@@ -1,0 +1,40 @@
+ dovetail  ·  test.db                                                                                                   
+┌─ Tables 36 ──────────────┐┏━ categories  ·  table  ·  1 parent  ·  2 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+│/ filter                  │┃                                                                                          ┃
+│                          │┃    ┌─ categories ────────────┐                ┌─ products ─────┐                         ┃
+│  addresses              ?│┃ ┌○┼│ PK id        INTEGER    │───┼─NO ACTION─<│ FK category_id │                         ┃
+│  api_keys               ?│┃ └○<│ FK parent_id INTEGER  ? │                └────────────────┘                         ┃
+│  attachments            ?│┃    │    slug      TEXT    U  │                                                           ┃
+│  cart_items             ?│┃    │    name      TEXT       │                                                           ┃
+│  carts                  ?│┃    └─────────────────────────┘                                                           ┃
+│▶ categories             ?│┃    ↺ self parent_id  RESTRICT                                                            ┃
+│  comments               ?│┃                                                                                          ┃
+│  employees              ?│┃                                                                                          ┃
+│  events                 ?│┃                                                                                          ┃
+│  invoices               ?│┃                                                                                          ┃
+│  messages               ?│┃                                                                                          ┃
+│  order_items            ?│┃                                                                                          ┃
+│  orders                 ?│┃                                                                                          ┃
+│  payments               ?│┃                                                                                          ┃
+│  payouts                ?│┃                                                                                          ┃
+│  permissions            ?│┃                                                                                          ┃
+│  product_tags           ?│┃                                                                                          ┃
+│  product_variants       ?│┃                                                                                          ┃
+│  products               ?│┃                                                                                          ┃
+│  refunds                ?│┃                                                                                          ┃
+│  reviews                ?│┃                                                                                          ┃
+│  role_permissions       ?│┃                                                                                          ┃
+│  roles                  ?│┃                                                                                          ┃
+│  seller_revenue      view│┃                                                                                          ┃
+│  sellers                ?│┃                                                                                          ┃
+│  shipment_items         ?│┃                                                                                          ┃
+│  shipments              ?│┃                                                                                          ┃
+│  tags                   ?│┃                                                                                          ┃
+│  team_members           ?│┃                                                                                          ┃
+│  teams                  ?│┃                                                                                          ┃
+│  user_profiles          ?│┃                                                                                          ┃
+│  user_roles             ?│┃                                                                                          ┃
+│  users             ◆19 ~3│┃                                                                                          ┃
+│◆N = hub table            │┃                                                                                          ┃
+└──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+ h/j/k/l select  t tables  / filter  x impact  c detail  [ hide list  tab canvas  space menu  ? help  q quit

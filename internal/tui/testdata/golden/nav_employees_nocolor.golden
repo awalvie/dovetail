@@ -37,4 +37,4 @@
 |                          |#                                                                                          #
 |*N = hub table            |#                                                                                          #
 +--------------------------+#==========================================================================================#
- h/j/k/l select  t tables  / filter  esc clear  x impact  c detail  [ hide list  space menu  ? help  q quit
+ h/j/k/l select  t tables  / filter  esc clear  x impact  c detail  [ hide list  tab canvas  space menu  ? help  q quit

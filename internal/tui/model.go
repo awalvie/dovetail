@@ -79,6 +79,8 @@ type Model struct {
 	overlay     overlay
 	menu        int
 
+	cv canvasState
+
 	sel   diagram.Selection // the selected neighbour in the diagram
 	trail []schema.TableID  // the tables that Enter left, oldest first
 }
@@ -115,6 +117,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.w, m.h = msg.Width, msg.Height
 		m.fitList()
 		m.clampScroll()
+		if m.cv.on {
+			m.panToFocus()
+		}
 	case tea.KeyPressMsg:
 		return m.key(msg)
 	}
@@ -141,6 +146,8 @@ func (m Model) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case m.overlay == overlayMenu:
 		return m.menuKey(k)
+	case m.cv.jumping:
+		return m.jumpKey(msg), nil
 	case m.filtering:
 		return m.filterKey(msg), nil
 	}
@@ -149,6 +156,13 @@ func (m Model) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 
 // run does the action of a key in the normal state.
 func (m Model) run(k string) (tea.Model, tea.Cmd) {
+	if k == "tab" && !m.cv.on {
+		m.toggleCanvas()
+		return m, nil
+	}
+	if m.cv.on && m.canvasKey(k) {
+		return m, nil
+	}
 	if m.diagramFocused() {
 		switch k {
 		case "h", "j", "k", "l", "left", "right", "up", "down":
@@ -302,6 +316,7 @@ func commands() []command {
 		{"Show the delete impact", "x", func(m *Model) tea.Cmd { m.openImpact(); return nil }},
 		{"Filter the table list", "/", func(m *Model) tea.Cmd { *m = m.runModel("/"); return nil }},
 		{"Show or hide the table list", "[", func(m *Model) tea.Cmd { *m = m.runModel("["); return nil }},
+		{"Switch table view and canvas", "tab", func(m *Model) tea.Cmd { m.toggleCanvas(); return nil }},
 		{"Help", "?", func(m *Model) tea.Cmd { m.overlay = overlayHelp; return nil }},
 		{"Quit", "q", func(m *Model) tea.Cmd { return tea.Quit }},
 	}
