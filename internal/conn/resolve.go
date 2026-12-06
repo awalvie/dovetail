@@ -43,7 +43,8 @@ type Flags struct {
 	ForcePrompt bool
 }
 
-const usage = "no database given; run `dovetail <url-or-sqlite-file>`, set $DATABASE_URL, or put DATABASE_URL in ./.env"
+// ErrNoSource means no argument, $DATABASE_URL or .env named a database.
+var ErrNoSource = errors.New("no database given; run `dovetail <url-or-sqlite-file>`, set $DATABASE_URL, or put DATABASE_URL in ./.env")
 
 // Resolve picks the connection. args holds at most one connection (the
 // argument). env looks up an environment variable. cwd is where to find .env.
@@ -85,7 +86,7 @@ func source(args []string, env func(string) string, cwd string) (string, error) 
 	if v != "" {
 		return v, nil
 	}
-	return "", errors.New(usage)
+	return "", ErrNoSource
 }
 
 var reKV = regexp.MustCompile(`^\s*\w+\s*=`)
@@ -213,6 +214,12 @@ func withPassword(dsn string, env func(string) string, flags Flags, prompt Promp
 		}
 		return "", err
 	}
+	return setPassword(dsn, u, pw), nil
+}
+
+// setPassword puts pw in dsn. u is the parsed URL, or nil for a
+// keyword/value DSN.
+func setPassword(dsn string, u *url.URL, pw string) string {
 	if u != nil {
 		u.User = url.UserPassword(u.User.Username(), pw)
 		q := u.Query()
@@ -220,10 +227,10 @@ func withPassword(dsn string, env func(string) string, flags Flags, prompt Promp
 			q.Del("password")
 			u.RawQuery = q.Encode()
 		}
-		return u.String(), nil
+		return u.String()
 	}
 	return reKVPassword.ReplaceAllString(dsn, "") + " password='" +
-		strings.NewReplacer(`\`, `\\`, `'`, `\'`).Replace(pw) + "'", nil
+		strings.NewReplacer(`\`, `\\`, `'`, `\'`).Replace(pw) + "'"
 }
 
 var reKVPassword = regexp.MustCompile(`(?i)\s*\bpassword\s*=\s*(?:'(?:\\.|[^'\\])*'|\S*)`)
