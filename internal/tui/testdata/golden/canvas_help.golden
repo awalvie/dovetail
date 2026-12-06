@@ -18,10 +18,10 @@
 ┃s ?      │                            ┃ ▼         child end of an edge         ┃                                      ┃
 ┃─────────┘                            ┃                                        ┃                                      ┃
 ┃                                      ┃ Everywhere                             ┃                                      ┃
-┃                                      ┃ x         delete impact; esc closes it ┃                                      ┃
-┃                                      ┃ c         swap detail mode and diagram ┃                                      ┃
-┃                                      ┃ [         show or hide the table list  ┃──┐                                   ┃
-┃                                      ┃ tab       table view / canvas          ┃─┐│                                   ┃
+┃                                      ┃ x         delete impact; esc closes it ┃──┐                                   ┃
+┃                                      ┃ c         swap detail mode and diagram ┃─┐│                                   ┃
+┃                                      ┃ [         show or hide the table list  ┃ ││                                   ┃
+┃                                      ┃ tab       table view / canvas          ┃ ││                                   ┃
 ┃                                      ┃ space     command menu                 ┃ ▼▼                                   ┃
 ┃                                      ┃ ?         this help                    ┃┌────────┐                            ┃
 ┃                                      ┃ q         quit                         ┃│ orders │                            ┃

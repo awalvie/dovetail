@@ -2,6 +2,7 @@ package canvas
 
 import (
 	"container/heap"
+	"sort"
 
 	"github.com/awalvie/dovetail/internal/diagram"
 	"github.com/awalvie/dovetail/internal/glyph"
@@ -38,6 +39,19 @@ func (m *Map) Draw(focus schema.TableID, unicode bool) *glyph.Grid {
 	if !unicode {
 		manyMark, oneMark = "v", "+"
 	}
+	// Edges between the same two tables run side by side, and they go
+	// first, while there is room.
+	type pair struct{ p, c schema.TableID }
+	count := map[pair]int{}
+	for _, e := range edges {
+		if e.parent != e.child {
+			count[pair{e.parent, e.child}]++
+		}
+	}
+	sort.SliceStable(edges, func(i, j int) bool {
+		return count[pair{edges[i].parent, edges[i].child}] > 1 && count[pair{edges[j].parent, edges[j].child}] <= 1
+	})
+	bundles := map[pair][][]glyph.Point{}
 	for _, e := range edges {
 		pb, _ := m.Box(e.parent)
 		cb, _ := m.Box(e.child)
@@ -45,7 +59,23 @@ func (m *Map) Draw(focus schema.TableID, unicode bool) *glyph.Grid {
 			loop(g, pb, unicode)
 			continue
 		}
-		path := r.route(pb, cb)
+		pr := pair{e.parent, e.child}
+		var path []glyph.Point
+		if n := count[pr]; n > 1 {
+			if _, done := bundles[pr]; !done {
+				bundles[pr] = r.bundle(pb, cb, n)
+			}
+			if b := bundles[pr]; len(b) > 0 {
+				path, bundles[pr] = b[0], b[1:]
+				if len(bundles[pr]) == 0 {
+					bundles[pr] = nil
+				}
+				r.record(path)
+			}
+		}
+		if path == nil {
+			path = r.route(pb, cb)
+		}
 		if path == nil {
 			continue
 		}
@@ -264,6 +294,12 @@ func (r *router) route(p, c Box) []glyph.Point {
 		path = append(path, rev[i])
 	}
 	path = append(path, glyph.Point{X: ex, Y: c.Y - 1})
+	r.record(path)
+	return path
+}
+
+// record marks the cells of a path as used.
+func (r *router) record(path []glyph.Point) {
 	for i := 1; i < len(path); i++ {
 		a, b := path[i-1], path[i]
 		for k, d := range steps {
@@ -276,5 +312,90 @@ func (r *router) route(p, c Box) []glyph.Point {
 	for _, q := range []glyph.Point{path[0], path[len(path)-1]} {
 		r.used[q.Y*r.w+q.X] = glyph.N | glyph.E | glyph.S | glyph.W
 	}
+}
+
+// bundle lays out n paths between the same two boxes, side by side: they
+// never cross each other. The paths are straight down when the boxes
+// overlap, else nested Z shapes. It returns nil if there is no room.
+func (r *router) bundle(p, c Box, n int) [][]glyph.Point {
+	sy, ey := p.Y+p.H, c.Y-1 // the rows of the marks
+	pLo, pHi := p.X+1, p.X+p.W-2
+	cLo, cHi := c.X+1, c.X+c.W-2
+	var paths [][]glyph.Point
+	switch lo, hi := max(pLo, cLo), min(pHi, cHi); {
+	case hi-lo+1 >= n: // straight down
+		for i := 0; i < n; i++ {
+			paths = append(paths, zig(sy, ey, lo+i, sy+1, lo+i))
+		}
+	case pHi < cLo || cHi < pLo:
+		right := pHi < cLo
+		if ey-2 < sy+n { // rows sy+1 to ey-2 hold the turns
+			return nil
+		}
+		if cHi-cLo+1 < n || pHi-pLo+1 < n {
+			return nil
+		}
+		for i := 0; i < n; i++ {
+			// Path 0 is the outer one: highest, and nearest the far side.
+			if right {
+				paths = append(paths, zig(sy, ey, pHi-i, sy+1+i, cLo+n-1-i))
+			} else {
+				paths = append(paths, zig(sy, ey, pLo+i, sy+1+i, cHi-n+1+i))
+			}
+		}
+	default:
+		return nil
+	}
+	for _, path := range paths {
+		if !r.fits(path) {
+			return nil
+		}
+	}
+	return paths
+}
+
+// zig is the path down from row y0 at x0 to row ty, across to tx, and down
+// to row y1. All its cells are listed.
+func zig(y0, y1, x0, ty, tx int) []glyph.Point {
+	var path []glyph.Point
+	for y := y0; y <= ty; y++ {
+		path = append(path, glyph.Point{X: x0, Y: y})
+	}
+	for x := x0; x != tx; {
+		if x < tx {
+			x++
+		} else {
+			x--
+		}
+		path = append(path, glyph.Point{X: x, Y: ty})
+	}
+	for y := ty + 1; y <= y1; y++ {
+		path = append(path, glyph.Point{X: tx, Y: y})
+	}
 	return path
+}
+
+// fits reports whether a path can use its cells: they are free, the ends
+// and the turns are unused, and it crosses other paths at right angles.
+func (r *router) fits(path []glyph.Point) bool {
+	for i, q := range path {
+		if !r.free(q.X, q.Y) {
+			return false
+		}
+		u := r.used[q.Y*r.w+q.X]
+		if u == 0 {
+			continue
+		}
+		if i < 2 || i >= len(path)-2 {
+			return false
+		}
+		a, b := path[i-1], path[i+1]
+		switch {
+		case a.X == b.X && u == glyph.E|glyph.W: // goes straight down across a line
+		case a.Y == b.Y && u == glyph.N|glyph.S: // goes straight across a line
+		default:
+			return false
+		}
+	}
+	return true
 }
