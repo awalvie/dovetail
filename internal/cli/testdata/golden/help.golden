@@ -1,7 +1,8 @@
 Show the schema of a live database in the terminal.
 
 With no command, dovetail opens the table view. The database is the argument,
-else $DATABASE_URL, else DATABASE_URL in ./.env.
+else $DATABASE_URL, else DATABASE_URL in ./.env. With none of them, and in a
+terminal, dovetail opens the connection picker.
 
 Usage:
   dovetail [postgres-url | sqlite-file] [flags]

@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -10,6 +11,7 @@ import (
 	"github.com/awalvie/dovetail/internal/catalog/sqlite"
 	"github.com/awalvie/dovetail/internal/conn"
 	"github.com/awalvie/dovetail/internal/schema"
+	"github.com/awalvie/dovetail/internal/tui"
 	"github.com/spf13/cobra"
 )
 
@@ -88,5 +90,25 @@ func redactErr(err error) error {
 	if err == nil {
 		return nil
 	}
+	if errors.Is(err, conn.ErrNoSource) {
+		return err // holds no secret; the root command tests for it
+	}
 	return errors.New(conn.Redact(err.Error()))
+}
+
+// loadSaved returns the loader that the connection picker uses. It never
+// prompts: the TUI owns the terminal.
+func loadSaved(f connFlags) tui.LoadFunc {
+	return func(ctx context.Context, s conn.Saved) (*schema.Schema, string, error) {
+		c, err := conn.ResolveSaved(s, os.Getenv, conn.Flags{NoPrompt: f.noPrompt}, conn.PasswordTimeout)
+		if err != nil {
+			return nil, "", redactErr(err)
+		}
+		reader, err := readerFor(c)
+		if err != nil {
+			return nil, "", redactErr(err)
+		}
+		sch, err := reader.Read(ctx, c.DSN)
+		return sch, conn.Redact(c.Display), redactErr(err)
+	}
 }

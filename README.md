@@ -23,6 +23,8 @@ The flag `--demo` works with every command. It uses a built-in SQLite copy of th
 
 The database is the argument, else `$DATABASE_URL`, else `DATABASE_URL` in `./.env`. The argument is a SQLite file, a `postgres://` URL or a keyword/value DSN. For PostgreSQL, the password comes from the URL, `PGPASSWORD` or `~/.pgpass`; if none has it, dovetail asks with no echo. `-w` never asks. `-W` always asks. Dovetail hides passwords (including `password=` and `sslpassword=`) in every error.
 
+With no argument, no `$DATABASE_URL` and no `.env`, and in a terminal, dovetail opens the connection picker: `j`/`k` move, `enter` opens, `a` adds, `d` deletes, `q` quits. Saved connections live in `$XDG_CONFIG_HOME/dovetail/connections.json` (default `~/.config/dovetail/`), file mode 0600 in a 0700 folder. Each has a name, a URL or file, and an optional `password_command`. A saved connection never holds a password: dovetail cuts it from a pasted URL. A `password_command` (PostgreSQL only) runs with `sh -c` and its stdout is the password, with the trailing newline cut. It runs only for a connection in your own config file, and not if that file is writable by group or others. It times out after 30 s. Dovetail does not show its stderr. Without a terminal, dovetail prints the usage error as before.
+
 A `postgres://` URL reads PostgreSQL 14+ from `pg_catalog`, in one read-only transaction. Name a table in a schema as `schema.table`.
 
 It prints the columns of a table (name, type, nullable, primary key), its row estimate, and its relations: parents and children with ON DELETE rules, one-to-one links and broken keys.
