@@ -1,0 +1,9 @@
+Delete impact of cycle_a
+  removes      cycle_b (a_id)
+    removes      cycle_c (b_id)
+      removes      cycle_a (c_id)  cycle: already above, not followed
+  removes      cycle_c (a_id)
+    removes      cycle_a (c_id)  cycle: already above, not followed
+
+Limits: this follows foreign key rules only. It counts no rows. Triggers, rules, deferred keys and keys that are not enforced can change the result.
+Warning: SQLite applies foreign keys only when a connection runs PRAGMA foreign_keys = ON. It is off by default, so your app may not follow these rules.

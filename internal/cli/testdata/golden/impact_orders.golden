@@ -1,0 +1,9 @@
+Delete impact of orders
+  removes      order_items (order_id)
+    may block    shipment_items (order_id, line_no)  NO ACTION
+  may block    invoices (order_id)  NO ACTION
+  may block    messages (order_id)  NO ACTION
+  may block    shipments (order_id)  NO ACTION
+
+Limits: this follows foreign key rules only. It counts no rows. Triggers, rules, deferred keys and keys that are not enforced can change the result.
+Warning: SQLite applies foreign keys only when a connection runs PRAGMA foreign_keys = ON. It is off by default, so your app may not follow these rules.

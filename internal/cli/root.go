@@ -40,6 +40,7 @@ func NewRootCmd(version string) *cobra.Command {
 	flags.add(root)
 	addDemoFlag(root)
 	root.AddCommand(newShowCmd())
+	root.AddCommand(newImpactCmd())
 	root.AddCommand(newExportCmd())
 	return root
 }

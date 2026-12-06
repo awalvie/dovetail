@@ -13,10 +13,20 @@ type TableID string
 
 // Schema is one snapshot of a database catalog.
 type Schema struct {
-	Tables map[TableID]*Table
+	// Dialect is the database that the schema came from.
+	Dialect Dialect
+	Tables  map[TableID]*Table
 	// Enums are the enum types of the database, if it has any.
 	Enums []Enum
 }
+
+// Dialect names a database product.
+type Dialect int
+
+const (
+	PostgreSQL Dialect = iota
+	SQLite
+)
 
 // Enum is an enum type and its values in sort order.
 type Enum struct {

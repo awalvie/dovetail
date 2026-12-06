@@ -45,5 +45,21 @@ CREATE TABLE one_expr (
 );
 CREATE UNIQUE INDEX one_expr_idx ON one_expr (parent_id + 0);
 
+-- A cascade cycle: a delete in cycle_a removes rows in cycle_b, which
+-- remove rows in cycle_a again. cycle_c is reached by two paths.
+CREATE TABLE cycle_a (
+    id integer PRIMARY KEY
+);
+CREATE TABLE cycle_b (
+    id   integer PRIMARY KEY,
+    a_id integer REFERENCES cycle_a (id) ON DELETE CASCADE
+);
+CREATE TABLE cycle_c (
+    id   integer PRIMARY KEY,
+    b_id integer REFERENCES cycle_b (id) ON DELETE CASCADE,
+    a_id integer REFERENCES cycle_a (id) ON DELETE CASCADE
+);
+ALTER TABLE cycle_a ADD COLUMN c_id integer REFERENCES cycle_c (id) ON DELETE CASCADE;
+
 -- Shadow tables of a virtual table stay hidden.
 CREATE VIRTUAL TABLE docs USING fts5 (body);

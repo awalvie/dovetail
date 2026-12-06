@@ -1,0 +1,4 @@
+Delete impact of billing.settings
+  No table refers to billing.settings with an enforced key. A delete here changes no other table.
+
+Limits: this follows foreign key rules only. It counts no rows. Triggers, rules, deferred keys and keys that are not enforced can change the result.

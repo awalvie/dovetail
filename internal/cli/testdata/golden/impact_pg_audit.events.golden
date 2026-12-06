@@ -1,0 +1,4 @@
+Delete impact of audit.events
+  may block    audit.event_notes (event_id, occurred_at)  NO ACTION
+
+Limits: this follows foreign key rules only. It counts no rows. Triggers, rules, deferred keys and keys that are not enforced can change the result.

@@ -44,6 +44,7 @@ func (Reader) Read(ctx context.Context, path string) (*schema.Schema, error) {
 		return nil, fmt.Errorf("read statistics of %s: %w", path, err)
 	}
 	s := schema.New()
+	s.Dialect = schema.SQLite
 	byName := map[string]*schema.Table{} // lower-case name
 	for _, info := range infos {
 		t := &schema.Table{ID: schema.TableID("main." + info.name), Name: info.name, Kind: info.kind}
