@@ -1,7 +1,6 @@
 order_items
 
 kind: table
-rows: ?
 
 COLUMN       TYPE      NULL  PK
 order_id     bigint    no    yes
@@ -15,9 +14,9 @@ order_items_quantity_check  ((quantity > 0))
 
 PARENTS
 COLUMNS     TABLE                  ON DELETE  ROWS  NOTES
-order_id    orders (id)            CASCADE    ?
-variant_id  product_variants (id)  NO ACTION  ?
+order_id    orders (id)            CASCADE
+variant_id  product_variants (id)  NO ACTION
 
 CHILDREN
 COLUMNS            TABLE                               ON DELETE  ROWS  NOTES
-order_id, line_no  shipment_items (order_id, line_no)  NO ACTION  ?
+order_id, line_no  shipment_items (order_id, line_no)  NO ACTION

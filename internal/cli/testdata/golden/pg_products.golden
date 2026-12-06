@@ -1,7 +1,6 @@
 products
 
 kind: table
-rows: ?
 
 COLUMN                     TYPE                      NULL  PK
 id                         bigint                    no    yes
@@ -40,13 +39,13 @@ products_price_cents_check  ((price_cents >= 0))
 
 PARENTS
 COLUMNS        TABLE            ON DELETE  ROWS  NOTES
-category_id    categories (id)  NO ACTION  ?
+category_id    categories (id)  NO ACTION
 created_by_id  users (id)       NO ACTION  ~3
-seller_id      sellers (id)     NO ACTION  ?
+seller_id      sellers (id)     NO ACTION
 updated_by_id  users (id)       NO ACTION  ~3
 
 CHILDREN
 COLUMNS  TABLE                          ON DELETE  ROWS  NOTES
-id       product_tags (product_id)      CASCADE    ?
-id       product_variants (product_id)  CASCADE    ?
-id       reviews (product_id)           CASCADE    ?
+id       product_tags (product_id)      CASCADE
+id       product_variants (product_id)  CASCADE
+id       reviews (product_id)           CASCADE

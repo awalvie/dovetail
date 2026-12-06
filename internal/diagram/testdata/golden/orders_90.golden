@@ -1,19 +1,19 @@
 
- ┌─ users ───────┐         ┌─ orders ─────────────────────────┐        ┌─ invoices ─────┐
- │ PK id         │─┼────┐  │ PK id                 INTEGER    │─┬─┼───┼│ FK order_id U  │
- └───────────────┘      └─<│ FK buyer_id           bigint     │ │      └────────────────┘
-                        ┌─┼│ FK cart_id            bigint  U? │ │
- ┌─ carts ───────┐    ┌─┼─<│ FK billing_address_id bigint     │ │      ┌─ messages ─────┐
- │ PK id         │─○┼─┼┬┴○<│ FK shipping_address_… bigint   ? │ ├─○┼─○<│ FK order_id  ? │
- └───────────────┘    ││   │    status             TEXT       │ │      └────────────────┘
-                      ││   │    placed_at          TEXT     ? │ │
- ┌─ addresses ×2 ┐    ││   └──────────────────────────────────┘ │      ┌─ order_items ──┐
- │ PK id         │─○┼─┴┘                                        ├─┼───<│ PK FK order_id │
- └───────────────┘                                              │      └────────────────┘
-                                                                │
-                                                                │      ┌─ shipments ────┐
-                                                                └─┼───<│ FK order_id    │
-                                                                       └────────────────┘
+ ┌─ users ───────┐     ┌─ orders ──────────────────────────────┐     ┌─ invoices ───────┐
+ │ PK id         │───┐ │ PK id                  INTEGER        │──┬──│ FK order_id uniq │
+ └───────────────┘   └─│ FK buyer_id            bigint         │  │  └──────────────────┘
+                     ┌─│ FK cart_id             bigint  uniq ? │  │
+ ┌─ carts ───────┐ ┌─┼─│ FK billing_address_id  bigint         │  │  ┌─ messages ───────┐
+ │ PK id         │─┼┬┴─│ FK shipping_address_id bigint       ? │  ├──│ FK order_id    ? │
+ └───────────────┘ ││  │    status              TEXT           │  │  └──────────────────┘
+                   ││  │    placed_at           TEXT         ? │  │
+ ┌─ addresses ×2 ┐ ││  └───────────────────────────────────────┘  │  ┌─ order_items ────┐
+ │ PK id         │─┴┘                                             ├──│ PK FK order_id   │
+ └───────────────┘                                                │  └──────────────────┘
+                                                                  │
+                                                                  │  ┌─ shipments ──────┐
+                                                                  └──│ FK order_id      │
+                                                                     └──────────────────┘
 
 
 

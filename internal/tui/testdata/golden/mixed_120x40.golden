@@ -1,21 +1,24 @@
  dovetail  ·  test.db                                                                                                   
-┏━ Tables 12 ━━━━━━━━━━━━━━┓┌─ child_0  ·  table  ·  1 parent  ·  0 children ──────────────────────────────────────────┐
-┃/ filter                  ┃│                                                                                          │
-┃                          ┃│ ┌─ users ┐               ┌─ child_0 ───────┐                                             │
-┃▾ public                  ┃│ │ PK id  │─┼─NO ACTION──<│ PK FK id bigint │                                             │
-┃▶ child_0               ~0┃│ └────────┘               └─────────────────┘                                             │
-┃  child_1             ~100┃│                                                                                          │
-┃  child_2             ~200┃│                                                                                          │
-┃  child_3             ~300┃│                                                                                          │
-┃  child_4             ~400┃│                                                                                          │
-┃  child_5                ?┃│                                                                                          │
-┃  mat_totals         mview┃│                                                                                          │
-┃  revenue             view┃│                                                                                          │
-┃  users           ◆6 ~120k┃│                                                                                          │
-┃▾ isolated                ┃│                                                                                          │
-┃  events          ×2 ~2.5M┃│                                                                                          │
-┃  lonely                ~5┃│                                                                                          │
-┃  flags                  ?┃│                                                                                          │
+┏━ Tables 12 ━━━━━━━━━━━━━━┓┌─ child_0  1 parent · 0 children ─────────────────────────────────────────────────────────┐
+┃ / filter                 ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃ ▾ public                 ┃│                                                                                          │
+┃ ▶ child_0                ┃│                                                                                          │
+┃   child_1                ┃│                                                                                          │
+┃   child_2                ┃│                                                                                          │
+┃   child_3                ┃│                                                                                          │
+┃   child_4                ┃│                                                                                          │
+┃   child_5                ┃│                                                                                          │
+┃   mat_totals     [mview] ┃│                                                                                          │
+┃   revenue         [view] ┃│                                                                                          │
+┃   users              [6] ┃│                                                                                          │
+┃ ▾ isolated               ┃│                                                                                          │
+┃   events            [×2] ┃│                                                                                          │
+┃   lonely                 ┃│                                                                                          │
+┃   flags                  ┃│                                                                                          │
+┃                          ┃│                         ┌─ users ┐          ┌─ child_0 ───────┐                          │
+┃                          ┃│                         │ PK id  │─blocks───│ PK FK id bigint │                          │
+┃                          ┃│                         └────────┘          └─────────────────┘                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
@@ -33,8 +36,5 @@
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃◆N = hub table            ┃│                                                                                          │
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
- j/k move  d diagram  / filter  x impact  c detail  [ hide list  tab canvas  space menu  ? help  q quit
+ j/k move  d diagram  / filter  x impact  c detail  [ hide list  v canvas  space menu  ? help  q quit

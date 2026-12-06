@@ -1,10 +1,10 @@
 
- ┌─ shipments ────┐                                   ┌─ shipment_items ───────────┐
- │ PK id          │─┼─CASCADE────────────────────────<│ PK FK shipment_id bigint   │
- └────────────────┘                                 ┌<│ PK FK order_id    bigint   │
-                                                    │ │ PK FK line_no     smallint │
- ┌─ order_items ──┐                                 │ │       quantity    INTEGER  │
- │ PK FK order_id │─┼─(order_id, line_no) NO ACTION─┘ └────────────────────────────┘
+ ┌─ shipments ────┐                              ┌─ shipment_items ───────────┐
+ │ PK id          │─removes──────────────────────│ PK FK shipment_id bigint   │
+ └────────────────┘                            ┌─│ PK FK order_id    bigint   │
+                                               │ │ PK FK line_no     smallint │
+ ┌─ order_items ──┐                            │ │       quantity    INTEGER  │
+ │ PK FK order_id │─(order_id, line_no) blocks─┘ └────────────────────────────┘
  │ PK    line_no  │
  └────────────────┘
 

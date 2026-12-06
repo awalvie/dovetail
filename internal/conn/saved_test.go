@@ -255,3 +255,28 @@ func TestResolveSavedPlainPrompts(t *testing.T) {
 		t.Fatalf("got %v %d %q", err, p.calls, c.Addr)
 	}
 }
+
+func TestUpdateSaved(t *testing.T) {
+	configHome(t)
+	for _, n := range []string{"a", "b"} {
+		if _, err := conn.AddSaved(conn.Saved{Name: n, URL: "/tmp/" + n + ".db"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := conn.UpdateSaved("a", conn.Saved{Name: "b", URL: "/tmp/x.db"}); err == nil {
+		t.Fatal("renamed onto another connection")
+	}
+	if _, err := conn.UpdateSaved("zzz", conn.Saved{Name: "z", URL: "/tmp/z.db"}); err == nil {
+		t.Fatal("updated a missing connection")
+	}
+	if _, err := conn.UpdateSaved("a", conn.Saved{Name: "a2", URL: "postgres://u:secret@h/d"}); err != nil {
+		t.Fatal(err)
+	}
+	list, _ := conn.LoadSaved()
+	if len(list) != 2 || list[0].Name != "a2" || list[0].URL != "postgres://u@h/d" || list[1].Name != "b" {
+		t.Fatalf("got %+v", list)
+	}
+	if _, err := conn.UpdateSaved("a2", conn.Saved{Name: "a2", URL: "/tmp/a.db"}); err != nil {
+		t.Fatalf("keeping the name: %v", err)
+	}
+}

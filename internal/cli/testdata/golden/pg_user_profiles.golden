@@ -1,7 +1,6 @@
 user_profiles
 
 kind: table
-rows: ?
 
 COLUMN      TYPE    NULL  PK
 user_id     bigint  no    yes

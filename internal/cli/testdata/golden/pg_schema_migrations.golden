@@ -1,7 +1,6 @@
 schema_migrations
 
 kind: table
-rows: ?
 
 COLUMN      TYPE                      NULL  PK
 version     bigint                    no    yes

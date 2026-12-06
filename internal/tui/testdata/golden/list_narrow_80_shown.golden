@@ -1,30 +1,30 @@
  dovetail  ·  test.db                                                           
-┏━ Tables 36 ━━━━━━━━━━━━━━┓┌─ addresses  ·  table  ·  1 parent  ·  2 childre…─┐
-┃/ filter                  ┃│                                                  │
-┃                          ┃│ [ users ]─┼─┐ ┌─ addresses ────┐ ┌─○┼─○<[ ord… ] │
-┃▶ addresses              ?┃│             │ │ PK id          │─┘               │
-┃  api_keys               ?┃│             └<│ FK user_id     │                 │
-┃  attachments            ?┃│               │    line1       │                 │
-┃  cart_items             ?┃│               │    line2     ? │                 │
-┃  carts                  ?┃│               │    postal_…    │                 │
-┃  categories             ?┃│               │    city        │                 │
-┃  comments               ?┃│               │    country     │                 │
-┃  employees              ?┃│               └────────────────┘                 │
-┃  events                 ?┃│                                                  │
-┃  invoices               ?┃│                                                  │
-┃  messages               ?┃│                                                  │
-┃  order_items            ?┃│                                                  │
-┃  orders                 ?┃│                                                  │
-┃  payments               ?┃│                                                  │
-┃  payouts                ?┃│                                                  │
-┃  permissions            ?┃│                                                  │
-┃  product_tags           ?┃│                                                  │
-┃  product_variants       ?┃│                                                  │
-┃  products               ?┃│                                                  │
-┃  refunds                ?┃│                                                  │
-┃  reviews                ?┃│                                                  │
-┃  role_permissions       ?┃│                                                  │
-┃  roles                  ?┃│                                                  │
-┃◆N = hub table            ┃│                                                  │
-┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────┘
- j/k move  d diagram  / filter  x impact  c detail  [ hide list  tab canvas
+┏━ Tables  1-23/36 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ / filter                                                                     ┃
+┃                                                                              ┃
+┃ ▶ addresses                                                                  ┃
+┃   api_keys                                                                   ┃
+┃   attachments                                                                ┃
+┃   cart_items                                                                 ┃
+┃   carts                                                                      ┃
+┃   categories                                                                 ┃
+┃   comments                                                                   ┃
+┃   employees                                                                  ┃
+┃   events                                                                     ┃
+┃   invoices                                                                   ┃
+┃   messages                                                                   ┃
+┃   order_items                                                                ┃
+┃   orders                                                                     ┃
+┃   payments                                                                   ┃
+┃   payouts                                                                    ┃
+┃   permissions                                                                ┃
+┃   product_tags                                                               ┃
+┃   product_variants                                                           ┃
+┃   products                                                                   ┃
+┃   refunds                                                                    ┃
+┃   reviews                                                                    ┃
+┃   role_permissions                                                           ┃
+┃   roles                                                                      ┃
+┃                                                                              ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+ j/k move  d diagram  / filter  x impact  c detail  space menu  ? help  q quit

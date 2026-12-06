@@ -12,11 +12,11 @@ func newExportCmd() *cobra.Command {
 	var mermaid bool
 	cmd := &cobra.Command{
 		Use:   "export --mermaid [postgres-url | sqlite-file]",
-		Short: "Print the whole schema as a diagram in another format",
+		Short: "Print the whole schema as a Mermaid diagram",
 		Long: "Print the whole schema as a Mermaid ER diagram.\n\n" +
 			"The database is the argument, else $DATABASE_URL, else DATABASE_URL in ./.env.",
 		Example: "  dovetail export --mermaid app.db > schema.mmd",
-		Args:    cobra.MaximumNArgs(1),
+		Args:    argsBetween(0, 1, ""),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if !mermaid {
 				return errors.New("name a format: --mermaid")
@@ -28,7 +28,7 @@ func newExportCmd() *cobra.Command {
 			return render.Mermaid(cmd.OutOrStdout(), s)
 		},
 	}
-	cmd.Flags().BoolVar(&mermaid, "mermaid", false, "print a Mermaid erDiagram")
+	cmd.Flags().BoolVar(&mermaid, "mermaid", false, "print a Mermaid ER diagram")
 	flags.add(cmd)
 	return cmd
 }

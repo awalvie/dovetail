@@ -24,31 +24,28 @@ func (m *Model) closeImpact() {
 }
 
 // innerWidth is the width inside the right pane.
-func (m *Model) innerWidth() int {
-	w := m.w - 2
-	if m.listShown() {
-		w -= listWidth
-	}
-	return w
-}
+func (m *Model) innerWidth() int { return m.rightWidth() - 2 }
 
 // impactLines draws the delete impact of a table, wrapped to the pane.
 func (m *Model) impactLines(t *schema.Table) []string {
 	if t.Kind == schema.KindView || t.Kind == schema.KindMaterializedView {
-		return []string{m.st.paint(m.st.dim, "A "+t.Kind.String()+" holds no rows to delete.")}
+		return []string{" " + m.st.paint(m.st.dim, "A "+t.Kind.String()+" holds no rows to delete.")}
 	}
 	var out []string
 	notes := false
+	iw := max(m.innerWidth()-1, 1) // one column of padding
 	for i, l := range render.ImpactLines(m.s, impact.Of(m.s, t)) {
-		wrapped := strings.Split(ansi.Hardwrap(ansi.Wordwrap(l, m.innerWidth(), ""), m.innerWidth(), true), "\n")
+		wrapped := strings.Split(ansi.Hardwrap(ansi.Wordwrap(l, iw, ""), iw, true), "\n")
 		for _, w := range wrapped {
 			switch {
 			case i == 0:
 				w = m.st.paint(m.st.accent, w)
+			case l == render.SQLiteNote:
+				w = m.st.paint(m.st.hub, w) // yellow: this one matters
 			case notes:
 				w = m.st.paint(m.st.dim, w)
 			}
-			out = append(out, w)
+			out = append(out, " "+w)
 		}
 		if l == "" {
 			notes = true

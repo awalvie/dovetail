@@ -1,40 +1,40 @@
  dovetail  ·  test.db                                                                                                   
-┏━ Tables 36 ━━━━━━━━━━━━━━┓┌─ addresses  ·  table  ·  1 parent  ·  2 children ────────────────────────────────────────┐
-┃/ filter                  ┃│                                                                                          │
-┃                          ┃│ ┌─ users ┐     ┌─ addresses ───────────────┐        ┌─ orders ×2 ───────────────┐        │
-┃▶ addresses              ?┃│ │ PK id  │─┼─┐ │ PK id          INTEGER    │─┬─┼───<│ FK billing_address_id     │        │
-┃  api_keys               ?┃│ └────────┘   └<│ FK user_id     bigint     │ └─○┼─○<│ FK shipping_address_id  ? │        │
-┃  attachments            ?┃│                │    line1       TEXT       │        └───────────────────────────┘        │
-┃  cart_items             ?┃│                │    line2       TEXT     ? │                                             │
-┃  carts                  ?┃│                │    postal_code TEXT       │                                             │
-┃  categories             ?┃│                │    city        TEXT       │                                             │
-┃  comments               ?┃│       ┏━ Keys ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓                                   │
-┃  employees              ?┃│       ┃ t / d     focus the table list / the diagram ┃                                   │
-┃  events                 ?┃│       ┃                                              ┃                                   │
-┃  invoices               ?┃│       ┃ Table list                                   ┃                                   │
-┃  messages               ?┃│       ┃ j / k     move down / up                     ┃                                   │
-┃  order_items            ?┃│       ┃ g / G     first / last table                 ┃                                   │
-┃  orders                 ?┃│       ┃ /         filter by name                     ┃                                   │
-┃  payments               ?┃│       ┃ esc       clear the filter                   ┃                                   │
-┃  payouts                ?┃│       ┃                                              ┃                                   │
-┃  permissions            ?┃│       ┃ Everywhere                                   ┃                                   │
-┃  product_tags           ?┃│       ┃ x         delete impact; esc closes it       ┃                                   │
-┃  product_variants       ?┃│       ┃ c         swap detail mode and diagram       ┃                                   │
-┃  products               ?┃│       ┃ [         show or hide the table list        ┃                                   │
-┃  refunds                ?┃│       ┃ tab       table view / canvas                ┃                                   │
-┃  reviews                ?┃│       ┃ space     command menu                       ┃                                   │
-┃  role_permissions       ?┃│       ┃ ?         this help                          ┃                                   │
-┃  roles                  ?┃│       ┃ q         quit                               ┃                                   │
-┃  seller_revenue      view┃│       ┃                                              ┃                                   │
-┃  sellers                ?┃│       ┃ esc closes this help                         ┃                                   │
-┃  shipment_items         ?┃│       ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛                                   │
-┃  shipments              ?┃│                                                                                          │
-┃  tags                   ?┃│                                                                                          │
-┃  team_members           ?┃│                                                                                          │
-┃  teams                  ?┃│                                                                                          │
-┃  user_profiles          ?┃│                                                                                          │
-┃  user_roles             ?┃│                                                                                          │
-┃  users             ◆18 ~3┃│                                                                                          │
-┃◆N = hub table            ┃│                                                                                          │
+┏━ Tables  1-33/36 ━━━━━━━━┓┌─ addresses  1 parent · 1 child ──────────────────────────────────────────────────────────┐
+┃ / filter                 ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃ ▶ addresses      ╭─ Keyboard Shortcuts ───────────────────────────────────────────────── 1-28/57 ─╮                  │
+┃   api_keys       │                                                                                │                  │
+┃   attachments    │  TABLE LIST                                                                    │                  │
+┃   cart_items     │  ──────────────────────────────────────────────────────────────                │                  │
+┃   carts          │      j / k          - Move down / up                                           │                  │
+┃   categories     │      g / G          - First / last table                                       │                  │
+┃   comments       │      <enter> / l    - Focus the diagram                                        │                  │
+┃   employees      │      /              - Filter by name                                           │                  │
+┃   events         │      <esc>          - Clear the filter                                         │                  │
+┃   invoices       │                                                                                │                  │
+┃   messages       │  GLOBAL                                                                        │                  │
+┃   order_items    │  ──────────────────────────────────────────────────────────────                │2 ──────────────┐ │
+┃   orders         │      <esc>          - Back: close, clear, leave                                │g_address_id    │ │
+┃   payments       │      <backspace>    - Same as <esc>                                            │ng_address_id ? │ │
+┃   payouts        │      <tab>          - Next pane                                                │────────────────┘ │
+┃   permissions    │      v              - Switch table view / canvas                               │                  │
+┃   product_tags   │      <space>        - Command menu                                             │                  │
+┃   product_variant│      ?              - Show this help                                           │                  │
+┃   products       │      q              - Quit (top level)                                         │                  │
+┃   refunds        │                                                                                │                  │
+┃   reviews        │  TABLE VIEW                                                                    │                  │
+┃   role_permission│  ──────────────────────────────────────────────────────────────                │                  │
+┃   roles          │      t              - Focus the table list                                     │                  │
+┃   seller_revenue │      d              - Focus the diagram                                        │                  │
+┃   sellers        │      x              - Delete impact                                            │                  │
+┃   shipment_items │      c              - Swap detail mode and diagram                             │                  │
+┃   shipments      │      [              - Show or hide the table list                              │                  │
+┃   tags           │                                                                                │                  │
+┃   team_members   │  DIAGRAM                                                                       │                  │
+┃   teams          │  ──────────────────────────────────────────────────────────────                │                  │
+┃   user_profiles  │                                                                                │                  │
+┃   user_roles     ╰────────────────────────────────────────────────────── / search · <esc> close ──╯                  │
+┃   users             [16] ┃│                                                                                          │
+┃                          ┃│                                                                                          │
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
- esc close
+ j/k scroll  / search  esc close

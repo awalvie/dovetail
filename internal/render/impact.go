@@ -17,8 +17,13 @@ const LimitsNote = "Limits: this follows foreign key rules only. It counts no ro
 const SQLiteNote = "Warning: SQLite applies foreign keys only when a connection runs " +
 	"PRAGMA foreign_keys = ON. It is off by default, so your app may not follow these rules."
 
+// MayBlockNote says once what "may block" means.
+const MayBlockNote = "May block: the rule is NO ACTION, unless the line says RESTRICT. " +
+	"A child row then stops the delete."
+
 // ImpactLines prints a delete impact as text lines: the tree, then the
-// notes.
+// notes. The action column is the same at every depth; the table names
+// step in.
 func ImpactLines(s *schema.Schema, tree *impact.Tree) []string {
 	root := Label(s, tree.Root)
 	lines := []string{root}
@@ -29,7 +34,11 @@ func ImpactLines(s *schema.Schema, tree *impact.Tree) []string {
 		lines = append(lines, "  No table refers to "+root+" with an enforced key. A delete here changes no other table.")
 	}
 	lines = append(lines, impactNodes(s, tree.Nodes, 1)...)
-	lines = append(lines, "", LimitsNote)
+	lines = append(lines, "")
+	if mayBlock(tree.Nodes) {
+		lines = append(lines, MayBlockNote)
+	}
+	lines = append(lines, LimitsNote)
 	if tree.SQLite {
 		lines = append(lines, SQLiteNote)
 	}
@@ -39,14 +48,14 @@ func ImpactLines(s *schema.Schema, tree *impact.Tree) []string {
 func impactNodes(s *schema.Schema, nodes []*impact.Node, depth int) []string {
 	var lines []string
 	for _, n := range nodes {
-		l := fmt.Sprintf("%s%-13s%s", strings.Repeat("  ", depth), n.Action, Label(s, n.Table))
+		l := fmt.Sprintf("  %-13s%s%s", n.Action, strings.Repeat("  ", depth-1), Label(s, n.Table))
 		cols := n.Columns
 		if n.Action == impact.Removes || n.Action == impact.MayBlock {
 			cols = n.Key.ChildColumns()
 		}
 		l += " (" + strings.Join(cols, ", ") + ")"
-		if n.Action == impact.MayBlock {
-			l += "  " + n.Key.OnDelete.String()
+		if n.Action == impact.MayBlock && n.Key.OnDelete == schema.Restrict {
+			l += "  RESTRICT"
 		}
 		if n.Trigger {
 			l += "  runs a trigger on delete"
@@ -58,6 +67,15 @@ func impactNodes(s *schema.Schema, nodes []*impact.Node, depth int) []string {
 		lines = append(lines, impactNodes(s, n.Children, depth+1)...)
 	}
 	return lines
+}
+
+func mayBlock(nodes []*impact.Node) bool {
+	for _, n := range nodes {
+		if n.Action == impact.MayBlock || mayBlock(n.Children) {
+			return true
+		}
+	}
+	return false
 }
 
 // Impact writes the delete impact of a table as plain text.

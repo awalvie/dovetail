@@ -1,40 +1,40 @@
  dovetail  ·  test.db                                                                                                   
-┏━ Canvas · 36 tables · LegacyImport ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-┃                                                                                                                      ┃
-┃                                                                                                                      ┃
-┃                      ┌───────────┐                                                                                   ┃
-┃                      │ employees │                                                                                   ┃
-┃                      │ rows ?    │                                                                                   ┃
-┃                      └───────────┘                                                                                   ┃
-┃                                                                                                                      ┃
-┃                                                                                                                      ┃
-┃                                                                                                                      ┃
-┃                                                                                                                      ┃
-┃                                                                                                                      ┃
-┃                                                                                                                      ┃
-┃   ┌─────────┐                                                                         ┌───────────┐         ┌────────┃
-┃   │ refunds │                                                                         │ shipments │         │ cart_it┃
-┃   │ rows ?  │                                                                         │ rows ?    │         │ rows ? ┃
-┃   └─────────┘                                                                         └───────────┘         └────────┃
-┃                                                                                                                      ┃
-┃                                                                                                                      ┃
-┃                                                                                                                      ┃
-┃                                                                                                                      ┃
-┃                                                                                                                      ┃
-┃                                                                                                                      ┃
-┃                                                                                    ┌────────────────┐                ┃
-┃                                                                                    │ shipment_items │                ┃
-┃                                                                                    │ rows ?         │                ┃
-┃                                                                                    └────────────────┘                ┃
-┃                                                                                                                      ┃
-┃                                                                                                                      ┃
-┃                                                                                                                      ┃
-┃                                                                                                                      ┃
-┃   ┏━━━━━━━━━━━━━━┓    ┌───────────────┐    ┌───────────────────┐    ┌────────────────┐                               ┃
-┃   ┃ LegacyImport ┃    │ feature_flags │    │ schema_migrations │    │ seller_revenue │                               ┃
-┃   ┃ rows ?       ┃    │ rows ?        │    │ rows ?            │    │ rows ?         │                               ┃
-┃   ┗━━━━━━━━━━━━━━┛    └───────────────┘    └───────────────────┘    └────────────────┘                               ┃
-┃                                                                                                                      ┃
-┃                                                                                                                      ┃
-┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- h/j/k/l move  / jump  enter open  tab table view  space menu  ? help  q quit
+┌─ Tables  8-34/36 ────────┐┏━ Canvas  0 parents · 0 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━▴━━━━━━━━━━━━━━━━━━━━━┓
+│ / filter                 │┃                                         │                         │                      ┃
+│                          │┃                                         │                         │                      ┃
+│   employees              │┃                                         │                         │                      ┃
+│   events                 │┃                                         │                         │                      ┃
+│   invoices               │┃                                         │                         │                      ┃
+│   messages               │┃                                         │                         │                      ┃
+│   order_items            │┃                                         │                         │                      ┃
+│   orders                 │┃                                         │                         │                      ┃
+│   payments               │┃                                         │                         │                      ┃
+│   payouts                │┃                                         │                         │                      ┃
+│   permissions            │┃                          ┌─ employees ───┐                        │                      ┃
+│   product_tags           │┃                          └───────────────┘─↻┐                     │                      ┃
+│   product_variants       │┃                           │               ──┘                     │                      ┃
+│   products               │┃                           │                                       │                      ┃
+│   refunds                │┃               ┌───────────┘                                       │                      ┃
+│   reviews                │┃               │┌──────────────────────────────────────────────────┼──────────────────────┃
+│   role_permissions       │┃               ││                                                  └──────────────────────┃
+│   roles                  │┃               ││                                                                         ┃
+│   seller_revenue  [view] │┃   ┌─ refunds ───┐                                                                        ▸
+│   sellers                │┃   └─────────────┘                                                                        ┃
+│   shipment_items         │┃                                                                                          ┃
+│   shipments              │┃                                                                                          ┃
+│   tags                   │┃                                                                                          ┃
+│   team_members           │┃                                                                                          ┃
+│   teams                  │┃                                                                                          ┃
+│   user_profiles          │┃                                                                                          ┃
+│   user_roles             │┃                                                                                          ┃
+│   users             [16] │┃                                                                                          ┃
+│ ▾ isolated               │┃                                                                                          ┃
+│ ▶ LegacyImport           │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+└──────────────────────────┘┃                                                                                          ┃
+┌─ Neighbours ─────────────┐┃   ┏━ ▶ LegacyImport ━┓    ┌─ feature_flags ───┐    ┌─ schema_migrations ───┐    ┌─ seller┃
+│ No neighbours.           │┃   ┗━━━━━━━━━━━━━━━━━━┛    └───────────────────┘    └───────────────────────┘    └────────┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+└──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━▾━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+ h/j/k/l move  H/J/K/L pan  0 centre  / jump  enter open  x impact  c detail  tab pane  esc back  space menu  ? help

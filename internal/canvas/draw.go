@@ -2,16 +2,18 @@ package canvas
 
 import (
 	"container/heap"
-	"sort"
+	"fmt"
 
 	"github.com/awalvie/dovetail/internal/diagram"
 	"github.com/awalvie/dovetail/internal/glyph"
 	"github.com/awalvie/dovetail/internal/schema"
 )
 
-// Draw draws the whole canvas on a grid. Only the focused table gets
-// edges. A table that is not a neighbour of the focused table is dim.
-func (m *Canvas) Draw(focus schema.TableID, unicode bool) *glyph.Grid {
+// Draw draws the whole canvas on a grid. The edges of the focused table
+// are drawn in the focus style, on top. With dim set, every other edge
+// is drawn too, dim, in the room that the focus edges leave. A table
+// that is not a neighbour of the focused table is dim.
+func (m *Canvas) Draw(focus schema.TableID, unicode, dim bool) *glyph.Grid {
 	g := glyph.New(m.W, m.H)
 	edges := m.edgesOf(focus)
 	near := map[schema.TableID]bool{focus: true}
@@ -35,113 +37,189 @@ func (m *Canvas) Draw(focus schema.TableID, unicode bool) *glyph.Grid {
 		}
 	}
 	r := &router{w: m.W, h: m.H, obstacle: obstacle, used: make([]glyph.Dir, m.W*m.H)}
-	set := glyph.SetFor(unicode)
-	manyMark, oneMark := set.Many, set.One
-	// Edges between the same two tables run side by side, and they go
-	// first, while there is room.
-	type pair struct{ p, c schema.TableID }
-	count := map[pair]int{}
-	for _, e := range edges {
-		if e.parent != e.child {
-			count[pair{e.parent, e.child}]++
-		}
+	// The focus edges route first, so they get the best paths. The dim
+	// edges take what is left, and draw first, under the focus edges.
+	hot := m.routeAll(r, edges)
+	var cold []routed
+	if dim {
+		cold = m.routeAll(r, m.otherEdges(focus))
 	}
-	sort.SliceStable(edges, func(i, j int) bool {
-		return count[pair{edges[i].parent, edges[i].child}] > 1 && count[pair{edges[j].parent, edges[j].child}] <= 1
-	})
-	bundles := map[pair][][]glyph.Point{}
-	for _, e := range edges {
-		pb, _ := m.Box(e.parent)
-		cb, _ := m.Box(e.child)
-		if e.parent == e.child {
-			loop(g, pb, unicode)
-			continue
-		}
-		pr := pair{e.parent, e.child}
-		var path []glyph.Point
-		if n := count[pr]; n > 1 {
-			if _, done := bundles[pr]; !done {
-				bundles[pr] = r.bundle(pb, cb, n)
-			}
-			if b := bundles[pr]; len(b) > 0 {
-				path, bundles[pr] = b[0], b[1:]
-				if len(bundles[pr]) == 0 {
-					bundles[pr] = nil
-				}
-				r.record(path)
-			}
-		}
-		if path == nil {
-			path = r.route(pb, cb)
-		}
-		if path == nil {
-			continue
-		}
-		g.Line(diagram.Focus, corners(path)...)
-		g.Put(path[0].X, path[0].Y, oneMark, diagram.Focus)
-		end := manyMark
-		if e.one {
-			end = oneMark
-		}
-		last := path[len(path)-1]
-		g.Put(last.X, last.Y, end, diagram.Focus)
-	}
+	m.paint(g, cold, unicode, diagram.Dim)
+	m.paint(g, hot, unicode, diagram.Focus)
+	label(g, r, hot, unicode, diagram.Focus)
+	label(g, r, cold, unicode, diagram.Dim)
 	return g
 }
 
-// loop draws a self reference as a short hook on the right of the box.
-func loop(g *glyph.Grid, b Box, unicode bool) {
-	x, y := b.X+b.W, b.Y+1
-	many, one := "◀", glyph.SetFor(unicode).One
-	if !unicode {
-		many = "<"
+// label writes the count of an edge that stands for several foreign
+// keys, beside a vertical run, as near the child as it fits. It skips the
+// label when no free cells lie beside the edge.
+func label(g *glyph.Grid, r *router, rs []routed, unicode bool, st glyph.Style) {
+	for _, e := range rs {
+		if e.e.n < 2 || e.path == nil {
+			continue
+		}
+		text := fmt.Sprintf("%s%d", glyph.SetFor(unicode).Times, e.e.n)
+		w := len([]rune(text))
+		free := func(x, y int) bool { return r.free(x, y) && r.used[y*r.w+x] == 0 }
+	run:
+		for i := len(e.path) - 2; i > 0; i-- {
+			if e.path[i-1].X != e.path[i].X || e.path[i+1].X != e.path[i].X {
+				continue // not on a straight vertical run
+			}
+			y, ex := e.path[i].Y, e.path[i].X
+			for _, x := range []int{ex + 2, ex - 1 - w} {
+				ok := free(x-1, y) && free(x+w, y)
+				for k := 0; k < w && ok; k++ {
+					ok = free(x+k, y)
+				}
+				if !ok {
+					continue
+				}
+				g.Put(x, y, text, st)
+				for k := -1; k <= w; k++ {
+					r.used[y*r.w+x+k] = glyph.N | glyph.E | glyph.S | glyph.W
+				}
+				break run
+			}
+		}
 	}
-	g.Line(diagram.Focus, glyph.Point{X: x, Y: y}, glyph.Point{X: x + 2, Y: y},
-		glyph.Point{X: x + 2, Y: y + 1}, glyph.Point{X: x, Y: y + 1})
-	g.Put(x, y, one, diagram.Focus)
-	g.Put(x, y+1, many, diagram.Focus)
 }
 
+// routed is an edge with its path. The path is nil for a loop, or when
+// no room is left.
+type routed struct {
+	e    edge
+	path []glyph.Point
+}
+
+// routeAll finds the paths of edges.
+func (m *Canvas) routeAll(r *router, edges []edge) []routed {
+	out := make([]routed, 0, len(edges))
+	for _, e := range edges {
+		if e.parent == e.child {
+			out = append(out, routed{e: e})
+			continue
+		}
+		pb, _ := m.Box(e.parent)
+		cb, _ := m.Box(e.child)
+		out = append(out, routed{e, r.route(pb, cb)})
+	}
+	return out
+}
+
+// paint draws routed edges: lines only, with no mark at either end.
+func (m *Canvas) paint(g *glyph.Grid, rs []routed, unicode bool, st glyph.Style) {
+	for _, r := range rs {
+		if r.e.parent == r.e.child {
+			pb, _ := m.Box(r.e.parent)
+			loop(g, pb, unicode, st)
+			continue
+		}
+		if r.path == nil {
+			continue
+		}
+		g.Line(st, corners(r.path)...)
+	}
+}
+
+// otherEdges lists one edge for each pair of tables that does not
+// include the focused table. N counts the foreign keys of the pair.
+func (m *Canvas) otherEdges(focus schema.TableID) []edge {
+	type pair struct{ p, c schema.TableID }
+	at := map[pair]int{}
+	var out []edge
+	for _, b := range m.Boxes {
+		if b.ID == focus {
+			continue
+		}
+		for _, fk := range m.s.Tables[b.ID].ForeignKeys {
+			if _, ok := m.by[fk.Parent]; !ok || fk.Parent == focus {
+				continue
+			}
+			k := pair{fk.Parent, b.ID}
+			if i, ok := at[k]; ok {
+				out[i].n++
+				continue
+			}
+			at[k] = len(out)
+			out = append(out, edge{fk.Parent, b.ID, 1})
+		}
+	}
+	return out
+}
+
+// loop draws a self reference as a short hook on the right of the box,
+// with the ↻ mark ("o" in ASCII) in it.
+func loop(g *glyph.Grid, b Box, unicode bool, st glyph.Style) {
+	x, y := b.X+b.W, b.Y+1
+	mark := "↻"
+	if !unicode {
+		mark = "o"
+	}
+	g.Line(st, glyph.Point{X: x, Y: y}, glyph.Point{X: x + 2, Y: y},
+		glyph.Point{X: x + 2, Y: y + 1}, glyph.Point{X: x, Y: y + 1})
+	g.Put(x+1, y, mark, st)
+}
+
+// drawBox draws a box of two lines: the name in the top border, the row
+// count in the bottom border. The focused box is heavy and has a marker.
 func drawBox(g *glyph.Grid, b Box, focus, unicode bool, st glyph.Style) {
 	set := glyph.SetFor(unicode)
 	f := set.Light
+	name := b.Name
 	if focus {
 		f = set.Heavy
+		mark := ">"
+		if unicode {
+			mark = "▶"
+		}
+		name = mark + " " + name
 	}
-	tl, tr, bl, br, h, v := f.TL, f.TR, f.BL, f.BR, f.H, f.V
+	bot := b.Y + b.H - 1
 	for x := 1; x < b.W-1; x++ {
-		g.Put(b.X+x, b.Y, h, st)
-		g.Put(b.X+x, b.Y+b.H-1, h, st)
+		g.Put(b.X+x, b.Y, f.H, st)
+		g.Put(b.X+x, bot, f.H, st)
 	}
-	g.Put(b.X, b.Y, tl, st)
-	g.Put(b.X+b.W-1, b.Y, tr, st)
-	g.Put(b.X, b.Y+b.H-1, bl, st)
-	g.Put(b.X+b.W-1, b.Y+b.H-1, br, st)
-	for y := 1; y < b.H-1; y++ {
-		g.Put(b.X, b.Y+y, v, st)
-		g.Put(b.X+b.W-1, b.Y+y, v, st)
+	g.Put(b.X, b.Y, f.TL, st)
+	g.Put(b.X+b.W-1, b.Y, f.TR, st)
+	g.Put(b.X, bot, f.BL, st)
+	g.Put(b.X+b.W-1, bot, f.BR, st)
+	g.Put(b.X+2, b.Y, " "+name+" ", st)
+	if b.Rows != "" {
+		g.Put(b.X+2, bot, " ", st)
+		g.Put(b.X+3, bot, b.Rows, diagram.Dim)
+		g.Put(b.X+3+len([]rune(b.Rows)), bot, " ", st)
 	}
-	g.Put(b.X+2, b.Y+1, b.Name, st)
-	g.Put(b.X+2, b.Y+2, b.Rows, st)
 }
 
-// edge is one foreign key of the focused table, drawn from the parent
-// down to the child.
+// edge is one foreign key, drawn from the parent down to the child.
 type edge struct {
 	parent, child schema.TableID
-	one           bool
+	n             int // foreign keys between the two tables
 }
 
-// edgesOf lists the foreign keys that leave and enter a table.
+// edgesOf lists the edges that leave and enter a table: one for each
+// other table, even when two foreign keys join them.
 func (m *Canvas) edgesOf(id schema.TableID) []edge {
 	t, ok := m.s.Tables[id]
 	if !ok {
 		return nil
 	}
 	var out []edge
+	at := map[edgeKey]int{}
+	add := func(p, c schema.TableID) {
+		k := edgeKey{p, c}
+		if i, ok := at[k]; ok {
+			out[i].n++
+			return
+		}
+		at[k] = len(out)
+		out = append(out, edge{p, c, 1})
+	}
 	for _, fk := range t.ForeignKeys {
 		if _, ok := m.by[fk.Parent]; ok {
-			out = append(out, edge{fk.Parent, id, fk.OneToOne})
+			add(fk.Parent, id)
 		}
 	}
 	for _, in := range m.s.Incoming(id) {
@@ -149,11 +227,13 @@ func (m *Canvas) edgesOf(id schema.TableID) []edge {
 			continue // the loop is in the first list
 		}
 		if _, ok := m.by[in.Child.ID]; ok {
-			out = append(out, edge{id, in.Child.ID, in.Key.OneToOne})
+			add(id, in.Child.ID)
 		}
 	}
 	return out
 }
+
+type edgeKey struct{ p, c schema.TableID }
 
 // corners reduces a path of cells to its end points and its turns.
 func corners(p []glyph.Point) []glyph.Point {
@@ -173,6 +253,11 @@ type router struct {
 	w, h     int
 	obstacle []bool
 	used     []glyph.Dir
+	// Search state for route, kept between calls. A cell of dist is
+	// valid only when its seen value is gen.
+	dist, prev []int32
+	seen       []uint32
+	gen        uint32
 }
 
 var (
@@ -219,26 +304,51 @@ func (r *router) route(p, c Box) []glyph.Point {
 			target[q2*r.w+x] = x
 		}
 	}
-	dist := map[int]int{}
-	prev := map[int]int{}
+	n := r.w * r.h * 4
+	if len(r.dist) != n {
+		r.dist, r.prev, r.seen = make([]int32, n), make([]int32, n), make([]uint32, n)
+	}
+	r.gen++
+	get := func(s int) (int, bool) {
+		if r.seen[s] != r.gen {
+			return 0, false
+		}
+		return int(r.dist[s]), true
+	}
+	set := func(s, d, p int) { r.seen[s], r.dist[s], r.prev[s] = r.gen, int32(d), int32(p) }
+	// The estimate is the grid distance to the target row and columns.
+	// It never says more than the true cost, so the path is still the
+	// cheapest.
+	lo, hi, ty := r.w, -1, c.Y-2
+	for cell := range target {
+		lo, hi = min(lo, cell%r.w), max(hi, cell%r.w)
+	}
+	est := func(x, y int) int {
+		d := y - ty
+		if d < 0 {
+			d = -d
+		}
+		return d + max(0, lo-x, x-hi)
+	}
 	var pq queue
 	state := func(x, y, d int) int { return (y*r.w+x)*4 + d }
 	for x := p.X + 1; x < p.X+p.W-1; x++ {
 		a, a2 := p.Y+p.H, p.Y+p.H+1
 		if r.free(x, a) && r.free(x, a2) && r.used[a*r.w+x] == 0 && r.used[a2*r.w+x] == 0 {
 			s := state(x, a2, 2)
-			dist[s], prev[s] = 0, -1
-			heap.Push(&pq, item{s, 0})
+			set(s, 0, -1)
+			heap.Push(&pq, item{s, est(x, a2)})
 		}
 	}
 	end := -1
-	for pq.Len() > 0 {
+	for pq.Len() > 0 && len(target) > 0 {
 		it := heap.Pop(&pq).(item)
-		if it.cost > dist[it.state] {
-			continue
-		}
 		cell, d := it.state/4, it.state%4
 		x, y := cell%r.w, cell/r.w
+		g, _ := get(it.state)
+		if it.cost > g+est(x, y) {
+			continue
+		}
 		if _, ok := target[cell]; ok {
 			end = it.state
 			break
@@ -268,9 +378,9 @@ func (r *router) route(p, c Box) []glyph.Point {
 				cost += cross
 			}
 			s := state(nx, ny, nd)
-			if old, ok := dist[s]; !ok || it.cost+cost < old {
-				dist[s], prev[s] = it.cost+cost, it.state
-				heap.Push(&pq, item{s, it.cost + cost})
+			if old, ok := get(s); !ok || g+cost < old {
+				set(s, g+cost, it.state)
+				heap.Push(&pq, item{s, g + cost + est(nx, ny)})
 			}
 		}
 	}
@@ -278,7 +388,7 @@ func (r *router) route(p, c Box) []glyph.Point {
 		return nil
 	}
 	var rev []glyph.Point
-	for s := end; s >= 0; s = prev[s] {
+	for s := end; s >= 0; s = int(r.prev[s]) {
 		cell := s / 4
 		rev = append(rev, glyph.Point{X: cell % r.w, Y: cell / r.w})
 	}
@@ -307,90 +417,4 @@ func (r *router) record(path []glyph.Point) {
 	for _, q := range []glyph.Point{path[0], path[len(path)-1]} {
 		r.used[q.Y*r.w+q.X] = glyph.N | glyph.E | glyph.S | glyph.W
 	}
-}
-
-// bundle lays out n paths between the same two boxes, side by side: they
-// never cross each other. The paths are straight down when the boxes
-// overlap, else nested Z shapes. It returns nil if there is no room.
-func (r *router) bundle(p, c Box, n int) [][]glyph.Point {
-	sy, ey := p.Y+p.H, c.Y-1 // the rows of the marks
-	pLo, pHi := p.X+1, p.X+p.W-2
-	cLo, cHi := c.X+1, c.X+c.W-2
-	var paths [][]glyph.Point
-	switch lo, hi := max(pLo, cLo), min(pHi, cHi); {
-	case hi-lo+1 >= n: // straight down
-		for i := 0; i < n; i++ {
-			paths = append(paths, zig(sy, ey, lo+i, sy+1, lo+i))
-		}
-	case pHi < cLo || cHi < pLo:
-		right := pHi < cLo
-		if ey-2 < sy+n { // rows sy+1 to ey-2 hold the turns
-			return nil
-		}
-		if cHi-cLo+1 < n || pHi-pLo+1 < n {
-			return nil
-		}
-		for i := 0; i < n; i++ {
-			// Path 0 is the outer one: highest, and nearest the far side.
-			if right {
-				paths = append(paths, zig(sy, ey, pHi-i, sy+1+i, cLo+n-1-i))
-			} else {
-				paths = append(paths, zig(sy, ey, pLo+i, sy+1+i, cHi-n+1+i))
-			}
-		}
-	default:
-		return nil
-	}
-	for _, path := range paths {
-		if !r.fits(path) {
-			return nil
-		}
-	}
-	return paths
-}
-
-// zig is the path down from row y0 at x0 to row ty, across to tx, and down
-// to row y1. All its cells are listed.
-func zig(y0, y1, x0, ty, tx int) []glyph.Point {
-	var path []glyph.Point
-	for y := y0; y <= ty; y++ {
-		path = append(path, glyph.Point{X: x0, Y: y})
-	}
-	for x := x0; x != tx; {
-		if x < tx {
-			x++
-		} else {
-			x--
-		}
-		path = append(path, glyph.Point{X: x, Y: ty})
-	}
-	for y := ty + 1; y <= y1; y++ {
-		path = append(path, glyph.Point{X: tx, Y: y})
-	}
-	return path
-}
-
-// fits reports whether a path can use its cells: they are free, the ends
-// and the turns are unused, and it crosses other paths at right angles.
-func (r *router) fits(path []glyph.Point) bool {
-	for i, q := range path {
-		if !r.free(q.X, q.Y) {
-			return false
-		}
-		u := r.used[q.Y*r.w+q.X]
-		if u == 0 {
-			continue
-		}
-		if i < 2 || i >= len(path)-2 {
-			return false
-		}
-		a, b := path[i-1], path[i+1]
-		switch {
-		case a.X == b.X && u == glyph.E|glyph.W: // goes straight down across a line
-		case a.Y == b.Y && u == glyph.N|glyph.S: // goes straight across a line
-		default:
-			return false
-		}
-	}
-	return true
 }

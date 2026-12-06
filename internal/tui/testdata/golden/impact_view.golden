@@ -1,10 +1,8 @@
  dovetail  ·  test.db                                                                                                   
-┏━ Tables 1/36 ━━━━━━━━━━━━┓┌─ seller_revenue  ·  view  ·  Delete impact ──────────────────────────────────────────────┐
-┃/ seller_revenue          ┃│A view holds no rows to delete.                                                           │
+┏━ Tables 1/36 ━━━━━━━━━━━━┓┌─ seller_revenue  view · Delete impact ───────────────────────────────────────────────────┐
+┃ / seller_revenue         ┃│ A view holds no rows to delete.                                                          │
 ┃                          ┃│                                                                                          │
-┃▶ seller_revenue      view┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
+┃ ▶ seller_revenue  [view] ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
@@ -35,6 +33,8 @@
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
-┃◆N = hub table            ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
- j/k move  d impact  / filter  esc clear  esc close  [ hide list  tab canvas  space menu  ? help  q quit
+ j/k move  d impact  esc close  / filter  [ hide list  v canvas  space menu  ? help

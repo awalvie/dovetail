@@ -14,7 +14,7 @@ Examples:
 
 Available Commands:
   completion  Generate the autocompletion script for the specified shell
-  export      Print the whole schema as a diagram in another format
+  export      Print the whole schema as a Mermaid diagram
   help        Help about any command
   impact      Print what a delete in a table removes, nulls or blocks
   show        Print the columns and relations of a table
@@ -22,8 +22,8 @@ Available Commands:
 Flags:
       --demo          use the built-in sample database; needs no connection
   -h, --help          help for dovetail
-  -w, --no-password   never prompt for a password
-  -W, --password      always prompt for a password
+  -w, --no-password   never ask for a password
+  -W, --password      always ask for a password
   -v, --version       version for dovetail
 
 Use "dovetail [command] --help" for more information about a command.

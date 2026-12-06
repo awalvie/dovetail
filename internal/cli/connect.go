@@ -19,8 +19,8 @@ import (
 type connFlags struct{ noPrompt, forcePrompt bool }
 
 func (f *connFlags) add(cmd *cobra.Command) {
-	cmd.Flags().BoolVarP(&f.noPrompt, "no-password", "w", false, "never prompt for a password")
-	cmd.Flags().BoolVarP(&f.forcePrompt, "password", "W", false, "always prompt for a password")
+	cmd.Flags().BoolVarP(&f.noPrompt, "no-password", "w", false, "never ask for a password")
+	cmd.Flags().BoolVarP(&f.forcePrompt, "password", "W", false, "always ask for a password")
 }
 
 // prompter is replaced in tests.

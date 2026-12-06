@@ -256,6 +256,16 @@ func (s *Schema) Children(id TableID) []Incoming {
 	return out
 }
 
+// ChildTables counts the tables that point at the table, each once however
+// many keys it has. Self references do not count.
+func (s *Schema) ChildTables(id TableID) int {
+	seen := map[TableID]bool{}
+	for _, in := range s.Children(id) {
+		seen[in.Child.ID] = true
+	}
+	return len(seen)
+}
+
 // HasUniqueOn reports whether a unique index (or the primary key) covers
 // exactly the given columns, in any order. Partial and expression
 // indexes do not count.

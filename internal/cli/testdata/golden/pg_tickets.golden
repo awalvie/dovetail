@@ -1,7 +1,6 @@
 tickets
 
 kind: table
-rows: ?
 triggers: runs on delete
 
 COLUMN       TYPE                      NULL  PK
@@ -16,9 +15,9 @@ closed_at    timestamp with time zone  yes
 PARENTS
 COLUMNS      TABLE               ON DELETE    ROWS  NOTES
 assignee_id  users (id)          NO ACTION    ~3
-queue_id     ticket_queues (id)  SET DEFAULT  ?
+queue_id     ticket_queues (id)  SET DEFAULT
 reporter_id  users (id)          RESTRICT     ~3
-team_id      teams_archive (id)  NO ACTION    ?     not validated
+team_id      teams_archive (id)  NO ACTION          not validated
 
 CHILDREN
 COLUMNS  TABLE  ON DELETE  ROWS  NOTES

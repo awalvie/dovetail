@@ -18,4 +18,4 @@ actor_id  users (id)  NO ACTION  ~3
 
 CHILDREN
 COLUMNS          TABLE                                      ON DELETE  ROWS  NOTES
-id, occurred_at  audit.event_notes (event_id, occurred_at)  NO ACTION  ?
+id, occurred_at  audit.event_notes (event_id, occurred_at)  NO ACTION

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/awalvie/dovetail/internal/cli"
@@ -196,4 +197,37 @@ func TestHelp(t *testing.T) {
 		t.Fatal(err)
 	}
 	golden.Assert(t, "help", out)
+}
+
+func TestTableNameMatching(t *testing.T) {
+	db := fixture.SQLite(t, "complex_sqlite.sql")
+	if _, err := run(t, "show", "Users", db); err != nil {
+		t.Fatalf("case-folded name: %v", err)
+	}
+	if _, err := run(t, "show", "legacyimport", db); err != nil {
+		t.Fatalf("case-folded name: %v", err)
+	}
+}
+
+func TestNameErrors(t *testing.T) {
+	db := fixture.SQLite(t, "complex_sqlite.sql")
+	var sb strings.Builder
+	for _, args := range [][]string{
+		{"show", "ordrs", db},
+		{"impact", "usrs", db},
+		{"show", "zzzzzz", db},
+		{"show", "--demo"},
+		{"impact", "--demo"},
+		{"show", "a", "b", "c"},
+		{"impact", "a", "b", "c"},
+		{"export", "--mermaid", "a", "b"},
+		{"a", "b"},
+	} {
+		_, err := run(t, args...)
+		if err == nil {
+			t.Fatalf("%v: want error", args)
+		}
+		sb.WriteString(strings.Join(args[:min(2, len(args))], " ") + ": " + err.Error() + "\n")
+	}
+	golden.Assert(t, "name_errors", sb.String())
 }

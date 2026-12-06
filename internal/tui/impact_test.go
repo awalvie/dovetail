@@ -16,7 +16,7 @@ func TestImpact(t *testing.T) {
 	golden.Assert(t, "impact_users", plain(m))
 	// Esc closes the tree and brings back the diagram.
 	m, _ = m.Update(key("esc"))
-	if !strings.Contains(plain(m), "children 18") || strings.Contains(plain(m), "Delete impact") {
+	if !strings.Contains(plain(m), "children 16") || strings.Contains(plain(m), "Delete impact") {
 		t.Fatal("esc did not close the delete impact")
 	}
 }

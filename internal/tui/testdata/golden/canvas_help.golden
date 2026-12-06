@@ -1,40 +1,40 @@
  dovetail  ·  test.db                                                                                                   
-┏━ Canvas · 36 tables · addresses ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-┃                                                                                                                      ┃
-┃                                                                                                                      ┃
-┃                                                                                                                      ┃
-┃                                                                                ┌─────────┐                           ┃
-┃                                                                                │ users   │                           ┃
-┃                                                                                │ ~3 rows │                           ┃
-┃                                                                                └─────────┘                           ┃
-┃                                      ┏━ Keys ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓ ┼                                    ┃
-┃                                      ┃ tab       back to the table view       ┃ │                                    ┃
-┃                                      ┃                                        ┃ │                                    ┃
-┃                                      ┃ Canvas                                 ┃ │                                    ┃
-┃                                      ┃ h/j/k/l   focus the nearest table      ┃─┘                                    ┃
-┃                                      ┃ /         jump to a table by name      ┃                                      ┃
-┃─────────┐                            ┃ enter     open the table view          ┃                                      ┃
-┃achments │                            ┃ ┼         parent end of an edge        ┃                                      ┃
-┃s ?      │                            ┃ ▼         child end of an edge         ┃                                      ┃
-┃─────────┘                            ┃                                        ┃                                      ┃
-┃                                      ┃ Everywhere                             ┃                                      ┃
-┃                                      ┃ x         delete impact; esc closes it ┃──┐                                   ┃
-┃                                      ┃ c         swap detail mode and diagram ┃─┐│                                   ┃
-┃                                      ┃ [         show or hide the table list  ┃ ││                                   ┃
-┃                                      ┃ tab       table view / canvas          ┃ ││                                   ┃
-┃                                      ┃ space     command menu                 ┃ ▼▼                                   ┃
-┃                                      ┃ ?         this help                    ┃┌────────┐                            ┃
-┃                                      ┃ q         quit                         ┃│ orders │                            ┃
-┃                                      ┃                                        ┃│ rows ? │                            ┃
-┃                                      ┃ esc closes this help                   ┃└────────┘                            ┃
-┃                                      ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛                                      ┃
-┃                                                                                                                      ┃
-┃                                                                                                                      ┃
-┃                                                                                                                      ┃
-┃                                                                                                                      ┃
-┃                                                                                                                      ┃
-┃                                                                                                           ┌──────────┃
-┃                                                                                                           │ messages ┃
-┃                                                                                                           │ rows ?   ┃
-┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- esc close
+┌─ Tables  1-28/36 ────────┐┏━ Canvas  1 parent · 1 child ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+│ / filter                 │┃                                                                                          ┃
+│                          │┃                                                                                  ┌─┐     ┃
+│ ▶ addresses      ╭─ Keyboard Shortcuts ───────────────────────────────────────────────── 1-28/47 ─╮          │ │     ┃
+│   api_keys       │                                                                                │─ users ───┐│     ┃
+│   attachments    │  CANVAS                                                                        │─ ~3 rows ─┘├↻┐   ┃
+│   cart_items     │  ──────────────────────────────────────────────────────────────                ││││││    ││ ├─┘   ┃
+│   carts          │      h j k l        - Focus the nearest linked table                           ││││││    ││ │     ┃
+│   categories     │      H J K L        - Pan half a screen                                        │┼┼┘││    ││ │     ┃
+│   comments       │      0              - Centre on the focused table                              │┼┘ ││    ││ │     ┃
+│   employees      │      /              - Jump to a table by name                                  │┘  ││    │└─┼─────┃
+│   events         │      <enter>        - Open the table view                                      │   ││    │  │     ┃
+│   invoices       │      t              - Focus the table list                                     │   ││    │  │     ┃
+│   messages       │      x              - Delete impact                                            │   ││    │  │     ┃
+│   order_items    │      c              - Detail of the table                                      │   ││    │  │     ┃
+│   orders         │                                                                                │   ││    │  └─────┃
+│   payments       │  GLOBAL                                                                        │┐  ││    │        ┃
+│   payouts        │  ──────────────────────────────────────────────────────────────                │┼──┘│    │        ┃
+│   permissions    │      <esc>          - Back: close, clear, leave                                ││   │    │        ┃
+│   product_tags   │      <backspace>    - Same as <esc>                                            ││   │    └────────▸
+│   product_variant│      <tab>          - Next pane                                                │ orders ───┐      ┃
+│   products       │      v              - Switch table view / canvas                               │───────────┘      ┃
+│   refunds        │      <space>        - Command menu                                             │          │       ┃
+│   reviews        │      ?              - Show this help                                           │          │       ┃
+│   role_permission│      q              - Quit (top level)                                         │          │       ┃
+│   roles          │                                                                                │          │       ┃
+│   seller_revenue │  TABLES AND NEIGHBOURS                                                         │          └───────┃
+│   sellers        │  ──────────────────────────────────────────────────────────────                │                  ┃
+│   shipment_items │      j / k          - Move down / up                                           │                  ┃
+│   shipments      │      <enter> / l    - Focus the table on the canvas                            │                  ┃
+│   tags           │      /              - Filter the list (the canvas stays)                       │                  ┃
+│                  │                                                                                │                  ┃
+└──────────────────│  MOUSE                                                                         │                  ┃
+┌─ Neighbours ─────│                                                                                │                  ┃
+│   ↑ users        ╰────────────────────────────────────────────────────── / search · <esc> close ──╯                  ┃
+│   ↓ orders            ×2 │┃    │                         │                                                           ┃
+│                          │┃s ───┐                        │                                                           ┃
+└──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━▾━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+ j/k scroll  / search  esc close

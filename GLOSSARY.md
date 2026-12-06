@@ -57,5 +57,5 @@ The tree of rows that a delete in one table removes, nulls or blocks, through ON
 _Avoid_: Cascade view, blast radius
 
 **Hub table**:
-A table with so many children that they do not fit as separate boxes.
+A table with so many children (more than five) that the diagram folds them into one list box. The table list shows its child count; other tables show none.
 _Avoid_: Central table, core table

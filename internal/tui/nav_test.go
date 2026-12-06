@@ -81,7 +81,7 @@ func TestSelectChildrenAndSides(t *testing.T) {
 }
 
 func TestEnterAndBackspaceDoNothingAtRest(t *testing.T) {
-	m := onTable(loadSQLite(t), colorprofile.ANSI, 120, 40, "orders")
+	m := press(onTable(loadSQLite(t), colorprofile.ANSI, 120, 40, "orders"), "esc") // esc clears the filter
 	if plain(press(m, "enter")) != plain(m) {
 		t.Fatal("enter moved with nothing selected")
 	}
@@ -183,7 +183,7 @@ func TestFooterNamesKeys(t *testing.T) {
 	if f := footer(press(d, "l")); !strings.Contains(f, "enter go to") {
 		t.Errorf("selected footer: %q", f)
 	}
-	if f := footer(press(onTable(s, a, 160, 40, "refunds"), "h enter")); !strings.Contains(f, "backspace back") {
+	if f := footer(press(onTable(s, a, 160, 40, "refunds"), "h enter")); !strings.Contains(f, "esc back") {
 		t.Errorf("path footer: %q", f)
 	}
 }

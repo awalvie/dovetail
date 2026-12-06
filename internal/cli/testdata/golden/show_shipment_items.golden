@@ -1,7 +1,6 @@
 shipment_items
 
 kind: table
-rows: ?
 
 COLUMN       TYPE      NULL  PK
 shipment_id  bigint    no    yes
@@ -11,8 +10,8 @@ quantity     INTEGER   no
 
 PARENTS
 COLUMNS            TABLE                            ON DELETE  ROWS  NOTES
-shipment_id        shipments (id)                   CASCADE    ?
-order_id, line_no  order_items (order_id, line_no)  NO ACTION  ?
+shipment_id        shipments (id)                   CASCADE
+order_id, line_no  order_items (order_id, line_no)  NO ACTION
 
 CHILDREN
 COLUMNS  TABLE  ON DELETE  ROWS  NOTES

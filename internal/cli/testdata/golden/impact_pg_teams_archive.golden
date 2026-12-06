@@ -1,4 +1,5 @@
 Delete impact of teams_archive
-  may block    tickets (team_id)  NO ACTION
+  may block    tickets (team_id)
 
+May block: the rule is NO ACTION, unless the line says RESTRICT. A child row then stops the delete.
 Limits: this follows foreign key rules only. It counts no rows. Triggers, rules, deferred keys and keys that are not enforced can change the result.

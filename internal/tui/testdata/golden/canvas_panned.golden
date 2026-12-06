@@ -1,0 +1,40 @@
+ dovetail  ·  test.db                                                                                                   
+┌─ Tables  1-28/36 ────────┐┏━ Canvas  1 parent · 1 child ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━▴ +1━┓
+│ / filter                 │┃                          ││   │    └─────────────────────────────────────────────────────┃
+│                          │┃                         ┌─ orders ───┐                                                   ┃
+│ ▶ addresses              │┃                         └────────────┘                                                   ┃
+│   api_keys               │┃                                     │                                                    ┃
+│   attachments            │┃                                     │                                                    ┃
+│   cart_items             │┃                                     │                                                    ┃
+│   carts                  │┃                                     │                                                    ┃
+│   categories             │┃                                     └─────────────────────────────────────────┐          ┃
+│   comments               │┃                                                                               │          ┃
+│   employees              │┃                                                          ┌─ messages ───┐    ┌─ invoices ┃
+│   events                 │┃                                                          └──────────────┘    └───────────┃
+│   invoices               │┃                                                                               │          ┃
+│   messages               │┃                                                                               │          ┃
+│   order_items            │┃                                                                               │          ┃
+│   orders                 │┃                                                                               │          ┃
+│   payments               │┃                                                                               │          ┃
+│   payouts                │┃                                                                               │          ┃
+│   permissions            │┃                                                                              ┌─ payments ┃
+│   product_tags           │┃                                                                              └───────────┃
+│   product_variants       │┃                                                                               │          ┃
+│   products               │┃                                                                               │          ┃
+│   refunds                │┃                                                                               │          ┃
+│   reviews                │┃───────────────────────────────────────────────────────────────────────────────┘          ┃
+│   role_permissions       │┃───────────────────────────────────────────────────┐              ┌───────────────────────┃
+│   roles                  │┃                                                   │              │                       ┃
+│   seller_revenue  [view] │┃                        ┌─ shipments ───┐         ┌─ cart_items ───┐    ┌─ order_items ───┃
+│   sellers                │┃                        └───────────────┘         └────────────────┘    └─────────────────┃
+│   shipment_items         │┃                         │                                               │                ┃
+│   shipments              │┃                         │                                               │                ┃
+│   tags                   │┃                         │                                               │                ┃
+│                          │┃                         │                                               │                ┃
+└──────────────────────────┘┃                         │               ┌───────────────────────────────┘                ┃
+┌─ Neighbours ─────────────┐┃                         │               │                                                ┃
+│   ↑ users                │┃                     ┌─ shipment_items ───┐                                               ┃
+│   ↓ orders            ×2 │┃                     └────────────────────┘                                               ┃
+│                          │┃                                                                                          ┃
+└──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+ h/j/k/l move  H/J/K/L pan  0 centre  / jump  enter open  x impact  c detail  tab pane  esc back  space menu  ? help

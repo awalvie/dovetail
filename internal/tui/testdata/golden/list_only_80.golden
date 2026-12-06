@@ -1,0 +1,24 @@
+ dovetail  ·  test.db                                                           
+┏━ Tables  1-17/36 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ / filter                                                                     ┃
+┃                                                                              ┃
+┃ ▶ addresses                                                                  ┃
+┃   api_keys                                                                   ┃
+┃   attachments                                                                ┃
+┃   cart_items                                                                 ┃
+┃   carts                                                                      ┃
+┃   categories                                                                 ┃
+┃   comments                                                                   ┃
+┃   employees                                                                  ┃
+┃   events                                                                     ┃
+┃   invoices                                                                   ┃
+┃   messages                                                                   ┃
+┃   order_items                                                                ┃
+┃   orders                                                                     ┃
+┃   payments                                                                   ┃
+┃   payouts                                                                    ┃
+┃   permissions                                                                ┃
+┃   product_tags                                                               ┃
+┃                                                                              ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+ j/k move  d diagram  / filter  x impact  c detail  space menu  ? help  q quit

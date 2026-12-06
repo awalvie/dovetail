@@ -40,6 +40,7 @@ type picker struct {
 	mode   pickMode
 	fields [3]string
 	field  int
+	edit   string     // name of the connection that the form edits; "" adds one
 	note   string     // one line under the list: a result or an error
 	busy   string     // name of the connection that is loading
 	opened conn.Saved // the connection that is loading, or waits for a password
@@ -106,7 +107,13 @@ func (p picker) listKey(k string) (picker, tea.Cmd) {
 	case "G", "end":
 		p.cursor = max(len(p.list)-1, 0)
 	case "a":
-		p.mode, p.fields, p.field, p.note = pickAdd, [3]string{}, 0, ""
+		p.mode, p.fields, p.field, p.edit, p.note = pickAdd, [3]string{}, 0, "", ""
+	case "e":
+		if len(p.list) > 0 {
+			// The saved URL holds no password, so the form shows none.
+			s := p.list[p.cursor]
+			p.mode, p.fields, p.field, p.edit, p.note = pickAdd, [3]string{s.Name, s.URL, s.PasswordCommand}, 0, s.Name, ""
+		}
 	case "d":
 		if len(p.list) > 0 {
 			p.mode, p.note = pickDelete, ""
@@ -144,7 +151,7 @@ func (p picker) passwordKey(msg tea.KeyPressMsg) (picker, tea.Cmd) {
 func (p picker) addKey(msg tea.KeyPressMsg) picker {
 	switch k := msg.String(); k {
 	case "esc":
-		p.mode, p.note = pickList, ""
+		p.mode, p.edit, p.note = pickList, "", ""
 	case "tab", "down":
 		p.field = (p.field + 1) % len(p.fields)
 	case "shift+tab", "up":
@@ -168,12 +175,20 @@ func (p picker) addKey(msg tea.KeyPressMsg) picker {
 }
 
 func (p picker) save() picker {
-	s, err := conn.AddSaved(conn.Saved{Name: p.fields[0], URL: p.fields[1], PasswordCommand: p.fields[2]})
+	in := conn.Saved{Name: p.fields[0], URL: p.fields[1], PasswordCommand: p.fields[2]}
+	var s conn.Saved
+	var err error
+	if p.edit != "" {
+		s, err = conn.UpdateSaved(p.edit, in)
+	} else {
+		s, err = conn.AddSaved(in)
+	}
 	if err != nil {
 		p.note = "Not saved: " + err.Error()
 		return p
 	}
 	p.mode = pickList
+	p.edit = ""
 	p.note = fmt.Sprintf("Saved %q. The password is not saved.", s.Name)
 	p.reload()
 	for i, o := range p.list {
@@ -195,7 +210,7 @@ func (p picker) deleteKey(k string) picker {
 		}
 		p.mode = pickList
 		p.reload()
-	case "n", "esc":
+	case "n", "esc", "backspace":
 		p.mode = pickList
 	}
 	return p
@@ -203,7 +218,7 @@ func (p picker) deleteKey(k string) picker {
 
 func (p picker) view() string {
 	if p.w < minW || p.h < minH {
-		return fmt.Sprintf("Terminal too small: dovetail needs %dx%d and this is %dx%d.", minW, minH, p.w, p.h)
+		return p.tooSmallText()
 	}
 	top := p.fit(p.st.paint(p.st.bold, " dovetail")+p.st.paint(p.st.dim, "  "+p.g.hubSep()+"  connections"), p.w)
 	bh := p.bodyHeight()
@@ -283,7 +298,11 @@ func (p picker) addBox() []string {
 	if p.note != "" {
 		lines = append(lines, "", p.note)
 	}
-	return p.popup("Add connection", lines)
+	title := "Add connection"
+	if p.edit != "" {
+		title = "Edit connection"
+	}
+	return p.popup(title, lines)
 }
 
 func (p picker) footer() string {
@@ -299,7 +318,14 @@ func (p picker) footer() string {
 	case p.mode == pickPassword:
 		hs = []hint{{"enter", "open"}, {"esc", "cancel"}}
 	default:
-		hs = []hint{{"j/k", "move"}, {"enter", "open"}, {"a", "add"}, {"d", "delete"}, {"q", "quit"}}
+		if len(p.list) > 0 {
+			hs = []hint{{"j/k", "move"}, {"enter", "open"}}
+		}
+		hs = append(hs, hint{"a", "add"})
+		if len(p.list) > 0 {
+			hs = append(hs, hint{"e", "edit"}, hint{"d", "delete"})
+		}
+		hs = append(hs, hint{"q", "quit"})
 	}
 	out := " "
 	for i, h := range hs {

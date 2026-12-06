@@ -1,24 +1,24 @@
 
- [ teams ]─○┼─┐    ┌─ users ───────────────┐        ┌─ children 18 ────────────────────┐
-              │ ┌○┼│ PK id                 │─┬─┼───<│ addresses      user_id           │
-              │ │  │    email           U  │ ├─┼───<│ api_keys       user_id           │
-              │ │  │    display_name       │ ├─○┼─○<│ carts          user_id…          │
-              └─┼○<│ FK primary_team_id  ? │ ├─┼───<│ team_members   user_id           │
-                └○<│ FK invited_by_id    ? │ ├─○┼──┼│ user_profiles  user_id…          │
-                   │    created_at         │ ├─┼───<│ user_roles     user_id           │
-                   │    deleted_at       ? │ ├─○┼─○<│ teams          lead_id…          │
-                   └───────────────────────┘ ├─┼───<│ attachments    uploade…          │
-                   ↺ self invited_by_id  SE… ├─┼───<│ comments       author_…          │
-                                             ├─┼───┼│ employees      user_id           │
-                                             ├─○┼─○<│ events         actor_i…          │
-                                             ├─┼───<│ messages       recipie…          │
-                                             ├─┼───<│ messages       sender_…          │
-                                             ├─┼───<│ orders         buyer_id          │
-                                             ├─○┼─○<│ products       created…          │
-                                             ├─○┼─○<│ products       updated…          │
-                                             ├─┼───<│ reviews        author_…          │
-                                             └─┼───<│ sellers        owner_id          │
-                                                    └──────────────────────────────────┘
+ [ teams ]─┐ ┌─ users ───────────────────┐     ┌─ children 16 ─────────────────────────┐
+           │ │ PK id                     │──┬──│ addresses      user_id        removes │
+           │ │    email           uniq   │  ├──│ api_keys       user_id        removes │
+           │ │    display_name           │  ├──│ carts          user_id…       removes │
+           └─│ FK primary_team_id      ? │  ├──│ team_members   user_id        removes │
+             │ FK invited_by_id        ? │  ├──│ user_profiles  user_id…  1:1  removes │
+             │    created_at             │  ├──│ user_roles     user_id        removes │
+             │    deleted_at           ? │  ├──│ teams          lead_id…       nulls   │
+             └───────────────────────────┘  ├──│ attachments    uploade…       blocks  │
+             ↻ self invited_by_id  nulls    ├──│ comments       author_…       blocks  │
+                                            ├──│ employees      user_id   1:1  blocks  │
+                                            ├──│ events         actor_i…       blocks  │
+                                            ├──│ messages       recipie…       blocks  │
+                                            ├──│ messages       sender_…       blocks  │
+                                            ├──│ orders         buyer_id       blocks  │
+                                            ├──│ products       created…       blocks  │
+                                            ├──│ products       updated…       blocks  │
+                                            ├──│ reviews        author_…       blocks  │
+                                            └──│ sellers        owner_id       blocks  │
+                                               └───────────────────────────────────────┘
 
 
 

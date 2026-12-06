@@ -30,7 +30,7 @@ func table(rows [][]string) string {
 func ColumnsText(t *schema.Table) string { return columns(t) }
 
 // ColumnsMarked is ColumnsText with short marks, like the diagram: "?"
-// for a nullable column, and PK, FK and U (unique alone) in the KEY column.
+// for a nullable column, and PK, FK and uniq (unique alone) in the KEY column.
 func ColumnsMarked(t *schema.Table) string {
 	rows := [][]string{{"COLUMN", "TYPE", "NULL", "KEY"}}
 	for _, c := range t.Columns {
@@ -46,7 +46,7 @@ func ColumnsMarked(t *schema.Table) string {
 			key = append(key, "FK")
 		}
 		if c.PKPos == 0 && t.HasUniqueOn([]string{c.Name}) {
-			key = append(key, "U")
+			key = append(key, "uniq")
 		}
 		rows = append(rows, []string{c.Name, columnType(c), null, strings.Join(key, " ")})
 	}
@@ -93,7 +93,7 @@ func ParentsText(s *schema.Schema, t *schema.Table) string {
 	rows := [][]string{{"COLUMNS", "TABLE", "ON DELETE", "ROWS", "NOTES"}}
 	for i := range t.ForeignKeys {
 		fk := &t.ForeignKeys[i]
-		other, orows := fk.ParentName, "?"
+		other, orows := fk.ParentName, ""
 		if p := s.Tables[fk.Parent]; p != nil {
 			orows = Rows(p)
 			other = Label(s, p)

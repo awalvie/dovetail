@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/charmbracelet/x/ansi"
@@ -24,7 +25,8 @@ func (r *renderer) fit(s string, w int) string {
 }
 
 // box draws a pane with a title in its top border. Lines are cut or
-// padded to the inside. A focused pane has a heavy border.
+// padded to the inside. A focused pane has a heavy border. A tab in the
+// title starts its note, which is dim.
 func (r *renderer) box(title string, lines []string, w, h int, focused bool) []string {
 	bc := r.g.Light
 	paint := func(s string) string { return r.st.paint(r.st.dim, s) }
@@ -33,12 +35,21 @@ func (r *renderer) box(title string, lines []string, w, h int, focused bool) []s
 		paint = func(s string) string { return r.st.paint(r.st.accent, s) }
 	}
 	iw := w - 2
-	t := " " + title + " "
+	head, note, _ := strings.Cut(title, "\t")
+	head = " " + head
+	t := head + " "
+	if note != "" {
+		t = head + "  " + note + " "
+	}
 	if ansi.StringWidth(t) > iw-2 {
 		t = ansi.Truncate(t, max(iw-2, 0), r.g.Ellipsis)
 	}
 	fill := max(iw-1-ansi.StringWidth(t), 0)
-	out := []string{paint(bc.TL+bc.H) + r.st.paint(r.st.bold, t) + paint(strings.Repeat(bc.H, fill)+bc.TR)}
+	title = r.st.paint(r.st.bold, t)
+	if len(t) > len(head) {
+		title = r.st.paint(r.st.bold, head) + r.st.paint(r.st.dim, t[len(head):])
+	}
+	out := []string{paint(bc.TL+bc.H) + title + paint(strings.Repeat(bc.H, fill)+bc.TR)}
 	for i := 0; i < h-2; i++ {
 		l := ""
 		if i < len(lines) {
@@ -82,3 +93,34 @@ func (r *renderer) popup(title string, lines []string) []string {
 	}
 	return r.box(title, padded, w, len(lines)+2, true)
 }
+
+// centre puts lines in the middle of a w x h area.
+func (r *renderer) centre(lines []string, w, h int) []string {
+	bw := 0
+	for _, l := range lines {
+		bw = max(bw, ansi.StringWidth(l))
+	}
+	pad := strings.Repeat(" ", max((w-bw)/2, 0))
+	out := make([]string, 0, h)
+	for i := 0; i < (h-len(lines))/2; i++ {
+		out = append(out, "")
+	}
+	for _, l := range lines {
+		out = append(out, pad+l)
+	}
+	return out
+}
+
+// tooSmallText is the whole screen when the terminal is below the
+// minimum size: one message, in the middle.
+func tooSmallText(w, h int) string {
+	msg := fmt.Sprintf("Terminal too small: dovetail needs %dx%d and this is %dx%d.", minW, minH, w, h)
+	if w < 1 {
+		return msg
+	}
+	r := renderer{}
+	lines := strings.Split(ansi.Wrap(msg, w, ""), "\n")
+	return strings.Join(r.centre(lines, w, h), "\n")
+}
+
+func (r *renderer) tooSmallText() string { return tooSmallText(r.w, r.h) }

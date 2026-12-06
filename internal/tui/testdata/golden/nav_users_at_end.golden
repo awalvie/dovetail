@@ -1,40 +1,40 @@
  dovetail  ·  test.db                                                                                                   
-┌─ Tables 36 ──────────────┐┏━ refunds → payments → invoices → orders → users  ·  table  ·  1 parent  ·  18 children ━━┓
-│/ filter                  │┃                                                                                          ┃
-│                          │┃ ┌─ teams ┐         ┌─ users ───────────────────────┐        ┌─ children 18 ────────────┐ ┃
-│  addresses              ?│┃ │ PK id  │─○┼─┐ ┌○┼│ PK id              INTEGER    │─┬─┼───<│ addresses      user_id   │ ┃
-│  api_keys               ?│┃ └────────┘    │ │  │    email           TEXT    U  │ ├─┼───<│ api_keys       user_id   │ ┃
-│  attachments            ?│┃               │ │  │    display_name    TEXT       │ ├─○┼─○<│ carts          user_id…  │ ┃
-│  cart_items             ?│┃               └─┼○<│ FK primary_team_id bigint   ? │ ├─┼───<│ team_members   user_id   │ ┃
-│  carts                  ?│┃                 └○<│ FK invited_by_id   bigint   ? │ ├─○┼──┼│ user_profiles  user_id…  │ ┃
-│  categories             ?│┃                    │    created_at      TEXT       │ ├─┼───<│ user_roles     user_id   │ ┃
-│  comments               ?│┃                    │    deleted_at      TEXT     ? │ ├─○┼─○<│ teams          lead_id…  │ ┃
-│  employees              ?│┃                    └───────────────────────────────┘ ├─┼───<│ attachments    uploade…  │ ┃
-│  events                 ?│┃                    ↺ self invited_by_id  SET NULL    ├─┼───<│ comments       author_…  │ ┃
-│  invoices               ?│┃                                                      ├─┼───┼│ employees      user_id   │ ┃
-│  messages               ?│┃                                                      ├─○┼─○<│ events         actor_i…  │ ┃
-│  order_items            ?│┃                                                      ├─┼───<│ messages       recipie…  │ ┃
-│  orders                 ?│┃                                                      ├─┼───<│ messages       sender_…  │ ┃
-│  payments               ?│┃                                                      ├─┼───<│ orders         buyer_id  │ ┃
-│  payouts                ?│┃                                                      ├─○┼─○<│ products       created…  │ ┃
-│  permissions            ?│┃                                                      ├─○┼─○<│ products       updated…  │ ┃
-│  product_tags           ?│┃                                                      ├─┼───<│ reviews        author_…  │ ┃
-│  product_variants       ?│┃                                                      └─┼───<│ sellers        owner_id  │ ┃
-│  products               ?│┃                                                             └──────────────────────────┘ ┃
-│  refunds                ?│┃                                                                                          ┃
-│  reviews                ?│┃                                                                                          ┃
-│  role_permissions       ?│┃                                                                                          ┃
-│  roles                  ?│┃                                                                                          ┃
-│  seller_revenue      view│┃                                                                                          ┃
-│  sellers                ?│┃                                                                                          ┃
-│  shipment_items         ?│┃                                                                                          ┃
-│  shipments              ?│┃                                                                                          ┃
-│  tags                   ?│┃                                                                                          ┃
-│  team_members           ?│┃                                                                                          ┃
-│  teams                  ?│┃                                                                                          ┃
-│  user_profiles          ?│┃                                                                                          ┃
-│  user_roles             ?│┃                                                                                          ┃
-│▶ users             ◆18 ~3│┃                                                                                          ┃
-│◆N = hub table            │┃                                                                                          ┃
+┌─ Tables  1-33/36 ────────┐┏━ refunds → payments → invoices → orders → users  1 parent · 16 children ━━━━━━━━━━━━━━━━━┓
+│ / filter                 │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│   addresses              │┃                                                                                          ┃
+│   api_keys               │┃                                                                                          ┃
+│   attachments            │┃                                                                                          ┃
+│   cart_items             │┃                                                                                          ┃
+│   carts                  │┃                                                                                          ┃
+│   categories             │┃                                                                                          ┃
+│   comments               │┃ ┌─ teams ┐   ┌─ users ───────────────────────────┐     ┌─ children 16 ─────────────────┐ ┃
+│   employees              │┃ │ PK id  │─┐ │ PK id              INTEGER        │──┬──│ addresses   user_id   removes │ ┃
+│   events                 │┃ └────────┘ │ │    email           TEXT    uniq   │  ├──│ api_keys    user_id   removes │ ┃
+│   invoices               │┃            │ │    display_name    TEXT           │  ├──│ carts       user_id…  removes │ ┃
+│   messages               │┃            └─│ FK primary_team_id bigint       ? │  ├──│ team_memb…  user_id   removes │ ┃
+│   order_items            │┃              │ FK invited_by_id   bigint       ? │  ├──│ user_prof…  user_id…  removes │ ┃
+│   orders                 │┃              │    created_at      TEXT           │  ├──│ user_roles  user_id   removes │ ┃
+│   payments               │┃              │    deleted_at      TEXT         ? │  ├──│ teams       lead_id…  nulls   │ ┃
+│   payouts                │┃              └───────────────────────────────────┘  ├──│ attachmen…  uploade…  blocks  │ ┃
+│   permissions            │┃              ↻ self invited_by_id  nulls            ├──│ comments    author_…  blocks  │ ┃
+│   product_tags           │┃                                                     ├──│ employees   user_id   blocks  │ ┃
+│   product_variants       │┃                                                     ├──│ events      actor_i…  blocks  │ ┃
+│   products               │┃                                                     ├──│ messages    recipie…  blocks  │ ┃
+│   refunds                │┃                                                     ├──│ messages    sender_…  blocks  │ ┃
+│   reviews                │┃                                                     ├──│ orders      buyer_id  blocks  │ ┃
+│   role_permissions       │┃                                                     ├──│ products    created…  blocks  │ ┃
+│   roles                  │┃                                                     ├──│ products    updated…  blocks  │ ┃
+│   seller_revenue  [view] │┃                                                     ├──│ reviews     author_…  blocks  │ ┃
+│   sellers                │┃                                                     └──│ sellers     owner_id  blocks  │ ┃
+│   shipment_items         │┃                                                        └───────────────────────────────┘ ┃
+│   shipments              │┃                                                                                          ┃
+│   tags                   │┃                                                                                          ┃
+│   team_members           │┃                                                                                          ┃
+│   teams                  │┃                                                                                          ┃
+│   user_profiles          │┃                                                                                          ┃
+│   user_roles             │┃                                                                                          ┃
+│ ▶ users             [16] │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- h/j/k/l select  t tables  backspace back  / filter  x impact  c detail  [ hide list  tab canvas  space menu  ? help
+ h/j/k/l select  t tables  esc back  / filter  x impact  c detail  [ hide list  v canvas  space menu  ? help  q quit

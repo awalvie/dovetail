@@ -1,40 +1,40 @@
  dovetail  -  test.db                                                                                                   
-#= Tables 36 ==============#+- addresses  -  table  -  1 parent  -  2 children ----------------------------------------+
-#/ filter                  #|                                                                                          |
-#                          #| +- users +     #= addresses ===============#        +- orders x2 ---------------+        |
-#> addresses              ?#| | PK id  |-|-+ # PK id          INTEGER    #-+-|---<| FK billing_address_id     |        |
-#  api_keys               ?#| +--------+   +<# FK user_id     bigint     # +-o|-o<| FK shipping_address_id  ? |        |
-#  attachments            ?#|                #    line1       TEXT       #        +---------------------------+        |
-#  cart_items             ?#|                #    line2       TEXT     ? #                                             |
-#  carts                  ?#|                #    postal_code TEXT       #                                             |
-#  categories             ?#|                #    city        TEXT       #                                             |
-#  comments               ?#|                #    country     char(2)    #                                             |
-#  employees              ?#|                #===========================#                                             |
-#  events                 ?#|                                                                                          |
-#  invoices               ?#|                                                                                          |
-#  messages               ?#|                                                                                          |
-#  order_items            ?#|                                                                                          |
-#  orders                 ?#|                                                                                          |
-#  payments               ?#|                                                                                          |
-#  payouts                ?#|                                                                                          |
-#  permissions            ?#|                                                                                          |
-#  product_tags           ?#|                                                                                          |
-#  product_variants       ?#|                                                                                          |
-#  products               ?#|                                                                                          |
-#  refunds                ?#|                                                                                          |
-#  reviews                ?#|                                                                                          |
-#  role_permissions       ?#|                                                                                          |
-#  roles                  ?#|                                                                                          |
-#  seller_revenue      view#|                                                                                          |
-#  sellers                ?#|                                                                                          |
-#  shipment_items         ?#|                                                                                          |
-#  shipments              ?#|                                                                                          |
-#  tags                   ?#|                                                                                          |
-#  team_members           ?#|                                                                                          |
-#  teams                  ?#|                                                                                          |
-#  user_profiles          ?#|                                                                                          |
-#  user_roles             ?#|                                                                                          |
-#  users             *18 ~3#|                                                                                          |
-#*N = hub table            #|                                                                                          |
+#= Tables  1-33/36 ========#+- addresses  1 parent - 1 child ----------------------------------------------------------+
+# / filter                 #|                                                                                          |
+#                          #|                                                                                          |
+# > addresses              #|                                                                                          |
+#   api_keys               #|                                                                                          |
+#   attachments            #|                                                                                          |
+#   cart_items             #|                                                                                          |
+#   carts                  #|                                                                                          |
+#   categories             #|                                                                                          |
+#   comments               #|                                                                                          |
+#   employees              #|                                                                                          |
+#   events                 #|                                                                                          |
+#   invoices               #|                                                                                          |
+#   messages               #|                                                                                          |
+#   order_items            #| +- users +           #= addresses ==============#           +- orders x2 --------------+ |
+#   orders                 #| | PK id  |-removes-+ # PK id          INTEGER   #--+-blocks-| FK billing_address_id    | |
+#   payments               #| +--------+         +-# FK user_id     bigint    #  +-blocks-| FK shipping_address_id ? | |
+#   payouts                #|                      #    line1       TEXT      #           +--------------------------+ |
+#   permissions            #|                      #    line2       TEXT    ? #                                        |
+#   product_tags           #|                      #    postal_code TEXT      #                                        |
+#   product_variants       #|                      #    city        TEXT      #                                        |
+#   products               #|                      #    country     char(2)   #                                        |
+#   refunds                #|                      #==========================#                                        |
+#   reviews                #|                                                                                          |
+#   role_permissions       #|                                                                                          |
+#   roles                  #|                                                                                          |
+#   seller_revenue  [view] #|                                                                                          |
+#   sellers                #|                                                                                          |
+#   shipment_items         #|                                                                                          |
+#   shipments              #|                                                                                          |
+#   tags                   #|                                                                                          |
+#   team_members           #|                                                                                          |
+#   teams                  #|                                                                                          |
+#   user_profiles          #|                                                                                          |
+#   user_roles             #|                                                                                          |
+#   users             [16] #|                                                                                          |
+#                          #|                                                                                          |
 #==========================#+------------------------------------------------------------------------------------------+
- j/k move  d diagram  / filter  x impact  c detail  [ hide list  tab canvas  space menu  ? help  q quit
+ j/k move  d diagram  / filter  x impact  c detail  [ hide list  v canvas  space menu  ? help  q quit

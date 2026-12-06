@@ -1,0 +1,30 @@
+ dovetail  ·  connections                                                                                               
+┏━ Saved connections 3 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃   local                postgres://bob@localhost/app                                                                  ┃
+┃ ▶ vault                postgres://bob@db.example.com/prod  [password command]                                        ┃
+┃   scratch              /tmp/scratch.db                                                                               ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                            ┏━ Edit connection ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓                            ┃
+┃                            ┃ Name                                                       ┃                            ┃
+┃                            ┃   vault_                                                   ┃                            ┃
+┃                            ┃                                                            ┃                            ┃
+┃                            ┃ URL or file                                                ┃                            ┃
+┃                            ┃   postgres://bob@db.example.com/prod                       ┃                            ┃
+┃                            ┃                                                            ┃                            ┃
+┃                            ┃ Password command (optional)                                ┃                            ┃
+┃                            ┃   op read x                                                ┃                            ┃
+┃                            ┃                                                            ┃                            ┃
+┃                            ┃ A password in the URL is cut before saving.                ┃                            ┃
+┃                            ┃ Example: postgres://user@host/db or app.db                 ┃                            ┃
+┃                            ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛                            ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┃                                                                                                                      ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+ tab next field  enter next / save  esc cancel                                                                          

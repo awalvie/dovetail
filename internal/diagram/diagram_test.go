@@ -1,6 +1,7 @@
 package diagram_test
 
 import (
+	"strconv"
 	"strings"
 	"testing"
 
@@ -59,7 +60,7 @@ func TestOrders(t *testing.T) {
 func TestOrdersContent(t *testing.T) {
 	s := load(t)
 	got := lay(t, s, "orders", diagram.Selection{}, 120, true)
-	for _, want := range []string{"users", "carts", "addresses ×2", "order_items", "shipments", "NO ACTION", "CASCADE", "shipping_address_id"} {
+	for _, want := range []string{"users", "carts", "addresses ×2", "order_items", "shipments", "blocks", "removes", "shipping_address_id"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("missing %q in\n%s", want, got)
 		}
@@ -69,8 +70,8 @@ func TestOrdersContent(t *testing.T) {
 	}
 	// cart_id is nullable and unique.
 	for _, l := range strings.Split(got, "\n") {
-		if strings.Contains(l, "cart_id") && !strings.Contains(l, "U?") {
-			t.Errorf("cart_id row lacks U?: %q", l)
+		if strings.Contains(l, "cart_id") && !(strings.Contains(l, "uniq") && strings.Contains(l, "?")) {
+			t.Errorf("cart_id row lacks uniq and ?: %q", l)
 		}
 	}
 }
@@ -129,7 +130,7 @@ func TestSelfReferenceLoop(t *testing.T) {
 	got := lay(t, s, "employees", diagram.Selection{}, 120, true)
 	golden.Assert(t, "employees_120", got)
 	golden.Assert(t, "employees_120_ascii", lay(t, s, "employees", diagram.Selection{}, 120, false))
-	if !strings.Contains(got, "↺") {
+	if !strings.Contains(got, "↻ self") {
 		t.Errorf("no loop:\n%s", got)
 	}
 }
@@ -145,24 +146,101 @@ func TestChipsBelow90(t *testing.T) {
 	golden.Assert(t, "users_89_chips", lay(t, s, "users", diagram.Selection{}, 89, true))
 }
 
-func TestCardinalityMarks(t *testing.T) {
+// Lines join boxes: no crow's feet, no circles, no arrowheads.
+func TestNoEdgeMarks(t *testing.T) {
 	s := load(t)
-	// invoices.order_id is NOT NULL and unique: one-to-one.
-	got := lay(t, s, "orders", diagram.Selection{}, 120, true)
-	for _, l := range strings.Split(got, "\n") {
-		switch {
-		case strings.Contains(l, "invoices"):
-		}
-	}
-	golden.Assert(t, "orders_marks", got)
-	for _, mark := range []string{"┼", "○┼", "<", "○<"} {
-		if !strings.Contains(got, mark) {
-			t.Errorf("missing mark %q:\n%s", mark, got)
+	for _, name := range []string{"orders", "users", "employees", "shipment_items"} {
+		for _, w := range []int{89, 120} {
+			got := lay(t, s, name, diagram.Selection{}, w, true)
+			if strings.ContainsAny(got, "○<▶▼◀▲↺") {
+				t.Errorf("%s at %d has an edge mark:\n%s", name, w, got)
+			}
 		}
 	}
 	asc := lay(t, s, "orders", diagram.Selection{}, 120, false)
 	if strings.ContainsAny(asc, "○┼×…◄") {
 		t.Errorf("ASCII diagram holds Unicode:\n%s", asc)
+	}
+}
+
+// 1:1 shows for a full unique key only; a partial index does not count.
+func TestOneToOneMark(t *testing.T) {
+	s := load(t)
+	got := lay(t, s, "orders", diagram.Selection{}, 120, true)
+	if !strings.Contains(got, "1:1 blocks") {
+		t.Errorf("invoices lacks 1:1:\n%s", got)
+	}
+	if n := strings.Count(got, "1:1"); n != 2 { // invoices and carts
+		t.Errorf("%d 1:1 marks, want 2:\n%s", n, got)
+	}
+	users := lay(t, s, "users", diagram.Selection{}, 120, true)
+	golden.Assert(t, "orders_marks", got)
+	for _, l := range strings.Split(users, "\n") {
+		if strings.Contains(l, "user_profiles") && !strings.Contains(l, "1:1") {
+			t.Errorf("user_profiles row lacks 1:1: %q", l)
+		}
+		if strings.Contains(l, "addresses") && strings.Contains(l, "1:1") {
+			t.Errorf("addresses row has 1:1: %q", l)
+		}
+	}
+}
+
+// The children box counts tables, not keys: messages holds two keys.
+func TestChildrenCountsTables(t *testing.T) {
+	s := load(t)
+	got := lay(t, s, "users", diagram.Selection{}, 120, true)
+	n := s.ChildTables(table(t, s, "users").ID)
+	if n >= len(s.Children(table(t, s, "users").ID)) {
+		t.Fatal("fixture has no table with two keys to users")
+	}
+	if !strings.Contains(got, "children "+itoa(n)+" ") {
+		t.Errorf("want children %d:\n%s", n, got)
+	}
+}
+
+// A box taller than the pane cuts its last rows and says how many.
+func TestListBoxCut(t *testing.T) {
+	s := load(t)
+	u := table(t, s, "users")
+	g, _ := diagram.Layout(s, u, diagram.Selection{}, 120, 12, diagram.Options{Unicode: true})
+	got := draw(g, glyph.Unicode)
+	rows := len(s.Incoming(u.ID)) - len(selfKeys(u))
+	if !strings.Contains(got, "↓ ") || !strings.Contains(got, " more") {
+		t.Fatalf("no more line:\n%s", got)
+	}
+	golden.Assert(t, "users_120_cut", got)
+	// The selected row stays in view.
+	g, row := diagram.Layout(s, u, diagram.Selection{Side: diagram.Children, Index: rows - 1}, 120, 12, diagram.Options{Unicode: true})
+	got = draw(g, glyph.Unicode)
+	if row < 0 || strings.Contains(got, " more") {
+		t.Fatalf("row %d, selection last:\n%s", row, got)
+	}
+}
+
+func selfKeys(t *schema.Table) []int {
+	var out []int
+	for i, fk := range t.ForeignKeys {
+		if fk.Parent == t.ID {
+			out = append(out, i)
+		}
+	}
+	return out
+}
+
+func itoa(n int) string { return strconv.Itoa(n) }
+
+// A narrow list box cuts the column name, never the rule.
+func TestListBoxKeepsRule(t *testing.T) {
+	s := load(t)
+	for w := 70; w <= 120; w += 2 {
+		got := lay(t, s, "users", diagram.Selection{}, w, true)
+		for _, l := range strings.Split(got, "\n") {
+			if strings.Contains(l, "uploader") || strings.Contains(l, "attachments") {
+				if !strings.Contains(l, "blocks") {
+					t.Fatalf("w=%d: rule dropped: %q\n%s", w, l, got)
+				}
+			}
+		}
 	}
 }
 
@@ -219,7 +297,7 @@ func TestRulesAreNeverShortened(t *testing.T) {
 	for _, name := range []string{"orders", "users", "addresses"} {
 		for w := 70; w <= 130; w += 3 {
 			got := lay(t, s, name, diagram.Selection{}, w, true)
-			for _, bad := range []string{"CASC ", "CASC─", "NO ACT ", "NO ACT─", "NO ACT…", "SET…", "RESTR ", "SET DEF "} {
+			for _, bad := range []string{"remov ", "remov─", "block ", "block─", "block…", "null ", "nulls…", "sets ", "sets─"} {
 				if strings.Contains(got, bad) {
 					t.Fatalf("%s at %d has %q:\n%s", name, w, bad, got)
 				}

@@ -13,9 +13,6 @@ import (
 type chars struct {
 	tl, tr, bl, br, h, v string
 	ell, times           string
-	parentEnd, parentOpt string
-	childMany, childOpt  string
-	one                  string
 }
 
 type boxKind int
@@ -34,15 +31,10 @@ func charsFor(unicode bool, k boxKind) chars {
 	}
 	c := chars{ell: set.Ellipsis, times: set.Times,
 		tl: f.TL, tr: f.TR, bl: f.BL, br: f.BR, h: f.H, v: f.V}
-	switch {
-	case unicode:
-		c.parentEnd, c.parentOpt, c.childMany, c.childOpt, c.one = "┼", "○┼", "<", "○<", "┼"
-		if k == selectBox {
+	if k == selectBox {
+		if unicode {
 			c.tl, c.tr, c.bl, c.br, c.h, c.v = set.Heavy.TL, set.Heavy.TR, set.Heavy.BL, set.Heavy.BR, set.Heavy.H, set.Heavy.V
-		}
-	default:
-		c.parentEnd, c.parentOpt, c.childMany, c.childOpt, c.one = "|", "o|", "<", "o<", "|"
-		if k == selectBox {
+		} else {
 			c.tl, c.tr, c.bl, c.br, c.h, c.v = "*", "*", "*", "*", "-", "!"
 		}
 	}
@@ -57,7 +49,6 @@ type edge struct {
 	item     int           // index of the item that holds the edge
 	yF, yN   int           // rows: focused table side, neighbour side
 	trunkIdx int
-	loop     bool // self reference: ends on the focused table
 }
 
 // nullable is true when the key can be NULL: any column may be.
@@ -70,27 +61,6 @@ func (e *edge) nullable() bool {
 		}
 	}
 	return false
-}
-
-// parentMark is the crow's foot at the parent end: a bar when the key
-// is NOT NULL, a circle and a bar when it can be NULL.
-func (e *edge) parentMark(c chars) string {
-	if e.nullable() {
-		return c.parentOpt
-	}
-	return c.parentEnd
-}
-
-// childMark is the crow's foot at the child end: a bar for a one-to-one
-// key, else a foot, with a circle when the key can be NULL.
-func (e *edge) childMark(c chars) string {
-	switch {
-	case e.fk.OneToOne:
-		return c.one
-	case e.nullable():
-		return c.childOpt
-	}
-	return c.childMany
 }
 
 type blockKind int
@@ -108,6 +78,7 @@ type block struct {
 	cols  []string // the columns that show in a box
 	title string
 	rows  []listRow // the rows of a list box
+	more  int       // list box: rows cut, told by a last line
 	edges []*edge
 	item  int // for a box or chip: its item
 	y, h  int
@@ -116,13 +87,14 @@ type block struct {
 	hardW int // least width at all
 	sp    spec
 	lw    [3]int // list box: widths of the name, column and rule cells
+	ow    int    // list box: width of the 1:1 cell, 0 when no row has one
 	lmin  [4]int // list box: least widths of the name and column cells, soft then hard
 }
 
 type listRow struct {
-	e                *edge
-	t                *schema.Table
-	name, cols, rule string
+	e                     *edge
+	t                     *schema.Table
+	name, cols, one, rule string
 }
 
 type sideData struct {
@@ -151,7 +123,12 @@ func (d *drawer) side(t *schema.Table, parents, chips bool) *sideData {
 				if e.nullable() {
 					cols += " ?"
 				}
-				rows = append(rows, listRow{e: e, t: n.t, name: render.Label(d.s, n.t), cols: cols, rule: e.fk.OnDelete.String()})
+				one := ""
+				if e.fk.OneToOne {
+					one = "1:1"
+				}
+				rows = append(rows, listRow{e: e, t: n.t, name: render.Label(d.s, n.t), cols: cols,
+					one: one, rule: render.DeleteWord(e.fk)})
 			}
 		}
 		sort.SliceStable(rows, func(i, j int) bool {
@@ -168,7 +145,19 @@ func (d *drawer) side(t *schema.Table, parents, chips bool) *sideData {
 			r.e.item = i
 			sd.items = append(sd.items, Item{Table: r.t, Key: r.e.fk})
 		}
-		sd.blocks = []*block{d.listBox(rows, parents)}
+		// A box taller than the pane cuts its last rows, but never the
+		// selected one.
+		shown := len(rows)
+		if d.cap > 0 && shown > d.cap {
+			shown = d.cap - 1 // the last line tells how many are cut
+			if (parents && d.sel.Side == Parents) || (!parents && d.sel.Side == Children) {
+				shown = max(shown, d.sel.Index+1)
+			}
+			if shown >= len(rows)-1 {
+				shown = len(rows)
+			}
+		}
+		sd.blocks = []*block{d.listBox(rows[:shown], len(rows)-shown, len(ns), parents)}
 		return sd
 	}
 	for i, n := range ns {
@@ -216,7 +205,8 @@ func columnsText(cols []string) string {
 	return "(" + strings.Join(cols, ", ") + ")"
 }
 
-// ruleRank sorts the harshest ON DELETE rule first.
+// ruleRank sorts the harshest ON DELETE rule first. NO ACTION and RESTRICT
+// both block.
 func ruleRank(r schema.Rule) int {
 	switch r {
 	case schema.Cascade:
@@ -225,10 +215,8 @@ func ruleRank(r schema.Rule) int {
 		return 1
 	case schema.SetDefault:
 		return 2
-	case schema.Restrict:
-		return 3
 	}
-	return 4
+	return 3
 }
 
 func (d *drawer) chip(text string, edges []*edge, item int) *block {
@@ -242,32 +230,61 @@ func (d *drawer) chip(text string, edges []*edge, item int) *block {
 	return b
 }
 
-func (d *drawer) listBox(rows []listRow, parents bool) *block {
+// listBox builds a list box of rows. more rows are cut, and n is the
+// number of tables in the whole list.
+func (d *drawer) listBox(rows []listRow, more, n int, parents bool) *block {
 	title := "children"
 	if parents {
 		title = "parents"
 	}
-	b := &block{kind: listBlock, rows: rows, h: len(rows) + 2}
-	var nw, cw, rw int
+	b := &block{kind: listBlock, rows: rows, more: more, h: len(rows) + 2}
+	if more > 0 {
+		b.h++
+	}
+	var nw, cw, ow, rw int
 	for i, r := range rows {
 		nw = max(nw, runewidth.StringWidth(r.name))
 		cw = max(cw, runewidth.StringWidth(r.cols))
+		ow = max(ow, runewidth.StringWidth(r.one))
 		rw = max(rw, runewidth.StringWidth(r.rule))
 		r.e.yN = i // made absolute by stack
 		b.edges = append(b.edges, r.e)
 	}
-	b.title = title + " " + itoa(len(rows))
+	b.title = title + " " + itoa(n)
 	titleW := runewidth.StringWidth(b.title) + 5
-	// Names come first. Cut the cols, then drop the rule (the status line
-	// of the selected edge tells it), then cut the names.
+	if more > 0 {
+		titleW = max(titleW, runewidth.StringWidth(d.moreText(more))+4)
+	}
+	// Names come first. Cut the cols, then drop the 1:1 marks, then cut
+	// the names. The rule stays whole.
 	cwMin, nwMin := listFloors(rows, nw, cw, minFocus)
 	cwHard, nwHard := listFloors(rows, nw, cw, 5)
 	b.lw = [3]int{nw, cw, rw}
+	b.ow = ow
 	b.lmin = [4]int{nwMin, cwMin, nwHard, cwHard}
-	b.w = max(4+nw+2+cw+2+rw, titleW)
-	b.minW = min(max(4+nw+2+cwMin, titleW), b.w)
-	b.hardW = min(max(4+nwHard+2+cwHard, titleW), b.minW)
+	b.w = max(listNeed(nw, cw, ow, rw), titleW)
+	b.minW = min(max(listNeed(nwMin, cwMin, 0, rw), titleW), b.w)
+	b.hardW = min(max(listNeed(nwHard, cwHard, 0, rw), titleW), b.minW)
 	return b
+}
+
+// moreText is the last line of a list box that cuts rows.
+func (d *drawer) moreText(n int) string {
+	arrow := "v"
+	if d.o.Unicode {
+		arrow = "↓"
+	}
+	return arrow + " " + itoa(n) + " more"
+}
+
+// listNeed is the width of a list box with the given cells: borders and
+// a space inside each, and two spaces between the cells.
+func listNeed(nw, cw, ow, rw int) int {
+	w := 4 + nw + 2 + cw + 2 + rw
+	if ow > 0 {
+		w += ow + 2
+	}
+	return w
 }
 
 // listFloors returns the least widths of the cols cell and the name cell
@@ -302,17 +319,18 @@ func listFloors(rows []listRow, nw, cw, floor int) (cwMin, nwMin int) {
 	return
 }
 
-// listWidths returns the widths of the name, cols and rule cells of a
-// list box w cells wide. A rule width of 0 means the rule is dropped.
-func listWidths(b *block, w int) (nw, cw, rw int) {
-	nw, cw, rw = b.lw[0], b.lw[1], b.lw[2]
-	over := 4 + nw + 2 + cw + 2 + rw - w
+// listWidths returns the widths of the name, cols, 1:1 and rule cells of
+// a list box w cells wide. A 1:1 width of 0 means the marks are dropped.
+// The rule is never cut.
+func listWidths(b *block, w int) (nw, cw, ow, rw int) {
+	nw, cw, ow, rw = b.lw[0], b.lw[1], b.ow, b.lw[2]
+	over := listNeed(nw, cw, ow, rw) - w
 	if over > 0 {
 		n := min(over, cw-b.lmin[1])
 		cw, over = cw-n, over-n
 	}
-	if over > 0 {
-		over, rw = over-(rw+2), 0
+	if over > 0 && ow > 0 {
+		over, ow = over-(ow+2), 0
 	}
 	if over > 0 {
 		n := min(over, nw-b.lmin[0])
@@ -398,7 +416,10 @@ func labelTexts(b *block, y int) (full, rule string) {
 		if e.yN != y {
 			continue
 		}
-		r := e.fk.OnDelete.String()
+		r := render.DeleteWord(e.fk)
+		if e.fk.OneToOne {
+			r = "1:1 " + r
+		}
 		f := r
 		if len(e.fk.Pairs) > 1 {
 			f = columnsText(e.fk.ChildColumns()) + " " + r
@@ -428,16 +449,23 @@ func edgeLabel(b *block, y, w int) (string, glyph.Style) {
 		if e.yN != y {
 			continue
 		}
-		switch e.fk.OnDelete {
-		case schema.Cascade:
-			st = Cascade
-		case schema.SetNull, schema.SetDefault:
-			if st != Cascade {
-				st = SetNull
-			}
+		if rs := ruleStyle(e.fk.OnDelete); rs == Cascade || (rs == SetNull && st != Cascade) {
+			st = rs
 		}
 	}
 	return text, st
+}
+
+// ruleStyle is the style of an ON DELETE rule: removes is red, nulls and
+// sets default are yellow, blocks is dim.
+func ruleStyle(r schema.Rule) glyph.Style {
+	switch r {
+	case schema.Cascade:
+		return Cascade
+	case schema.SetNull, schema.SetDefault:
+		return SetNull
+	}
+	return Dim
 }
 
 // group collects the parents or the children of t, one entry per table,

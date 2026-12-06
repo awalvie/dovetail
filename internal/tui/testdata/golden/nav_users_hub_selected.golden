@@ -1,26 +1,32 @@
  dovetail  ·  test.db                                                                                                   
-┌─ Tables 1/36 ────────────┐┏━ users  ·  table  ·  1 parent  ·  18 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-│/ users                   │┃                                                                                          ┃
-│                          │┃ ┌─ teams ┐         ┌─ users ───────────────────────┐        ┌─ children 18 ────────────┐ ┃
-│▶ users             ◆18 ~3│┃ │ PK id  │─○┼─┐ ┌○┼│ PK id              INTEGER    │─┬─┼───<│ addresses      user_id   │ ┃
-│                          │┃ └────────┘    │ │  │    email           TEXT    U  │ ├─┼───<│ api_keys       user_id   │ ┃
-│                          │┃               │ │  │    display_name    TEXT       │ ├─○┼─○<│ carts          user_id…  │ ┃
-│                          │┃               └─┼○<│ FK primary_team_id bigint   ? │ ├─┼───<│▶team_members   user_id   │ ┃
-│                          │┃                 └○<│ FK invited_by_id   bigint   ? │ ├─○┼──┼│ user_profiles  user_id…  │ ┃
-│                          │┃                    │    created_at      TEXT       │ ├─┼───<│ user_roles     user_id   │ ┃
-│                          │┃                    │    deleted_at      TEXT     ? │ ├─○┼─○<│ teams          lead_id…  │ ┃
-│                          │┃                    └───────────────────────────────┘ ├─┼───<│ attachments    uploade…  │ ┃
-│                          │┃                    ↺ self invited_by_id  SET NULL    ├─┼───<│ comments       author_…  │ ┃
-│                          │┃                                                      ├─┼───┼│ employees      user_id   │ ┃
-│                          │┃                                                      ├─○┼─○<│ events         actor_i…  │ ┃
-│                          │┃                                                      ├─┼───<│ messages       recipie…  │ ┃
-│                          │┃                                                      ├─┼───<│ messages       sender_…  │ ┃
-│                          │┃                                                      ├─┼───<│ orders         buyer_id  │ ┃
-│                          │┃                                                      ├─○┼─○<│ products       created…  │ ┃
-│                          │┃                                                      ├─○┼─○<│ products       updated…  │ ┃
-│                          │┃                                                      ├─┼───<│ reviews        author_…  │ ┃
-│                          │┃                                                      └─┼───<│ sellers        owner_id  │ ┃
-│                          │┃                                                             └──────────────────────────┘ ┃
+┌─ Tables 1/36 ────────────┐┏━ users  1 parent · 16 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+│ / users                  │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│ ▶ users             [16] │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃ ┌─ teams ┐   ┌─ users ───────────────────────────┐     ┌─ children 16 ─────────────────┐ ┃
+│                          │┃ │ PK id  │─┐ │ PK id              INTEGER        │──┬──│ addresses   user_id   removes │ ┃
+│                          │┃ └────────┘ │ │    email           TEXT    uniq   │  ├──│ api_keys    user_id   removes │ ┃
+│                          │┃            │ │    display_name    TEXT           │  ├──│ carts       user_id…  removes │ ┃
+│                          │┃            └─│ FK primary_team_id bigint       ? │  ├──│▶team_memb…  user_id   removes │ ┃
+│                          │┃              │ FK invited_by_id   bigint       ? │  ├──│ user_prof…  user_id…  removes │ ┃
+│                          │┃              │    created_at      TEXT           │  ├──│ user_roles  user_id   removes │ ┃
+│                          │┃              │    deleted_at      TEXT         ? │  ├──│ teams       lead_id…  nulls   │ ┃
+│                          │┃              └───────────────────────────────────┘  ├──│ attachmen…  uploade…  blocks  │ ┃
+│                          │┃              ↻ self invited_by_id  nulls            ├──│ comments    author_…  blocks  │ ┃
+│                          │┃                                                     ├──│ employees   user_id   blocks  │ ┃
+│                          │┃                                                     ├──│ events      actor_i…  blocks  │ ┃
+│                          │┃                                                     ├──│ messages    recipie…  blocks  │ ┃
+│                          │┃                                                     ├──│ messages    sender_…  blocks  │ ┃
+│                          │┃                                                     ├──│ orders      buyer_id  blocks  │ ┃
+│                          │┃                                                     ├──│ products    created…  blocks  │ ┃
+│                          │┃                                                     ├──│ products    updated…  blocks  │ ┃
+│                          │┃                                                     ├──│ reviews     author_…  blocks  │ ┃
+│                          │┃                                                     └──│ sellers     owner_id  blocks  │ ┃
+│                          │┃                                                        └───────────────────────────────┘ ┃
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
@@ -29,12 +35,6 @@
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│◆N = hub table            │┃ team_members.user_id → users.id  ON DELETE CASCADE                                       ┃
+│                          │┃ team_members.user_id → users.id  ON DELETE CASCADE                                       ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- h/j/k/l select  enter go to  t tables  / filter  esc clear  x impact  c detail  [ hide list  tab canvas  space menu
+ h/j/k/l select  enter go to  t tables  esc clear  / filter  x impact  c detail  v canvas  space menu  ? help  q quit

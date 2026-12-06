@@ -15,8 +15,8 @@ import (
 )
 
 // runTUI opens the TUI. Tests replace it.
-var runTUI = func(ctx context.Context, in io.Reader, out io.Writer, s *schema.Schema, title string) error {
-	return tui.Run(ctx, in, out, s, title)
+var runTUI = func(ctx context.Context, in io.Reader, out io.Writer, s *schema.Schema, title string, load tui.LoadFunc) error {
+	return tui.RunOn(ctx, in, out, s, title, load)
 }
 
 // runPicker opens the connection picker. Tests replace it.
@@ -38,7 +38,7 @@ func NewRootCmd(version string) *cobra.Command {
 			"else $DATABASE_URL, else DATABASE_URL in ./.env. With none of them, and in a\n" +
 			"terminal, dovetail opens the connection picker.",
 		Example:       "  dovetail app.db\n  dovetail postgres://localhost/app",
-		Args:          cobra.MaximumNArgs(1),
+		Args:          argsBetween(0, 1, ""),
 		Version:       version,
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -50,7 +50,7 @@ func NewRootCmd(version string) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return runTUI(cmd.Context(), cmd.InOrStdin(), cmd.OutOrStdout(), s, title)
+			return runTUI(cmd.Context(), cmd.InOrStdin(), cmd.OutOrStdout(), s, title, loadSaved(flags))
 		},
 	}
 	flags.add(root)

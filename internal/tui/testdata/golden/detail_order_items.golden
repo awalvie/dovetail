@@ -1,29 +1,27 @@
  dovetail  ·  test.db                                                                                                   
-┏━ Tables 1/36 ━━━━━━━━━━━━┓┌─ order_items  ·  table  ·  2 parents  ·  1 child ────────────────────────────────────────┐
-┃/ order_items             ┃│Table                                                                                     │
-┃                          ┃│  table, rows ?                                                                           │
-┃▶ order_items            ?┃│                                                                                          │
-┃                          ┃│Columns                                                                                   │
-┃                          ┃│  COLUMN       TYPE      NULL  KEY                                                        │
-┃                          ┃│  order_id     bigint          PK FK                                                      │
-┃                          ┃│  line_no      smallint        PK                                                         │
-┃                          ┃│  variant_id   bigint          FK                                                         │
-┃                          ┃│  quantity     INTEGER                                                                    │
-┃                          ┃│  price_cents  INTEGER                                                                    │
+┏━ Tables 1/36 ━━━━━━━━━━━━┓┌─ order_items  2 parents · 1 child ───────────────────────────────────────────────────────┐
+┃ / order_items            ┃│ Table                                                                                    │
+┃                          ┃│   table                                                                                  │
+┃ ▶ order_items            ┃│                                                                                          │
+┃                          ┃│ Columns                                                                                  │
+┃                          ┃│   COLUMN       TYPE      NULL  KEY                                                       │
+┃                          ┃│   order_id     bigint          PK FK                                                     │
+┃                          ┃│   line_no      smallint        PK                                                        │
+┃                          ┃│   variant_id   bigint          FK                                                        │
+┃                          ┃│   quantity     INTEGER                                                                   │
+┃                          ┃│   price_cents  INTEGER                                                                   │
 ┃                          ┃│                                                                                          │
-┃                          ┃│Indexes                                                                                   │
-┃                          ┃│  PRIMARY KEY  (order_id, line_no)                                                        │
+┃                          ┃│ Indexes                                                                                  │
+┃                          ┃│   PRIMARY KEY  (order_id, line_no)                                                       │
 ┃                          ┃│                                                                                          │
-┃                          ┃│Parents                                                                                   │
-┃                          ┃│  COLUMNS     TABLE                  ON DELETE  ROWS  NOTES                               │
-┃                          ┃│  order_id    orders (id)            CASCADE    ?                                         │
-┃                          ┃│  variant_id  product_variants (id)  NO ACTION  ?                                         │
+┃                          ┃│ Parents                                                                                  │
+┃                          ┃│   COLUMNS     TABLE                  ON DELETE  ROWS  NOTES                              │
+┃                          ┃│   order_id    orders (id)            CASCADE                                             │
+┃                          ┃│   variant_id  product_variants (id)  NO ACTION                                           │
 ┃                          ┃│                                                                                          │
-┃                          ┃│Children                                                                                  │
-┃                          ┃│  COLUMNS            TABLE                               ON DELETE  ROWS  NOTES           │
-┃                          ┃│  order_id, line_no  shipment_items (order_id, line_no)  NO ACTION  ?                     │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
+┃                          ┃│ Children                                                                                 │
+┃                          ┃│   COLUMNS            TABLE                               ON DELETE  ROWS  NOTES          │
+┃                          ┃│   order_id, line_no  shipment_items (order_id, line_no)  NO ACTION                       │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
@@ -35,6 +33,8 @@
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
-┃◆N = hub table            ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
- j/k move  d detail  / filter  esc clear  x impact  c diagram  [ hide list  tab canvas  space menu  ? help  q quit
+ j/k move  d detail  esc clear  / filter  x impact  c diagram  [ hide list  v canvas  space menu  ? help  q quit

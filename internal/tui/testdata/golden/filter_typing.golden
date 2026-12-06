@@ -1,13 +1,26 @@
  dovetail  ·  test.db                                                                                                   
-┏━ Tables 2/36 ━━━━━━━━━━━━┓┌─ order_items  ·  table  ·  2 parents  ·  1 child ────────────────────────────────────────┐
-┃/ ord                     ┃│                                                                                          │
-┃                          ┃│ ┌─ orders ──────────┐     ┌─ order_items ──────────────┐      ┌─ shipment_items ┐        │
-┃▶ order_items            ?┃│ │ PK id             │─┼──<│ PK FK order_id    bigint   │───┼─<│ PK FK order_id  │        │
-┃  orders                 ?┃│ └───────────────────┘     │ PK    line_no     smallint │      │ PK FK line_no   │        │
-┃                          ┃│                         ┌<│ FK    variant_id  bigint   │      └─────────────────┘        │
-┃                          ┃│ ┌─ product_variants ┐   │ │       quantity    INTEGER  │                                 │
-┃                          ┃│ │ PK id             │─┼─┘ │       price_cents INTEGER  │                                 │
-┃                          ┃│ └───────────────────┘     └────────────────────────────┘                                 │
+┏━ Tables 2/36 ━━━━━━━━━━━━┓┌─ order_items  2 parents · 1 child ───────────────────────────────────────────────────────┐
+┃ / ord                    ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃ ▶ order_items            ┃│                                                                                          │
+┃   orders                 ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│  ┌─ orders ──────────┐           ┌─ order_items ──────────────┐     ┌─ shipment_items ┐  │
+┃                          ┃│  │ PK id             │─removes───│ PK FK order_id    bigint   │─────│ PK FK order_id  │  │
+┃                          ┃│  └───────────────────┘           │ PK    line_no     smallint │     │ PK FK line_no   │  │
+┃                          ┃│                                ┌─│ FK    variant_id  bigint   │     └─────────────────┘  │
+┃                          ┃│  ┌─ product_variants ┐         │ │       quantity    INTEGER  │                          │
+┃                          ┃│  │ PK id             │─blocks──┘ │       price_cents INTEGER  │                          │
+┃                          ┃│  └───────────────────┘           └────────────────────────────┘                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
@@ -23,18 +36,5 @@
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃◆N = hub table            ┃│                                                                                          │
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
  type filter  up/down move  enter keep  esc clear

@@ -45,8 +45,12 @@ func (d *drawer) block(b *block, x, w int, sel Selection, side Side) int {
 
 // list draws a list box: one row per foreign key.
 func (d *drawer) list(b *block, x, w int, sel Selection, on bool, marker string) int {
-	d.frame(x, b.y, w, len(b.rows), b.title, plainBox, 0)
-	nw, cw, rw := listWidths(b, w)
+	n := len(b.rows)
+	if b.more > 0 {
+		n++
+	}
+	d.frame(x, b.y, w, n, b.title, plainBox, 0)
+	nw, cw, ow, _ := listWidths(b, w)
 	selRow := -1
 	for i, r := range b.rows {
 		y := b.y + 1 + i
@@ -55,24 +59,28 @@ func (d *drawer) list(b *block, x, w int, sel Selection, on bool, marker string)
 			d.g.Put(x+1, y, marker, Select)
 			st, selRow = Select, y
 		}
-		d.g.Put(x+2, y, runewidth.Truncate(r.name, nw, d.lk.ell), st)
-		d.g.Put(x+2+nw+2, y, runewidth.Truncate(r.cols, cw, d.lk.ell), Dim)
-		rs := Dim
-		switch r.e.fk.OnDelete {
-		case schema.Cascade:
-			rs = Cascade
-		case schema.SetNull, schema.SetDefault:
-			rs = SetNull
+		cx := x + 2
+		d.g.Put(cx, y, runewidth.Truncate(r.name, nw, d.lk.ell), st)
+		cx += nw + 2
+		d.g.Put(cx, y, runewidth.Truncate(r.cols, cw, d.lk.ell), Dim)
+		cx += cw + 2
+		if ow > 0 {
+			d.g.Put(cx, y, r.one, Dim)
+			cx += ow + 2
 		}
-		if rw > 0 {
-			d.g.Put(x+2+nw+2+cw+2, y, r.rule, rs)
-		}
+		d.g.Put(cx, y, r.rule, ruleStyle(r.e.fk.OnDelete))
+	}
+	if b.more > 0 {
+		d.g.Put(x+2, b.y+1+len(b.rows), runewidth.Truncate(d.moreText(b.more), max(w-4, 0), d.lk.ell), Dim)
 	}
 	return selRow
 }
 
 // spec is the shape of the rows of one box.
-type spec struct{ markW, nameW, typeW, flagW int }
+type spec struct {
+	markW, nameW, typeW, flagW int
+	uniq, null                 bool // a row has a uniq mark, or a ?
+}
 
 func (sp spec) fixed() int {
 	w := sp.flagW
@@ -122,17 +130,34 @@ func marks(t *schema.Table, c *schema.Column) string {
 	return strings.Join(m, " ")
 }
 
-// flags are U for a column that is unique alone, and ? for a column
-// that may be null. A column in the primary key is already unique.
-func flags(t *schema.Table, c *schema.Column) string {
-	f := " "
-	if c.PKPos == 0 && t.HasUniqueOn([]string{c.Name}) {
-		f = "U"
+// uniqWidth is the width of the uniq mark.
+const uniqWidth = 4
+
+// isUniq is true for a column that is unique alone. A column in the
+// primary key is already unique.
+func isUniq(t *schema.Table, c *schema.Column) bool {
+	return c.PKPos == 0 && t.HasUniqueOn([]string{c.Name})
+}
+
+// flags are uniq for a column that is unique alone, and ? for a column
+// that may be null, in the cells that the spec holds.
+func flags(t *schema.Table, c *schema.Column, sp spec) string {
+	var f []string
+	if sp.uniq {
+		u := strings.Repeat(" ", uniqWidth)
+		if isUniq(t, c) {
+			u = "uniq"
+		}
+		f = append(f, u)
 	}
-	if c.Nullable {
-		return f + "?"
+	if sp.null {
+		q := " "
+		if c.Nullable {
+			q = "?"
+		}
+		f = append(f, q)
 	}
-	return f + " "
+	return strings.Join(f, " ")
 }
 
 func (d *drawer) rowSpec(t *schema.Table, cols []string, types bool) spec {
@@ -144,12 +169,20 @@ func (d *drawer) rowSpec(t *schema.Table, cols []string, types bool) spec {
 		}
 		sp.markW = max(sp.markW, len(marks(t, c)))
 		sp.nameW = max(sp.nameW, runewidth.StringWidth(c.Name))
-		if strings.TrimSpace(flags(t, c)) != "" {
-			sp.flagW = flagWidth
-		}
+		sp.uniq = sp.uniq || isUniq(t, c)
+		sp.null = sp.null || c.Nullable
 		if types {
 			sp.typeW = max(sp.typeW, runewidth.StringWidth(c.Type))
 		}
+	}
+	if sp.uniq {
+		sp.flagW += uniqWidth
+	}
+	if sp.null {
+		sp.flagW++
+	}
+	if sp.uniq && sp.null {
+		sp.flagW++ // a space between
 	}
 	return sp
 }
@@ -198,7 +231,7 @@ func (d *drawer) box(x, y, w int, title string, t *schema.Table, cols []string, 
 			d.g.Put(tx, ry, runewidth.Truncate(c.Type, sp.typeW, lk.ell), Dim)
 		}
 		if sp.flagW > 0 {
-			d.g.Put(x+w-2-sp.flagW, ry, flags(t, c), Dim)
+			d.g.Put(x+w-2-sp.flagW, ry, flags(t, c, sp), Dim)
 		}
 	}
 }

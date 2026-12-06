@@ -1,40 +1,40 @@
  dovetail  ·  test.db                                                                                                   
-┏━ Tables 36 ━━━━━━━━━━━━━━┓┌─ order_items  ·  table  ·  2 parents  ·  1 child ────────────────────────────────────────┐
-┃/ filter                  ┃│                                                                                          │
-┃                          ┃│ ┌─ orders ──────────┐     ┌─ order_items ──────────────┐      ┌─ shipment_items ┐        │
-┃  addresses              ?┃│ │ PK id             │─┼──<│ PK FK order_id    bigint   │───┼─<│ PK FK order_id  │        │
-┃  api_keys               ?┃│ └───────────────────┘     │ PK    line_no     smallint │      │ PK FK line_no   │        │
-┃  attachments            ?┃│                         ┌<│ FK    variant_id  bigint   │      └─────────────────┘        │
-┃  cart_items             ?┃│ ┌─ product_variants ┐   │ │       quantity    INTEGER  │                                 │
-┃  carts                  ?┃│ │ PK id             │─┼─┘ │       price_cents INTEGER  │                                 │
-┃  categories             ?┃│ └───────────────────┘     └────────────────────────────┘                                 │
-┃  comments               ?┃│                                                                                          │
-┃  employees              ?┃│                                                                                          │
-┃  events                 ?┃│                                                                                          │
-┃  invoices               ?┃│                                                                                          │
-┃  messages               ?┃│                                                                                          │
-┃▶ order_items            ?┃│                                                                                          │
-┃  orders                 ?┃│                                                                                          │
-┃  payments               ?┃│                                                                                          │
-┃  payouts                ?┃│                                                                                          │
-┃  permissions            ?┃│                                                                                          │
-┃  product_tags           ?┃│                                                                                          │
-┃  product_variants       ?┃│                                                                                          │
-┃  products               ?┃│                                                                                          │
-┃  refunds                ?┃│                                                                                          │
-┃  reviews                ?┃│                                                                                          │
-┃  role_permissions       ?┃│                                                                                          │
-┃  roles                  ?┃│                                                                                          │
-┃  seller_revenue      view┃│                                                                                          │
-┃  sellers                ?┃│                                                                                          │
-┃  shipment_items         ?┃│                                                                                          │
-┃  shipments              ?┃│                                                                                          │
-┃  tags                   ?┃│                                                                                          │
-┃  team_members           ?┃│                                                                                          │
-┃  teams                  ?┃│                                                                                          │
-┃  user_profiles          ?┃│                                                                                          │
-┃  user_roles             ?┃│                                                                                          │
-┃  users             ◆18 ~3┃│                                                                                          │
-┃◆N = hub table            ┃│                                                                                          │
+┏━ Tables  1-33/36 ━━━━━━━━┓┌─ order_items  2 parents · 1 child ───────────────────────────────────────────────────────┐
+┃ / filter                 ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃   addresses              ┃│                                                                                          │
+┃   api_keys               ┃│                                                                                          │
+┃   attachments            ┃│                                                                                          │
+┃   cart_items             ┃│                                                                                          │
+┃   carts                  ┃│                                                                                          │
+┃   categories             ┃│                                                                                          │
+┃   comments               ┃│                                                                                          │
+┃   employees              ┃│                                                                                          │
+┃   events                 ┃│                                                                                          │
+┃   invoices               ┃│                                                                                          │
+┃   messages               ┃│                                                                                          │
+┃ ▶ order_items            ┃│                                                                                          │
+┃   orders                 ┃│  ┌─ orders ──────────┐           ┌─ order_items ──────────────┐     ┌─ shipment_items ┐  │
+┃   payments               ┃│  │ PK id             │─removes───│ PK FK order_id    bigint   │─────│ PK FK order_id  │  │
+┃   payouts                ┃│  └───────────────────┘           │ PK    line_no     smallint │     │ PK FK line_no   │  │
+┃   permissions            ┃│                                ┌─│ FK    variant_id  bigint   │     └─────────────────┘  │
+┃   product_tags           ┃│  ┌─ product_variants ┐         │ │       quantity    INTEGER  │                          │
+┃   product_variants       ┃│  │ PK id             │─blocks──┘ │       price_cents INTEGER  │                          │
+┃   products               ┃│  └───────────────────┘           └────────────────────────────┘                          │
+┃   refunds                ┃│                                                                                          │
+┃   reviews                ┃│                                                                                          │
+┃   role_permissions       ┃│                                                                                          │
+┃   roles                  ┃│                                                                                          │
+┃   seller_revenue  [view] ┃│                                                                                          │
+┃   sellers                ┃│                                                                                          │
+┃   shipment_items         ┃│                                                                                          │
+┃   shipments              ┃│                                                                                          │
+┃   tags                   ┃│                                                                                          │
+┃   team_members           ┃│                                                                                          │
+┃   teams                  ┃│                                                                                          │
+┃   user_profiles          ┃│                                                                                          │
+┃   user_roles             ┃│                                                                                          │
+┃   users             [16] ┃│                                                                                          │
+┃                          ┃│                                                                                          │
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
- j/k move  d diagram  / filter  x impact  c detail  [ hide list  tab canvas  space menu  ? help  q quit
+ j/k move  d diagram  / filter  x impact  c detail  [ hide list  v canvas  space menu  ? help  q quit

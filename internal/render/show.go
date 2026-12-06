@@ -16,7 +16,10 @@ func Show(w io.Writer, s *schema.Schema, t *schema.Table) error {
 	if t.Partitions > 0 {
 		kind += fmt.Sprintf(", %d %s", t.Partitions, plural(t.Partitions, "partition", "partitions"))
 	}
-	fmt.Fprintf(&b, "%s\n\nkind: %s\nrows: %s\n", Label(s, t), kind, Rows(t))
+	fmt.Fprintf(&b, "%s\n\nkind: %s\n", Label(s, t), kind)
+	if r := Rows(t); r != "" {
+		fmt.Fprintf(&b, "rows: %s\n", r)
+	}
 	if t.DeleteTrigger {
 		b.WriteString("triggers: runs on delete\n")
 	}
@@ -38,10 +41,34 @@ func Show(w io.Writer, s *schema.Schema, t *schema.Table) error {
 	return err
 }
 
-// Rows formats a row estimate: "~N" or "?" when the catalog has none.
+// RuleWord says what a delete of the parent does to the child rows, in
+// the words of the delete impact: removes, nulls, sets default or blocks.
+func RuleWord(r schema.Rule) string {
+	switch r {
+	case schema.Cascade:
+		return "removes"
+	case schema.SetNull:
+		return "nulls"
+	case schema.SetDefault:
+		return "sets default"
+	}
+	return "blocks"
+}
+
+// DeleteWord is RuleWord of the ON DELETE rule of a key, with " (deferred)"
+// when the key is deferrable.
+func DeleteWord(fk *schema.ForeignKey) string {
+	w := RuleWord(fk.OnDelete)
+	if fk.Deferrable {
+		w += " (deferred)"
+	}
+	return w
+}
+
+// Rows formats a row estimate: "~N", or "" when the catalog has none.
 func Rows(t *schema.Table) string {
 	if !t.Rows.Known {
-		return "?"
+		return ""
 	}
 	return fmt.Sprintf("~%d", t.Rows.Count)
 }

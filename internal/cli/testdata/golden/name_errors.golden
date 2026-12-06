@@ -1,0 +1,9 @@
+show ordrs: No table named "ordrs". Did you mean orders?
+impact usrs: No table named "usrs". Did you mean users?
+show zzzzzz: No table named "zzzzzz".
+show --demo: Name a table: dovetail show <table> [postgres-url | sqlite-file]
+impact --demo: Name a table: dovetail impact <table> [postgres-url | sqlite-file]
+show a: Too many arguments: dovetail show <table> [postgres-url | sqlite-file]
+impact a: Too many arguments: dovetail impact <table> [postgres-url | sqlite-file]
+export --mermaid: Too many arguments: dovetail export --mermaid [postgres-url | sqlite-file]
+a b: Too many arguments: dovetail [postgres-url | sqlite-file]

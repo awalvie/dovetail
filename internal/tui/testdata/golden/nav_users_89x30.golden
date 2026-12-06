@@ -1,30 +1,30 @@
  dovetail  ·  test.db                                                                    
-┌─ Tables 1/36 ────────────┐┏━ users  ·  table  ·  1 parent  ·  18 children ━━━━━━━━━━━━┓
-│/ users                   │┃                                                           ┃
-│                          │┃ [ te… ]─○┼─┐    ┌─ users ─────┐        ┌─ children 18 ──┐ ┃
-│▶ users             ◆18 ~3│┃            │ ┌○┼│ PK id       │─┬─┼───<│ addres…  user… │ ┃
-│                          │┃            │ │  │    email U  │ ├─┼───<│ api_ke…  user… │ ┃
-│                          │┃            │ │  │    disp…    │ ├─○┼─○<│ carts    user… │ ┃
-│                          │┃            └─┼○<│ FK prim…  ? │ ├─┼───<│ team_m…  user… │ ┃
-│                          │┃              └○<│ FK invi…  ? │ ├─○┼──┼│ user_p…  user… │ ┃
-│                          │┃                 │    crea…    │ ├─┼───<│ user_r…  user… │ ┃
-│                          │┃                 │    dele…  ? │ ├─○┼─○<│ teams    lead… │ ┃
-│                          │┃                 └─────────────┘ ├─┼───<│ attach…  uplo… │ ┃
-│                          │┃                 ↺ self invited… ├─┼───<│ commen…  auth… │ ┃
-│                          │┃                                 ├─┼───┼│ employ…  user… │ ┃
-│                          │┃                                 ├─○┼─○<│ events   acto… │ ┃
-│                          │┃                                 ├─┼───<│ messag…  reci… │ ┃
-│                          │┃                                 ├─┼───<│ messag…  send… │ ┃
-│                          │┃                                 ├─┼───<│ orders   buye… │ ┃
-│                          │┃                                 ├─○┼─○<│ produc…  crea… │ ┃
-│                          │┃                                 ├─○┼─○<│ produc…  upda… │ ┃
-│                          │┃                                 ├─┼───<│ reviews  auth… │ ┃
-│                          │┃                                 └─┼───<│ sellers  owne… │ ┃
-│                          │┃                                        └────────────────┘ ┃
-│                          │┃                                                           ┃
-│                          │┃                                                           ┃
-│                          │┃                                                           ┃
-│                          │┃                                                           ┃
-│◆N = hub table            │┃                                                           ┃
-└──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- h/j/k/l select  t tables  / filter  esc clear  x impact  c detail  [ hide list
+┏━ users  1 parent · 16 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃                                                                                       ┃
+┃                                                                                       ┃
+┃                                                                                       ┃
+┃ [ teams ]─┐ ┌─ users ───────────────────┐     ┌─ children 16 ───────────────────────┐ ┃
+┃           │ │ PK id                     │──┬──│ addresses      user_id   removes    │ ┃
+┃           │ │    email           uniq   │  ├──│ api_keys       user_id   removes    │ ┃
+┃           │ │    display_name           │  ├──│ carts          user_id…  removes    │ ┃
+┃           └─│ FK primary_team_id      ? │  ├──│ team_members   user_id   removes    │ ┃
+┃             │ FK invited_by_id        ? │  ├──│ user_profiles  user_id…  removes    │ ┃
+┃             │    created_at             │  ├──│ user_roles     user_id   removes    │ ┃
+┃             │    deleted_at           ? │  ├──│ teams          lead_id…  nulls      │ ┃
+┃             └───────────────────────────┘  ├──│ attachments    uploade…  blocks     │ ┃
+┃             ↻ self invited_by_id  nulls    ├──│ comments       author_…  blocks     │ ┃
+┃                                            ├──│ employees      user_id   blocks     │ ┃
+┃                                            ├──│ events         actor_i…  blocks     │ ┃
+┃                                            ├──│ messages       recipie…  blocks     │ ┃
+┃                                            ├──│ messages       sender_…  blocks     │ ┃
+┃                                            ├──│ orders         buyer_id  blocks     │ ┃
+┃                                            ├──│ products       created…  blocks     │ ┃
+┃                                            ├──│ products       updated…  blocks     │ ┃
+┃                                            ├──│ reviews        author_…  blocks     │ ┃
+┃                                            └──│ sellers        owner_id  blocks     │ ┃
+┃                                               └─────────────────────────────────────┘ ┃
+┃                                                                                       ┃
+┃                                                                                       ┃
+┃                                                                                       ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+ h/j/k/l select  esc clear  / filter  x impact  c detail  space menu  ? help  q quit

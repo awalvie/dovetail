@@ -1,13 +1,26 @@
  dovetail  ·  test.db                                                                                                   
-┌─ Tables 1/36 ────────────┐┏━ refunds  ·  table  ·  2 parents  ·  0 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-│/ refunds                 │┃                                                                                          ┃
-│                          │┃ ┏━ payments ━┓                 ┌─ refunds ──────────────────┐                            ┃
-│▶ refunds                ?│┃ ┃ PK id      ┃─┼──NO ACTION─┐  │ PK id           INTEGER    │                            ┃
-│                          │┃ ┗━━━━━━━━━━━━┛              └─<│ FK payment_id   bigint     │                            ┃
-│                          │┃                             ┌○<│ FK approved_by  bigint   ? │                            ┃
-│                          │┃ ┌─ employees ┐              │  │    amount_cents INTEGER    │                            ┃
-│                          │┃ │ PK id      │─○┼─NO ACTION─┘  │    reason       TEXT     ? │                            ┃
-│                          │┃ └────────────┘                 └────────────────────────────┘                            ┃
+┌─ Tables 1/36 ────────────┐┏━ refunds  2 parents · 0 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+│ / refunds                │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│ ▶ refunds                │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                  ┏━ payments ━┓          ┌─ refunds ─────────────────┐                   ┃
+│                          │┃                  ┃ PK id      ┃─blocks─┐ │ PK id           INTEGER   │                   ┃
+│                          │┃                  ┗━━━━━━━━━━━━┛        └─│ FK payment_id   bigint    │                   ┃
+│                          │┃                                        ┌─│ FK approved_by  bigint  ? │                   ┃
+│                          │┃                  ┌─ employees ┐        │ │    amount_cents INTEGER   │                   ┃
+│                          │┃                  │ PK id      │─blocks─┘ │    reason       TEXT    ? │                   ┃
+│                          │┃                  └────────────┘          └───────────────────────────┘                   ┃
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
@@ -22,19 +35,6 @@
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│◆N = hub table            │┃ refunds.payment_id → payments.id  ON DELETE NO ACTION                                    ┃
+│                          │┃ refunds.payment_id → payments.id  ON DELETE NO ACTION                                    ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- h/j/k/l select  enter go to  t tables  / filter  esc clear  x impact  c detail  [ hide list  tab canvas  space menu
+ h/j/k/l select  enter go to  t tables  esc clear  / filter  x impact  c detail  v canvas  space menu  ? help  q quit

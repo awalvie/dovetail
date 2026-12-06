@@ -1,40 +1,40 @@
  dovetail  ·  test.db                                                                                                   
-┏━ Tables 1/12 ━━━━━━━━━━━━┓┌─ users  ·  table  ·  0 parents  ·  6 children ───────────────────────────────────────────┐
-┃/ users                   ┃│Table                                                                                     │
-┃                          ┃│  table, rows ~120000, runs a trigger on delete                                           │
-┃▾ public                  ┃│                                                                                          │
-┃▶ users           ◆6 ~120k┃│Columns                                                                                   │
-┃                          ┃│  COLUMN  TYPE      NULL  KEY                                                             │
-┃                          ┃│  id      bigint          PK                                                              │
-┃                          ┃│  state   status    ?                                                                     │
-┃                          ┃│  ids     status[]                                                                        │
+┏━ Tables 1/12 ━━━━━━━━━━━━┓┌─ users  0 parents · 6 children ──────────────────────────────────────────────────────────┐
+┃ / users                  ┃│ Table                                                                                    │
+┃                          ┃│   table, rows ~120000, runs a trigger on delete                                          │
+┃ ▾ public                 ┃│                                                                                          │
+┃ ▶ users              [6] ┃│ Columns                                                                                  │
+┃                          ┃│   COLUMN  TYPE      NULL  KEY                                                            │
+┃                          ┃│   id      bigint          PK                                                             │
+┃                          ┃│   state   status    ?                                                                    │
+┃                          ┃│   ids     status[]                                                                       │
 ┃                          ┃│                                                                                          │
-┃                          ┃│Enums                                                                                     │
-┃                          ┃│  status  a, b                                                                            │
+┃                          ┃│ Enums                                                                                    │
+┃                          ┃│   status  a, b                                                                           │
 ┃                          ┃│                                                                                          │
-┃                          ┃│Checks                                                                                    │
-┃                          ┃│  users_state_ok  (state <> 'c')                                                          │
+┃                          ┃│ Checks                                                                                   │
+┃                          ┃│   users_state_ok  (state <> 'c')                                                         │
 ┃                          ┃│                                                                                          │
-┃                          ┃│Parents                                                                                   │
-┃                          ┃│  COLUMNS  TABLE  ON DELETE  ROWS  NOTES                                                  │
-┃                          ┃│  none                                                                                    │
+┃                          ┃│ Parents                                                                                  │
+┃                          ┃│   COLUMNS  TABLE  ON DELETE  ROWS  NOTES                                                 │
+┃                          ┃│   none                                                                                   │
 ┃                          ┃│                                                                                          │
-┃                          ┃│Children                                                                                  │
-┃                          ┃│  COLUMNS  TABLE         ON DELETE  ROWS  NOTES                                           │
-┃                          ┃│  id       child_0 (id)  NO ACTION  ~0                                                    │
-┃                          ┃│  id       child_1 (id)  NO ACTION  ~100                                                  │
-┃                          ┃│  id       child_2 (id)  NO ACTION  ~200                                                  │
-┃                          ┃│  id       child_3 (id)  NO ACTION  ~300                                                  │
-┃                          ┃│  id       child_4 (id)  NO ACTION  ~400                                                  │
-┃                          ┃│  id       child_5 (id)  NO ACTION  ?                                                     │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
+┃                          ┃│ Children                                                                                 │
+┃                          ┃│   COLUMNS  TABLE         ON DELETE  ROWS  NOTES                                          │
+┃                          ┃│   id       child_0 (id)  NO ACTION  ~0                                                   │
+┃                          ┃│   id       child_1 (id)  NO ACTION  ~100                                                 │
+┃                          ┃│   id       child_2 (id)  NO ACTION  ~200                                                 │
+┃                          ┃│   id       child_3 (id)  NO ACTION  ~300                                                 │
+┃                          ┃│   id       child_4 (id)  NO ACTION  ~400                                                 │
+┃                          ┃│   id       child_5 (id)  NO ACTION                                                       │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
-┃◆N = hub table            ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
- j/k move  d detail  / filter  esc clear  x impact  c diagram  [ hide list  tab canvas  space menu  ? help  q quit
+ j/k move  d detail  esc clear  / filter  x impact  c diagram  [ hide list  v canvas  space menu  ? help  q quit

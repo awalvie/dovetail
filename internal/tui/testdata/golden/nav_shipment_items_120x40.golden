@@ -1,14 +1,27 @@
  dovetail  ·  test.db                                                                                                   
-┌─ Tables 1/36 ────────────┐┏━ shipment_items  ·  table  ·  2 parents  ·  0 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-│/ shipment_items          │┃                                                                                          ┃
-│                          │┃ ┌─ shipments ────┐                                   ┌─ shipment_items ───────────┐      ┃
-│▶ shipment_items         ?│┃ │ PK id          │─┼─CASCADE────────────────────────<│ PK FK shipment_id bigint   │      ┃
-│                          │┃ └────────────────┘                                 ┌<│ PK FK order_id    bigint   │      ┃
+┌─ Tables 1/36 ────────────┐┏━ shipment_items  2 parents · 0 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+│ / shipment_items         │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│ ▶ shipment_items         │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃                                                                                          ┃
+│                          │┃      ┌─ shipments ────┐                              ┌─ shipment_items ───────────┐      ┃
+│                          │┃      │ PK id          │─removes──────────────────────│ PK FK shipment_id bigint   │      ┃
+│                          │┃      └────────────────┘                            ┌─│ PK FK order_id    bigint   │      ┃
 │                          │┃                                                    │ │ PK FK line_no     smallint │      ┃
-│                          │┃ ┌─ order_items ──┐                                 │ │       quantity    INTEGER  │      ┃
-│                          │┃ │ PK FK order_id │─┼─(order_id, line_no) NO ACTION─┘ └────────────────────────────┘      ┃
-│                          │┃ │ PK    line_no  │                                                                       ┃
-│                          │┃ └────────────────┘                                                                       ┃
+│                          │┃      ┌─ order_items ──┐                            │ │       quantity    INTEGER  │      ┃
+│                          │┃      │ PK FK order_id │─(order_id, line_no) blocks─┘ └────────────────────────────┘      ┃
+│                          │┃      │ PK    line_no  │                                                                  ┃
+│                          │┃      └────────────────┘                                                                  ┃
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
@@ -23,18 +36,5 @@
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
 │                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│                          │┃                                                                                          ┃
-│◆N = hub table            │┃                                                                                          ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- h/j/k/l select  t tables  / filter  esc clear  x impact  c detail  [ hide list  tab canvas  space menu  ? help  q quit
+ h/j/k/l select  t tables  esc clear  / filter  x impact  c detail  [ hide list  v canvas  space menu  ? help  q quit

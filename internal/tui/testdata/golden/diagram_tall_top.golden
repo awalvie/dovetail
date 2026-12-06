@@ -1,24 +1,24 @@
  dovetail  ·  test.db                                                                               
-┌─ Tables 1 ───────────────┐┏━ tall  ·  table  ·  0 parents  ·  0 children  ·  1-20/44 ━━━━━━━━━━━━┓
-│/ filter                  │┃                                                                      ┃
-│                          │┃ ┌─ tall ─┐                                                           ┃
-│▾ isolated                │┃ │ col_00 │                                                           ┃
-│▶ tall                   ?│┃ │ col_01 │                                                           ┃
-│                          │┃ │ col_02 │                                                           ┃
-│                          │┃ │ col_03 │                                                           ┃
-│                          │┃ │ col_04 │                                                           ┃
-│                          │┃ │ col_05 │                                                           ┃
-│                          │┃ │ col_06 │                                                           ┃
-│                          │┃ │ col_07 │                                                           ┃
-│                          │┃ │ col_08 │                                                           ┃
-│                          │┃ │ col_09 │                                                           ┃
-│                          │┃ │ col_10 │                                                           ┃
-│                          │┃ │ col_11 │                                                           ┃
-│                          │┃ │ col_12 │                                                           ┃
-│                          │┃ │ col_13 │                                                           ┃
-│                          │┃ │ col_14 │                                                           ┃
-│                          │┃ │ col_15 │                                                           ┃
-│                          │┃ │ col_16 │                                                           ┃
-│No foreign keys.          │┃ │ col_17 │                                                           ┃
+┌─ Tables 1 ───────────────┐┏━ tall  0 parents · 0 children · 1-20/44 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+│ / filter                 │┃                                                                      ┃
+│                          │┃                              ┌─ tall ─┐                              ┃
+│ ▾ isolated               │┃                              │ col_00 │                              ┃
+│ ▶ tall                   │┃                              │ col_01 │                              ┃
+│                          │┃                              │ col_02 │                              ┃
+│                          │┃                              │ col_03 │                              ┃
+│                          │┃                              │ col_04 │                              ┃
+│                          │┃                              │ col_05 │                              ┃
+│                          │┃                              │ col_06 │                              ┃
+│                          │┃                              │ col_07 │                              ┃
+│                          │┃                              │ col_08 │                              ┃
+│                          │┃                              │ col_09 │                              ┃
+│                          │┃                              │ col_10 │                              ┃
+│                          │┃                              │ col_11 │                              ┃
+│                          │┃                              │ col_12 │                              ┃
+│                          │┃                              │ col_13 │                              ┃
+│                          │┃                              │ col_14 │                              ┃
+│                          │┃                              │ col_15 │                              ┃
+│                          │┃                              │ col_16 │                              ┃
+│ No foreign keys.         │┃                              │ col_17 │                              ┃
 └──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
- h/j/k/l select  t tables  / filter  x impact  c detail  [ hide list  tab canvas  space menu  ? help
+ h/j/k/l select  t tables  / filter  x impact  c detail  v canvas  space menu  ? help  q quit

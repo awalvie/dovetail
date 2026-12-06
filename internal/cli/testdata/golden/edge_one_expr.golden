@@ -1,14 +1,13 @@
 one_expr
 
 kind: table
-rows: ?
 
 COLUMN     TYPE     NULL  PK
 parent_id  INTEGER  yes
 
 PARENTS
 COLUMNS    TABLE        ON DELETE  ROWS  NOTES
-parent_id  parent (id)  NO ACTION  ?
+parent_id  parent (id)  NO ACTION
 
 CHILDREN
 COLUMNS  TABLE  ON DELETE  ROWS  NOTES

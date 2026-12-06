@@ -20,7 +20,7 @@ const listWidth = 28
 // Without colour every style leaves text as it is.
 type styles struct {
 	on                               bool
-	bold, dim, accent, hub, view, hl lipgloss.Style
+	bold, dim, accent, hub, view, key, hl lipgloss.Style
 }
 
 func newStyles(on bool) styles {
@@ -32,6 +32,7 @@ func newStyles(on bool) styles {
 		accent: c(6).Bold(true),
 		hub:    c(3),
 		view:   c(5),
+		key:    c(3).Bold(true),
 		hl:     lipgloss.NewStyle().Reverse(true),
 	}
 }
@@ -49,33 +50,35 @@ func (s styles) paint(st lipgloss.Style, text string) string {
 // the focus and selection marks must carry the look.
 type glyphs struct {
 	glyph.Set
-	hub, cursor, open string
+	unicode      bool
+	cursor, open string
 }
 
 func newGlyphs(unicode bool) glyphs {
 	if unicode {
-		return glyphs{glyph.SetFor(true), "◆", "▶", "▾"}
+		return glyphs{glyph.SetFor(true), true, "▶", "▾"}
 	}
-	return glyphs{glyph.SetFor(false), "*", ">", "v"}
+	return glyphs{glyph.SetFor(false), false, ">", "v"}
 }
 
 // listRowsHeight is the number of table rows that fit in the list pane.
 func (m *Model) listRowsHeight() int {
-	// Borders, the filter line, a blank line and the note line.
-	return m.bodyHeight() - 2 - 2 - 1
+	// Borders, the filter line, a blank line and the note line. On the
+	// canvas screen the Neighbours box takes the rows below.
+	return m.bodyHeight() - m.nbHeight() - 2 - 2 - 1
 }
 
 // View implements tea.Model.
 func (m Model) View() tea.View {
 	v := tea.NewView(m.screen())
 	v.AltScreen = true
+	v.MouseMode = tea.MouseModeCellMotion
 	return v
 }
 
 func (m *Model) screen() string {
 	if m.tooSmall() {
-		return fmt.Sprintf("Terminal too small: dovetail needs %dx%d and this is %dx%d.",
-			minW, minH, m.w, m.h)
+		return m.tooSmallText()
 	}
 	body := m.body()
 	if m.cv.on {
@@ -91,8 +94,16 @@ func (m *Model) screen() string {
 	return top + "\n" + strings.Join(body, "\n") + "\n" + m.footer()
 }
 
+// selfMark is the mark of a table that refers to itself.
+func (m *Model) selfMark() string {
+	if m.g.unicode {
+		return "↻"
+	}
+	return "o"
+}
+
 func (g glyphs) hubSep() string {
-	if g.hub == "◆" {
+	if g.unicode {
 		return "·"
 	}
 	return "-"
@@ -101,10 +112,12 @@ func (g glyphs) hubSep() string {
 // body draws the list and the right pane side by side.
 func (m *Model) body() []string {
 	h := m.bodyHeight()
-	rw := m.w
+	if m.listOnly() {
+		return m.listPane(m.w, h)
+	}
+	rw := m.rightWidth()
 	var left []string
 	if m.listShown() {
-		rw -= listWidth
 		left = m.listPane(listWidth, h)
 	}
 	title, lines := m.rightPane(rw-2, h-2)
@@ -126,17 +139,17 @@ func (m *Model) listPane(w, h int) []string {
 	var lines []string
 	switch {
 	case m.filtering:
-		lines = append(lines, "/ "+m.filter+m.st.paint(m.st.hl, " "))
+		lines = append(lines, " / "+m.filter+m.st.paint(m.st.hl, " "))
 	case m.filter != "":
-		lines = append(lines, m.st.paint(m.st.accent, "/ "+m.filter))
+		lines = append(lines, m.st.paint(m.st.accent, " / "+m.filter))
 	default:
-		lines = append(lines, m.st.paint(m.st.dim, "/ filter"))
+		lines = append(lines, m.st.paint(m.st.dim, " / filter"))
 	}
 	lines = append(lines, "")
 	rh := m.listRowsHeight()
 	focused := m.focus == paneList
 	for i := m.listTop; i < len(rows) && i < m.listTop+rh; i++ {
-		lines = append(lines, m.listLine(rows[i], i == m.cursor, focused, iw))
+		lines = append(lines, " "+m.listLine(rows[i], i == m.cursor, focused, iw-1))
 	}
 	for len(lines) < h-3 {
 		lines = append(lines, "")
@@ -149,19 +162,33 @@ func (m *Model) listPane(w, h int) []string {
 		note = "No table matches."
 	case !m.hasFKs():
 		note = "No foreign keys."
-	default:
-		note = m.g.hub + "N = hub table"
 	}
-	lines = append(lines, m.st.paint(m.st.dim, note))
+	lines = append(lines, m.st.paint(m.st.dim, " "+note))
 	title := fmt.Sprintf("Tables %d", m.total())
+	n := 0
+	for _, r := range rows {
+		if r.selectable() {
+			n++
+		}
+	}
 	if m.filter != "" {
-		n := 0
-		for _, r := range rows {
-			if r.selectable() {
-				n++
+		title = fmt.Sprintf("Tables %d/%d", n, m.total())
+	}
+	if top, end := m.listTop, min(m.listTop+rh, len(rows)); top > 0 || end < len(rows) {
+		// Some tables are out of view: tell which, as the detail pane does.
+		first, last := 0, 0
+		for i, r := range rows {
+			if !r.selectable() {
+				continue
+			}
+			if i < top {
+				first++
+			}
+			if i < end {
+				last++
 			}
 		}
-		title = fmt.Sprintf("Tables %d/%d", n, m.total())
+		title = fmt.Sprintf("Tables\t%d-%d/%d", first+1, last, n)
 	}
 	return m.box(title, lines, w, h, focused)
 }
@@ -189,16 +216,15 @@ func (m *Model) listLine(r row, selected, focused bool, iw int) string {
 		name == r.e.t.Schema+"."+r.e.t.Name {
 		name = r.e.t.Name // under its schema header
 	}
-	right := m.marks(r.e)
-	room := iw - 2 - ansi.StringWidth(right) - 1
+	cw := iw - 3 // after the mark, less one space at the right edge
+	right := m.marks(r.e, ansi.StringWidth(name), cw)
+	room := cw - ansi.StringWidth(right) - 1
 	name = ansi.Truncate(name, max(room, 1), m.g.Ellipsis)
-	gap := max(iw-2-ansi.StringWidth(name)-ansi.StringWidth(right), 1)
+	gap := max(cw-ansi.StringWidth(name)-ansi.StringWidth(right), 1)
 	rs := right
 	switch {
 	case r.e.t.Kind == schema.KindView || r.e.t.Kind == schema.KindMaterializedView:
 		rs = m.st.paint(m.st.view, right)
-	case r.e.hub > 0:
-		rs = m.st.paint(m.st.hub, right)
 	default:
 		rs = m.st.paint(m.st.dim, right)
 	}
@@ -210,38 +236,9 @@ func (m *Model) listLine(r row, selected, focused bool, iw int) string {
 	return line
 }
 
-func (m *Model) helpBox() []string {
-	k := func(key, what string) string { return m.fit(m.st.paint(m.st.bold, key), 10) + what }
-	lines := []string{k("t / d", "focus the table list / the diagram")}
-	if m.cv.on {
-		lines = []string{k("tab", "back to the table view")}
-		lines = append(lines, "", m.st.paint(m.st.bold, "Canvas"),
-			k("h/j/k/l", "focus the nearest table"), k("/", "jump to a table by name"),
-			k("enter", "open the table view"),
-			k(m.g.One, "parent end of an edge"), k(m.g.Many, "child end of an edge"))
-	} else if m.focus == paneList {
-		lines = append(lines, "", m.st.paint(m.st.bold, "Table list"),
-			k("j / k", "move down / up"), k("g / G", "first / last table"),
-			k("/", "filter by name"), k("esc", "clear the filter"))
-	} else if m.mode == modeDiagram {
-		lines = append(lines, "", m.st.paint(m.st.bold, "Diagram"),
-			k("h/j/k/l", "select a neighbour"), k("enter", "go to the selected one"),
-			k("backspace", "go back"), k("g / G", "top / bottom"))
-	} else {
-		lines = append(lines, "", m.st.paint(m.st.bold, "Detail pane"),
-			k("j / k", "scroll down / up"), k("g / G", "top / bottom"))
-	}
-	lines = append(lines, "", m.st.paint(m.st.bold, "Everywhere"),
-		k("x", "delete impact; esc closes it"), k("c", "swap detail mode and diagram"), k("[", "show or hide the table list"),
-		k("tab", "table view / canvas"),
-		k("space", "command menu"), k("?", "this help"), k("q", "quit"), "",
-		m.st.paint(m.st.dim, "esc closes this help"))
-	return m.popup("Keys", lines)
-}
-
 func (m *Model) menuBox() []string {
 	var lines []string
-	for i, c := range commands() {
+	for i, c := range m.commands() {
 		mark := "  "
 		if i == m.menu {
 			mark = m.g.cursor + " "
@@ -255,82 +252,166 @@ func (m *Model) menuBox() []string {
 	return m.popup("Commands", lines)
 }
 
-// footer lists only the keys that work now.
+// hint is one footer entry. A hint with a higher drop value goes first
+// when the line is too narrow.
+type hint struct {
+	key, what string
+	drop      int
+}
+
+// footer lists only the keys that work now. The last hints, help and
+// quit, stay; the others drop from the least useful.
 func (m *Model) footer() string {
-	type hint struct{ key, what string }
-	var hs []hint
+	var hs, tail []hint
+	has := m.focused() != nil
 	switch {
 	case m.overlay == overlayHelp:
-		hs = []hint{{"esc", "close"}}
+		hs = []hint{{"j/k", "scroll", 0}, {"/", "search", 0}, {"esc", "close", 0}}
 	case m.overlay == overlayMenu:
-		hs = []hint{{"j/k", "move"}, {"enter", "run"}, {"esc", "close"}}
+		hs = []hint{{"j/k", "move", 0}, {"enter", "run", 0}, {"esc", "close", 0}}
 	case m.filtering:
-		hs = []hint{{"type", "filter"}, {"up/down", "move"}, {"enter", "keep"}, {"esc", "clear"}}
+		hs = []hint{{"type", "filter", 0}, {"up/down", "move", 0}, {"enter", "keep", 0}, {"esc", "clear", 0}}
 	case m.cv.jumping:
-		hs = []hint{{"type", "jump"}, {"enter", "keep"}, {"esc", "cancel"}}
+		q := "/ " + m.cv.jump + "_"
+		hs = []hint{{q, "", 0}}
+		if m.cv.jump != "" && m.layout().Match(m.cv.jump) == "" {
+			hs[0].what = "no match"
+		}
+		hs = append(hs, hint{"enter", "keep", 0}, hint{"esc", "cancel", 0})
 	case m.cv.on:
-		hs = []hint{{"h/j/k/l", "move"}, {"/", "jump"}, {"enter", "open"}, {"tab", "table view"},
-			{"space", "menu"}, {"?", "help"}, {"q", "quit"}}
+		hs = m.canvasHints(has)
+		if m.canPick {
+			hs = append(hs, hint{"ctrl+o", "connections", 7})
+		}
+		hs = append(hs, hint{"space", "menu", 4})
+		tail = []hint{{"?", "help", 0}}
 	default:
-		if m.focus == paneList {
-			hs = append(hs, hint{"j/k", "move"})
+		hs, tail = m.tableHints(has)
+	}
+	return m.fitHints(hs, tail)
+}
+
+// tableHints are the hints of the table view. In the delete impact the
+// tail has no quit: q closes the impact there.
+func (m *Model) tableHints(has bool) (hs, tail []hint) {
+	if m.focus == paneList {
+		if has {
+			hs = append(hs, hint{"j/k", "move", 1})
 			switch m.mode {
 			case modeDiagram:
-				hs = append(hs, hint{"d", "diagram"})
+				hs = append(hs, hint{"d", "diagram", 1})
 			case modeDetail:
-				hs = append(hs, hint{"d", "detail"})
+				hs = append(hs, hint{"d", "detail", 1})
 			default:
-				hs = append(hs, hint{"d", "impact"})
-			}
-		} else {
-			if m.diagramFocused() {
-				hs = append(hs, hint{"h/j/k/l", "select"})
-				if m.sel.Side != diagram.NoSide {
-					hs = append(hs, hint{"enter", "go to"})
-				}
-			} else if m.canScroll() {
-				hs = append(hs, hint{"j/k", "scroll"})
-			}
-			if m.listShown() {
-				hs = append(hs, hint{"t", "tables"})
+				hs = append(hs, hint{"d", "impact", 1})
 			}
 		}
-		if len(m.trail) > 0 {
-			hs = append(hs, hint{"backspace", "back"})
+	} else {
+		if m.diagramFocused() {
+			hs = append(hs, hint{"h/j/k/l", "select", 1})
+			if m.sel.Side != diagram.NoSide {
+				hs = append(hs, hint{"enter", "go to", 1})
+			}
+		} else if m.canScroll() {
+			hs = append(hs, hint{"j/k", "scroll", 1})
 		}
-		hs = append(hs, hint{"/", "filter"})
-		if m.filter != "" {
-			hs = append(hs, hint{"esc", "clear"})
+		if m.listShown() && m.total() > 0 {
+			hs = append(hs, hint{"t", "tables", 1})
 		}
-		if m.mode == modeImpact {
-			hs = append(hs, hint{"esc", "close"})
-		} else {
-			hs = append(hs, hint{"x", "impact"})
-		}
-		if m.mode == modeDetail {
-			hs = append(hs, hint{"c", "diagram"})
-		} else if m.mode == modeDiagram {
-			hs = append(hs, hint{"c", "detail"})
-		}
-		if m.listShown() {
-			hs = append(hs, hint{"[", "hide list"})
-		} else {
-			hs = append(hs, hint{"[", "show list"})
-		}
-		hs = append(hs, hint{"tab", "canvas"}, hint{"space", "menu"}, hint{"?", "help"}, hint{"q", "quit"})
 	}
-	out, used := " ", 1
-	for i, h := range hs {
-		s := m.st.paint(m.st.bold, h.key) + " " + m.st.paint(m.st.dim, h.what)
-		w := ansi.StringWidth(h.key) + 1 + ansi.StringWidth(h.what)
+	// One esc hint: what esc does now.
+	switch {
+	case m.mode == modeImpact:
+		hs = append(hs, hint{"esc", "close", 1})
+	case m.filter != "":
+		hs = append(hs, hint{"esc", "clear", 1})
+	case len(m.trail) > 0:
+		hs = append(hs, hint{"esc", "back", 1})
+	}
+	if m.total() > 0 {
+		hs = append(hs, hint{"/", "filter", 3})
+	}
+	if has && m.mode != modeImpact {
+		hs = append(hs, hint{"x", "impact", 2})
+	}
+	if has && m.mode == modeDetail {
+		hs = append(hs, hint{"c", "diagram", 3})
+	} else if has && m.mode == modeDiagram {
+		hs = append(hs, hint{"c", "detail", 3})
+	}
+	if m.listShown() {
+		hs = append(hs, hint{"[", "hide list", 6})
+	} else if m.total() > 0 {
+		hs = append(hs, hint{"[", "show list", 6})
+	}
+	if m.total() > 0 {
+		hs = append(hs, hint{"v", "canvas", 5})
+	}
+	if m.canPick {
+		hs = append(hs, hint{"ctrl+o", "connections", 7})
+	}
+	hs = append(hs, hint{"space", "menu", 4})
+	tail = []hint{{"?", "help", 0}}
+	if m.mode != modeImpact {
+		tail = append(tail, hint{"q", "quit", 0})
+	}
+	return hs, tail
+}
+
+// fitHints draws the hints in one line of the screen width. It drops
+// hints from hs, the highest drop value first and the last of equals
+// first, until the line fits. The tail stays.
+func (m *Model) fitHints(hs, tail []hint) string {
+	width := func(all []hint) int {
+		w := 1
+		for i, h := range all {
+			if i > 0 {
+				w += 2
+			}
+			w += ansi.StringWidth(h.key) + 1 + ansi.StringWidth(h.what)
+		}
+		return w
+	}
+	all := func() []hint { return append(append([]hint(nil), hs...), tail...) }
+	for width(all()) > m.w && len(hs) > 0 {
+		drop := 0
+		for i, h := range hs {
+			if h.drop >= hs[drop].drop {
+				drop = i
+			}
+		}
+		hs = append(hs[:drop:drop], hs[drop+1:]...)
+	}
+	out := " "
+	for i, h := range all() {
 		if i > 0 {
-			w += 2
-			s = "  " + s
+			out += "  "
 		}
-		if used+w > m.w {
-			break
-		}
-		out, used = out+s, used+w
+		out += m.st.paint(m.st.bold, h.key) + " " + m.st.paint(m.st.dim, h.what)
 	}
-	return out
+	return ansi.Truncate(out, m.w, "")
+}
+
+// canvasHints are the hints of the canvas screen: the keys of the pane
+// that has the keyboard.
+func (m *Model) canvasHints(has bool) []hint {
+	var hs []hint
+	switch m.focus {
+	case paneList:
+		hs = []hint{{"j/k", "move", 1}, {"enter", "canvas", 1}, {"/", "filter", 2}}
+	case paneNeigh:
+		hs = []hint{{"j/k", "move", 1}, {"enter", "focus", 1}, {"/", "filter", 2}}
+	default:
+		if has {
+			hs = []hint{{"h/j/k/l", "move", 1}, {"H/J/K/L", "pan", 1}, {"0", "centre", 2}, {"/", "jump", 2},
+				{"enter", "open", 1}, {"x", "impact", 2}, {"c", "detail", 3}}
+		}
+	}
+	if m.listShown() {
+		hs = append(hs, hint{"tab", "pane", 1})
+	} else if m.total() > 0 {
+		hs = append(hs, hint{"t", "tables", 1})
+	}
+	hs = append(hs, hint{"esc", "back", 1})
+	return hs
 }

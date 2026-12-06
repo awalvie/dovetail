@@ -1,40 +1,40 @@
  dovetail  ·  test.db                                                                                                   
-┏━ Tables 1/36 ━━━━━━━━━━━━┓┌─ users  ·  table  ·  1 parent  ·  18 children  ·  Delete impact ─────────────────────────┐
-┃/ users                   ┃│users                                                                                     │
-┃                          ┃│  removes      addresses (user_id)                                                        │
-┃▶ users             ◆18 ~3┃│    may block    orders (billing_address_id)  NO ACTION                                   │
-┃                          ┃│    may block    orders (shipping_address_id)  NO ACTION                                  │
-┃                          ┃│  removes      api_keys (user_id)                                                         │
-┃                          ┃│  removes      carts (user_id)                                                            │
-┃                          ┃│    removes      cart_items (cart_id)                                                     │
-┃                          ┃│    may block    orders (cart_id)  NO ACTION                                              │
-┃                          ┃│  removes      team_members (user_id)                                                     │
-┃                          ┃│  removes      user_profiles (user_id)                                                    │
-┃                          ┃│  removes      user_roles (user_id)                                                       │
-┃                          ┃│  nulls        teams (lead_id)                                                            │
-┃                          ┃│  nulls        users (invited_by_id)                                                      │
-┃                          ┃│  may block    attachments (uploader_id)  NO ACTION                                       │
-┃                          ┃│  may block    comments (author_id)  NO ACTION                                            │
-┃                          ┃│  may block    employees (user_id)  NO ACTION                                             │
-┃                          ┃│  may block    events (actor_id)  NO ACTION                                               │
-┃                          ┃│  may block    messages (recipient_id)  NO ACTION                                         │
-┃                          ┃│  may block    messages (sender_id)  NO ACTION                                            │
-┃                          ┃│  may block    orders (buyer_id)  NO ACTION                                               │
-┃                          ┃│  may block    products (created_by_id)  NO ACTION                                        │
-┃                          ┃│  may block    products (updated_by_id)  NO ACTION                                        │
-┃                          ┃│  may block    reviews (author_id)  NO ACTION                                             │
-┃                          ┃│  may block    sellers (owner_id)  NO ACTION                                              │
+┏━ Tables 1/36 ━━━━━━━━━━━━┓┌─ users  1 parent · 16 children · Delete impact ──────────────────────────────────────────┐
+┃ / users                  ┃│ users                                                                                    │
+┃                          ┃│   removes      addresses (user_id)                                                       │
+┃ ▶ users             [16] ┃│   may block      orders (billing_address_id)                                             │
+┃                          ┃│   may block      orders (shipping_address_id)                                            │
+┃                          ┃│   removes      api_keys (user_id)                                                        │
+┃                          ┃│   removes      carts (user_id)                                                           │
+┃                          ┃│   removes        cart_items (cart_id)                                                    │
+┃                          ┃│   may block      orders (cart_id)                                                        │
+┃                          ┃│   removes      team_members (user_id)                                                    │
+┃                          ┃│   removes      user_profiles (user_id)                                                   │
+┃                          ┃│   removes      user_roles (user_id)                                                      │
+┃                          ┃│   nulls        teams (lead_id)                                                           │
+┃                          ┃│   nulls        users (invited_by_id)                                                     │
+┃                          ┃│   may block    attachments (uploader_id)                                                 │
+┃                          ┃│   may block    comments (author_id)                                                      │
+┃                          ┃│   may block    employees (user_id)                                                       │
+┃                          ┃│   may block    events (actor_id)                                                         │
+┃                          ┃│   may block    messages (recipient_id)                                                   │
+┃                          ┃│   may block    messages (sender_id)                                                      │
+┃                          ┃│   may block    orders (buyer_id)                                                         │
+┃                          ┃│   may block    products (created_by_id)                                                  │
+┃                          ┃│   may block    products (updated_by_id)                                                  │
+┃                          ┃│   may block    reviews (author_id)                                                       │
+┃                          ┃│   may block    sellers (owner_id)                                                        │
 ┃                          ┃│                                                                                          │
-┃                          ┃│Limits: this follows foreign key rules only. It counts no rows. Triggers, rules, deferred │
-┃                          ┃│keys and keys that are not enforced can change the result.                                │
-┃                          ┃│Warning: SQLite applies foreign keys only when a connection runs PRAGMA foreign_keys = ON.│
-┃                          ┃│It is off by default, so your app may not follow these rules.                             │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
+┃                          ┃│ May block: the rule is NO ACTION, unless the line says RESTRICT. A child row then stops  │
+┃                          ┃│ the delete.                                                                              │
+┃                          ┃│ Limits: this follows foreign key rules only. It counts no rows. Triggers, rules, deferred│
+┃                          ┃│ keys and keys that are not enforced can change the result.                               │
+┃                          ┃│ Warning: SQLite applies foreign keys only when a connection runs PRAGMA foreign_keys =   │
+┃                          ┃│ ON. It is off by default, so your app may not follow these rules.                        │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
-┃◆N = hub table            ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
- j/k move  d impact  / filter  esc clear  esc close  [ hide list  tab canvas  space menu  ? help  q quit
+ j/k move  d impact  esc close  / filter  [ hide list  v canvas  space menu  ? help

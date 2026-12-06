@@ -5,15 +5,15 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/awalvie/dovetail/internal/diagram"
 	"github.com/awalvie/dovetail/internal/render"
 	"github.com/awalvie/dovetail/internal/schema"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // entry is one table in the table list.
 type entry struct {
-	t   *schema.Table
-	hub int // number of children, when the table is a hub table; else 0
+	t    *schema.Table
+	kids int // number of child tables
 }
 
 // group is a run of entries under one header.
@@ -32,12 +32,8 @@ func buildGroups(s *schema.Schema) []group {
 		if t.Kind == schema.KindPartition {
 			continue
 		}
-		kids := s.Children(t.ID)
-		e := entry{t: t}
-		if diagram.Hub(s, t) {
-			e.hub = len(kids)
-		}
-		if len(kids) == 0 && len(t.ForeignKeys) == 0 &&
+		e := entry{t: t, kids: s.ChildTables(t.ID)}
+		if len(s.Incoming(t.ID)) == 0 && len(t.ForeignKeys) == 0 &&
 			t.Kind != schema.KindView && t.Kind != schema.KindMaterializedView {
 			isolated = append(isolated, e)
 			continue
@@ -201,33 +197,16 @@ func (m *Model) fitList() {
 	}
 }
 
-// compact formats a row count for the narrow list: 950, 1.2k, 12k, 3.4M.
-func compact(n int64) string {
-	switch {
-	case n < 1000:
-		return fmt.Sprint(n)
-	case n < 1_000_000:
-		return unit(float64(n)/1e3, "k")
-	case n < 1_000_000_000:
-		return unit(float64(n)/1e6, "M")
-	}
-	return unit(float64(n)/1e9, "G")
-}
+// marks returns the right-hand text of a list row, each mark in
+// brackets: partition count, the kind for a view, then, for a hub table only, the number of child
+// tables. The count is left out when it leaves no room for the name.
+// nameW is the width of the name, iw the width of the row after the
+// cursor mark.
+// hubMin is the most children a table has and is not a hub table.
+const hubMin = 5
 
-func unit(v float64, suffix string) string {
-	if v >= 10 {
-		return fmt.Sprintf("%d%s", int(v), suffix)
-	}
-	return strings.Replace(fmt.Sprintf("%.1f%s", v, suffix), ".0", "", 1)
-}
-
-// marks returns the right-hand text of a list row: hub marker, partition
-// count and row estimate, or the kind for a view.
-func (m *Model) marks(e entry) string {
+func (m *Model) marks(e entry, nameW, iw int) string {
 	var p []string
-	if e.hub > 0 {
-		p = append(p, fmt.Sprintf("%s%d", m.g.hub, e.hub))
-	}
 	if e.t.Partitions > 0 {
 		p = append(p, fmt.Sprintf("%s%d", m.g.Times, e.t.Partitions))
 	}
@@ -236,12 +215,20 @@ func (m *Model) marks(e entry) string {
 		p = append(p, "view")
 	case schema.KindMaterializedView:
 		p = append(p, "mview")
-	default:
-		if e.t.Rows.Known {
-			p = append(p, "~"+compact(e.t.Rows.Count))
-		} else {
-			p = append(p, "?")
+	}
+	if e.kids > hubMin {
+		right := badges(append(append([]string(nil), p...), fmt.Sprint(e.kids)))
+		if nameW+1+ansi.StringWidth(right) <= iw {
+			return right
 		}
+	}
+	return badges(p)
+}
+
+// badges puts each mark in brackets: [view] [16].
+func badges(p []string) string {
+	for i, s := range p {
+		p[i] = "[" + s + "]"
 	}
 	return strings.Join(p, " ")
 }

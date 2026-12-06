@@ -1,10 +1,19 @@
  dovetail  ·  test.db                                                                                                   
-┏━ Tables 2 ━━━━━━━━━━━━━━━┓┌─ a  ·  table  ·  0 parents  ·  0 children ───────────────────────────────────────────────┐
-┃/ filter                  ┃│                                                                                          │
-┃                          ┃│ ┌─ a ────┐                                                                               │
-┃▾ isolated                ┃│ │ id int │                                                                               │
-┃▶ a                      ?┃│ └────────┘                                                                               │
-┃  b                      ?┃│                                                                                          │
+┏━ Tables 2 ━━━━━━━━━━━━━━━┓┌─ a  0 parents · 0 children ──────────────────────────────────────────────────────────────┐
+┃ / filter                 ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃ ▾ isolated               ┃│                                                                                          │
+┃ ▶ a                      ┃│                                                                                          │
+┃   b                      ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                        ┌─ a ────┐                                        │
+┃                          ┃│                                        │ id int │                                        │
+┃                          ┃│                                        └────────┘                                        │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
@@ -16,15 +25,6 @@
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
-┃No foreign keys.          ┃│                                                                                          │
+┃ No foreign keys.         ┃│                                                                                          │
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
- j/k move  d diagram  / filter  x impact  c detail  [ hide list  tab canvas  space menu  ? help  q quit
+ j/k move  d diagram  / filter  x impact  c detail  [ hide list  v canvas  space menu  ? help  q quit

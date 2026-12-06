@@ -1,0 +1,24 @@
+ dovetail  ·  test.db                                                           
+┌─ Tables  1-12/36 ────────────────────────────────────────────────────────────┐
+│ / filter                                                                     │
+│                                                                              │
+│ ▶ addresses                                                                  │
+│   api_keys                                                                   │
+│   attachments                                                                │
+│   cart_items                                                                 │
+│   carts                                                                      │
+│   categories                                                                 │
+│   comments                                                                   │
+│   employees                                                                  │
+│   events                                                                     │
+│   invoices                                                                   │
+│   messages                                                                   │
+│   order_items                                                                │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+┏━ Neighbours  ↑ parent ↓ child ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ ▶ ↑ users                                                                    ┃
+┃   ↓ orders                                                                ×2 ┃
+┃                                                                              ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+ j/k move  enter focus  / filter  tab pane  esc back  space menu  ? help

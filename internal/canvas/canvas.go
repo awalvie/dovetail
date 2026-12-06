@@ -1,5 +1,5 @@
 // Package canvas lays out every table of a schema as a box on one grid
-// and draws the edges of the focused table. Parents sit above children.
+// and draws its edges. Parents sit above children.
 package canvas
 
 import (
@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	boxH     = 4 // border, name, rows, border
+	boxH     = 2 // top border with the name, bottom border with the rows
 	layerGap = 6 // rows between two layers: room for edges
 	nodeGap  = 4 // columns between two boxes of a layer
 	margin   = 3 // empty cells round the canvas: edges may wrap round
@@ -56,11 +56,12 @@ func Layout(s *schema.Schema) *Canvas {
 	})
 	for _, t := range tables {
 		name := render.Label(s, t)
-		rows := render.Rows(t) + " rows"
-		if !t.Rows.Known {
-			rows = "rows ?"
+		rows := ""
+		if t.Rows.Known {
+			rows = render.Rows(t) + " rows"
 		}
-		w := max(len([]rune(name)), len([]rune(rows))) + 4
+		// The focused box adds "▶ " to its name, so every box has room.
+		w := max(len([]rune(name))+2, len([]rune(rows))) + 6
 		m.by[t.ID] = len(m.Boxes)
 		m.Boxes = append(m.Boxes, Box{ID: t.ID, Name: name, Rows: rows, W: w, H: boxH})
 	}
@@ -148,9 +149,39 @@ const (
 	Down
 )
 
-// Nearest returns the table nearest to a table in a direction, or the
-// empty ID when there is none. A cell is about half as wide as it is
-// high, so the sideways distance counts half.
+// Opposite is the direction that undoes d.
+func (d Dir) Opposite() Dir {
+	switch d {
+	case Left:
+		return Right
+	case Right:
+		return Left
+	case Up:
+		return Down
+	}
+	return Up
+}
+
+// Linked reports whether a table shares an edge with another.
+func (m *Canvas) Linked(a, b schema.TableID) bool {
+	for _, fk := range m.s.Tables[a].ForeignKeys {
+		if fk.Parent == b {
+			return true
+		}
+	}
+	for _, fk := range m.s.Tables[b].ForeignKeys {
+		if fk.Parent == a {
+			return true
+		}
+	}
+	return false
+}
+
+// Nearest returns the table to move to from a table in a direction, or
+// the empty ID when there is none. A table that shares an edge with the
+// table wins; only when none lies that way does the nearest table of
+// any kind win. A cell is about half as wide as it is high, so the
+// sideways distance counts half.
 func (m *Canvas) Nearest(id schema.TableID, d Dir) schema.TableID {
 	from, ok := m.Box(id)
 	if !ok {
@@ -158,6 +189,7 @@ func (m *Canvas) Nearest(id schema.TableID, d Dir) schema.TableID {
 	}
 	fx, fy := float64(from.X)+float64(from.W)/2, float64(from.Y)+float64(from.H)/2
 	best, bestScore := schema.TableID(""), math.Inf(1)
+	near, nearScore := schema.TableID(""), math.Inf(1)
 	for _, b := range m.Boxes {
 		if b.ID == id {
 			continue
@@ -180,11 +212,27 @@ func (m *Canvas) Nearest(id schema.TableID, d Dir) schema.TableID {
 		}
 		// Prefer a table in line over a nearer one off to the side.
 		score := along + 2*math.Abs(across)
-		if score < bestScore {
+		if score < nearScore {
+			near, nearScore = b.ID, score
+		}
+		if score < bestScore && m.Linked(id, b.ID) {
 			best, bestScore = b.ID, score
 		}
 	}
-	return best
+	if best != "" {
+		return best
+	}
+	return near
+}
+
+// At returns the table whose box covers a cell.
+func (m *Canvas) At(x, y int) (schema.TableID, bool) {
+	for _, b := range m.Boxes {
+		if x >= b.X && x < b.X+b.W && y >= b.Y && y < b.Y+b.H {
+			return b.ID, true
+		}
+	}
+	return "", false
 }
 
 // Match returns the table that a typed name picks: an exact name, then a
@@ -212,4 +260,77 @@ func (m *Canvas) Match(q string) schema.TableID {
 		}
 	}
 	return best
+}
+
+// Rel is how a neighbour relates to a table.
+type Rel int
+
+// The relations, in the order that Neighbours lists them.
+const (
+	Parent Rel = iota
+	Self
+	Child
+)
+
+// Neighbour is one edge of a table: the table at the other end, and
+// the number of foreign keys that join the pair.
+type Neighbour struct {
+	ID   schema.TableID
+	Name string
+	Rel  Rel
+	N    int
+}
+
+// Neighbours lists the edges of a table: parents, then the table
+// itself when it has a loop, then children, each group by name.
+func (m *Canvas) Neighbours(id schema.TableID) []Neighbour {
+	var out []Neighbour
+	for _, e := range m.edgesOf(id) {
+		n := Neighbour{N: e.n}
+		switch {
+		case e.parent == id && e.child == id:
+			n.ID, n.Rel = id, Self
+		case e.parent == id:
+			n.ID, n.Rel = e.child, Child
+		default:
+			n.ID, n.Rel = e.parent, Parent
+		}
+		b, _ := m.Box(n.ID)
+		n.Name = b.Name
+		out = append(out, n)
+	}
+	sort.SliceStable(out, func(i, j int) bool {
+		if out[i].Rel != out[j].Rel {
+			return out[i].Rel < out[j].Rel
+		}
+		return out[i].Name < out[j].Name
+	})
+	return out
+}
+
+// Off counts the edges of a table whose far box lies wholly outside
+// the view that starts at (x, y) and is w by h cells. Each edge counts
+// once, on the side where its box is furthest out.
+func (m *Canvas) Off(id schema.TableID, x, y, w, h int) (left, right, up, down int) {
+	for _, n := range m.Neighbours(id) {
+		b, ok := m.Box(n.ID)
+		if !ok || n.Rel == Self {
+			continue
+		}
+		dl, dr := x-(b.X+b.W)+1, b.X-(x+w)+1 // cells out on each side, > 0 when out
+		du, dd := y-(b.Y+b.H)+1, b.Y-(y+h)+1
+		far := max(dl, dr, du, dd)
+		switch {
+		case far <= 0:
+		case far == dl:
+			left++
+		case far == dr:
+			right++
+		case far == du:
+			up++
+		default:
+			down++
+		}
+	}
+	return
 }

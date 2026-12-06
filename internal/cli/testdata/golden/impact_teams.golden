@@ -1,8 +1,9 @@
 Delete impact of teams
   removes      team_members (team_id)
-  may block    sellers (team_id)  NO ACTION
-  may block    user_roles (team_id)  NO ACTION
-  may block    users (primary_team_id)  NO ACTION
+  may block    sellers (team_id)
+  may block    user_roles (team_id)
+  may block    users (primary_team_id)
 
+May block: the rule is NO ACTION, unless the line says RESTRICT. A child row then stops the delete.
 Limits: this follows foreign key rules only. It counts no rows. Triggers, rules, deferred keys and keys that are not enforced can change the result.
 Warning: SQLite applies foreign keys only when a connection runs PRAGMA foreign_keys = ON. It is off by default, so your app may not follow these rules.

@@ -1,13 +1,13 @@
 
-        [ users ]─┼─────┐  ┌─ orders ──────────────────┐ ┌─┼───┼[ invoices ]
-        [▶carts ]─○┼───┐│  │ PK id                     │─┼─○┼─○<[ messages ]
- [ addresses ×2 ]─○┼─┬┐│└─<│ FK buyer_id               │ ├─┼───<[ order_items ]
-                     ││└──┼│ FK cart_id             U? │ └─┼───<[ shipments ]
-                     │└───<│ FK billing_address_id     │
-                     └───○<│ FK shipping_address_id  ? │
-                           │    status                 │
-                           │    placed_at            ? │
-                           └───────────────────────────┘
+        [ users ]─blocks────────┐ ┌─ orders ──────────────────────┐  ┌──[ invoices ]
+        [▶carts ]─1:1 blocks───┐│ │ PK id                         │──┼──[ messages ]
+ [ addresses ×2 ]─blocks─────┬┐│└─│ FK buyer_id                   │  ├──[ order_items ]
+                             ││└──│ FK cart_id             uniq ? │  └──[ shipments ]
+                             │└───│ FK billing_address_id         │
+                             └────│ FK shipping_address_id      ? │
+                                  │    status                     │
+                                  │    placed_at                ? │
+                                  └───────────────────────────────┘
 
 
 

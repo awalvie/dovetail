@@ -1,7 +1,6 @@
 audit.event_notes
 
 kind: table
-rows: ?
 
 COLUMN       TYPE                      NULL  PK
 id           bigint                    no    yes

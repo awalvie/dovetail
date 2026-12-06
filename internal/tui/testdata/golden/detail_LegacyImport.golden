@@ -1,21 +1,19 @@
  dovetail  ·  test.db                                                                                                   
-┏━ Tables 1/36 ━━━━━━━━━━━━┓┌─ LegacyImport  ·  table  ·  0 parents  ·  0 children ────────────────────────────────────┐
-┃/ LegacyImport            ┃│Table                                                                                     │
-┃                          ┃│  table, rows ?                                                                           │
-┃▾ isolated                ┃│                                                                                          │
-┃▶ LegacyImport           ?┃│Columns                                                                                   │
-┃                          ┃│  COLUMN        TYPE     NULL  KEY                                                        │
-┃                          ┃│  RowId         INTEGER        PK                                                         │
-┃                          ┃│  Customer Ref  TEXT     ?                                                                │
-┃                          ┃│  InvoiceNo     TEXT     ?                                                                │
+┏━ Tables 1/36 ━━━━━━━━━━━━┓┌─ LegacyImport  0 parents · 0 children ───────────────────────────────────────────────────┐
+┃ / LegacyImport           ┃│ Table                                                                                    │
+┃                          ┃│   table                                                                                  │
+┃ ▾ isolated               ┃│                                                                                          │
+┃ ▶ LegacyImport           ┃│ Columns                                                                                  │
+┃                          ┃│   COLUMN        TYPE     NULL  KEY                                                       │
+┃                          ┃│   RowId         INTEGER        PK                                                        │
+┃                          ┃│   Customer Ref  TEXT     ?                                                               │
+┃                          ┃│   InvoiceNo     TEXT     ?                                                               │
 ┃                          ┃│                                                                                          │
-┃                          ┃│Indexes                                                                                   │
-┃                          ┃│  PRIMARY KEY  (RowId)                                                                    │
+┃                          ┃│ Indexes                                                                                  │
+┃                          ┃│   PRIMARY KEY  (RowId)                                                                   │
 ┃                          ┃│                                                                                          │
-┃                          ┃│Relations                                                                                 │
-┃                          ┃│  No relations: isolated table.                                                           │
-┃                          ┃│                                                                                          │
-┃                          ┃│                                                                                          │
+┃                          ┃│ Relations                                                                                │
+┃                          ┃│   No relations: isolated table.                                                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
@@ -35,6 +33,8 @@
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
 ┃                          ┃│                                                                                          │
-┃◆N = hub table            ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃                          ┃│                                                                                          │
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
- j/k move  d detail  / filter  esc clear  x impact  c diagram  [ hide list  tab canvas  space menu  ? help  q quit
+ j/k move  d detail  esc clear  / filter  x impact  c diagram  [ hide list  v canvas  space menu  ? help  q quit

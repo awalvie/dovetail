@@ -14,7 +14,7 @@ import (
 func (m *Model) rightPane(w, h int) (string, []string) {
 	t := m.focused()
 	if t == nil {
-		return "Detail", []string{m.st.paint(m.st.dim, "No table to show.")}
+		return "Table view", m.centre([]string{m.st.paint(m.st.dim, m.emptyText())}, w, h)
 	}
 	switch m.mode {
 	case modeImpact:
@@ -25,7 +25,7 @@ func (m *Model) rightPane(w, h int) (string, []string) {
 	if m.statusShown() {
 		// The last row tells the selected edge, with its rule.
 		arrow := "→"
-		if m.g.hub != "◆" {
+		if !m.g.unicode {
 			arrow = "->"
 		}
 		h--
@@ -37,6 +37,14 @@ func (m *Model) rightPane(w, h int) (string, []string) {
 		return m.title2(t, m.scrollTitle(len(lines), h)), append(win, status)
 	}
 	return m.title2(t, m.scrollTitle(len(lines), h)), m.window(lines, h)
+}
+
+// emptyText is the message of a pane with no table to show.
+func (m *Model) emptyText() string {
+	if m.total() == 0 {
+		return "This database has no tables."
+	}
+	return "No table to show."
 }
 
 // statusShown reports whether the right pane keeps its last row for the
@@ -56,14 +64,27 @@ func (m *Model) paneRows() int {
 
 // title2 is the title of the right pane: the table, then a note.
 func (m *Model) title2(t *schema.Table, note string) string {
-	s := m.crumb(t) + "  " + m.g.hubSep() + "  " + t.Kind.String()
+	n := m.noteOf(t, note)
+	if n == "" {
+		return m.crumb(t)
+	}
+	return m.crumb(t) + "\t" + n
+}
+
+// noteOf is the dim note of a pane title: the kind, the counts of
+// parents and children, then note.
+func (m *Model) noteOf(t *schema.Table, note string) string {
+	var parts []string
+	if t.Kind != schema.KindTable {
+		parts = append(parts, t.Kind.String())
+	}
 	if t.Kind == schema.KindTable || t.Kind == schema.KindPartitioned {
-		s += "  " + m.g.hubSep() + "  " + count(m.parents(t), "parent") + "  " + m.g.hubSep() + "  " + count(len(m.s.Children(t.ID)), "child")
+		parts = append(parts, count(m.parents(t), "parent"), count(m.s.ChildTables(t.ID), "child"))
 	}
 	if note != "" {
-		s += "  " + m.g.hubSep() + "  " + note
+		parts = append(parts, note)
 	}
-	return s
+	return strings.Join(parts, " "+m.g.hubSep()+" ")
 }
 
 // crumb is the path that Enter followed, ending at t. A long path keeps
@@ -71,7 +92,7 @@ func (m *Model) title2(t *schema.Table, note string) string {
 func (m *Model) crumb(t *schema.Table) string {
 	const keep = 5
 	sep := " → "
-	if m.g.hub != "◆" {
+	if !m.g.unicode {
 		sep = " -> "
 	}
 	ids := append(append([]schema.TableID(nil), m.trail...), t.ID)
@@ -99,13 +120,7 @@ func (m *Model) parents(t *schema.Table) int {
 }
 
 // paneWidth is the inside width of the right pane.
-func (m *Model) paneWidth() int {
-	w := m.w
-	if m.listShown() {
-		w -= listWidth
-	}
-	return w - 2
-}
+func (m *Model) paneWidth() int { return m.rightWidth() - 2 }
 
 // detailLines is detail mode: the text panes of one table, stacked.
 func (m *Model) detailLines(t *schema.Table) []string {
@@ -123,7 +138,10 @@ func (m *Model) detailLines(t *schema.Table) []string {
 	if t.Partitions > 0 {
 		kind += fmt.Sprintf(", %d partitions", t.Partitions)
 	}
-	meta := fmt.Sprintf("%s, rows %s", kind, render.Rows(t))
+	meta := kind
+	if r := render.Rows(t); r != "" {
+		meta += ", rows " + r
+	}
 	if t.DeleteTrigger {
 		meta += ", runs a trigger on delete"
 	}
@@ -145,6 +163,9 @@ func (m *Model) detailLines(t *schema.Table) []string {
 			section("Parents", render.ParentsText(m.s, t))
 			section("Children", render.ChildrenText(m.s, t))
 		}
+	}
+	for i, l := range out {
+		out[i] = " " + l // one column of padding
 	}
 	return out
 }

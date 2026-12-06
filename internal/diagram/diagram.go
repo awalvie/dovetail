@@ -26,17 +26,17 @@ const (
 
 // Options set the drawing characters.
 type Options struct {
-	// Unicode draws box characters and crow's-foot marks. Without it
-	// the diagram uses ASCII only, and the focused table has a heavy
-	// border of # and = because the terminal may show no colour.
+	// Unicode draws box characters. Without it the diagram uses ASCII
+	// only, and the focused table has a heavy border of # and =
+	// because the terminal may show no colour.
 	Unicode bool
 }
 
 const (
 	margin     = 1
 	minFocus   = 8  // least width of the name column of the focused table
-	flagWidth  = 2  // the U and ? marks
 	listMax    = 5  // a side with more neighbours than this is a list box
+	listLeast  = 6  // a list box shows at least this many lines, with its last one
 	chipsBelow = 90 // below this width neighbours are one-line chips
 )
 
@@ -99,10 +99,14 @@ func Describe(s *schema.Schema, t *schema.Table, sel Selection, arrow string) st
 }
 
 type drawer struct {
-	s  *schema.Schema
-	o  Options
-	g  *glyph.Grid
-	lk chars
+	s   *schema.Schema
+	o   Options
+	g   *glyph.Grid
+	lk  chars
+	sel Selection
+	// cap is the most lines that a list box shows, with its last line
+	// that tells how many rows it cuts. 0 cuts nothing.
+	cap int
 }
 
 // Layout draws the table view of t for a pane w cells wide and h rows
@@ -110,7 +114,7 @@ type drawer struct {
 // is: the caller scrolls it. It also returns the row of the selected
 // neighbour, or -1.
 func Layout(s *schema.Schema, t *schema.Table, sel Selection, w, h int, o Options) (*glyph.Grid, int) {
-	d := &drawer{s: s, o: o, lk: charsFor(o.Unicode, plainBox)}
+	d := &drawer{s: s, o: o, lk: charsFor(o.Unicode, plainBox), sel: sel, cap: max(h-3, listLeast)}
 	chips := w < chipsBelow
 	P := d.side(t, true, chips)
 	C := d.side(t, false, chips)
@@ -140,35 +144,7 @@ func Layout(s *schema.Schema, t *schema.Table, sel Selection, w, h int, o Option
 			pEdges = append(pEdges, e)
 		}
 	}
-	for i := range t.ForeignKeys {
-		fk := &t.ForeignKeys[i]
-		if fk.Parent == t.ID && len(fk.Pairs) > 0 {
-			pEdges = append(pEdges, &edge{fk: fk, child: t, loop: true, item: -1,
-				yF: rowY(fk.Pairs[0].Child), yN: rowY(fk.Pairs[0].Parent)})
-		}
-	}
-	// A self reference gets the lines nearest the focused table, and the
-	// other edges start after them: no edge shares a line with a loop.
-	var loops, others []*edge
-	for _, e := range pEdges {
-		if e.loop {
-			loops = append(loops, e)
-		} else {
-			others = append(others, e)
-		}
-	}
-	rankTrunks(loops)
-	rankTrunks(others)
-	nloop := 0
-	for _, e := range loops {
-		nloop = max(nloop, e.trunkIdx+1)
-	}
-	if nloop > 0 {
-		nloop++ // one blank column between loops and the other edges
-	}
-	for _, e := range others {
-		e.trunkIdx += nloop
-	}
+	rankTrunks(pEdges)
 	ntr := 0
 	for _, e := range pEdges {
 		ntr = max(ntr, e.trunkIdx+1)
@@ -187,33 +163,15 @@ func Layout(s *schema.Schema, t *schema.Table, sel Selection, w, h int, o Option
 	labL, labLs := labelWidth(P)
 	labR, labRs := labelWidth(C)
 
-	// The marks at the ends of the edges: 1 cell for a bar or a foot,
-	// 2 with a circle.
-	var pmL, cmL, pmR, cmR int
-	for _, e := range pEdges {
-		cmL = max(cmL, runewidth.StringWidth(e.childMark(d.lk)))
-		if e.loop {
-			cmL = max(cmL, runewidth.StringWidth(e.parentMark(d.lk)))
-		} else {
-			pmL = max(pmL, runewidth.StringWidth(e.parentMark(d.lk)))
-		}
-	}
-	for _, b := range C.blocks {
-		for _, e := range b.edges {
-			pmR = max(pmR, runewidth.StringWidth(e.parentMark(d.lk)))
-			cmR = max(cmR, runewidth.StringWidth(e.childMark(d.lk)))
-		}
-	}
-
 	gaps := func() (gl, gr int) {
 		if ntr > 0 {
-			gl = cmL + ntr
+			gl = ntr + 1
 		}
 		if len(P.blocks) > 0 {
-			gl += 1 + pmL + labelArea(labL)
+			gl += labelArea(labL)
 		}
 		if len(C.blocks) > 0 {
-			gr = 3 + pmR + labelArea(labR) + cmR
+			gr = 3 + max(labR+2, 2)
 		}
 		return
 	}
@@ -244,7 +202,7 @@ func Layout(s *schema.Schema, t *schema.Table, sel Selection, w, h int, o Option
 	fr := fx + fw - 1
 	cx := fr + 1 + gr
 	pr := margin + lw - 1 // right border of the parent boxes
-	sx := fr + 2          // the stem of the child edges
+	sx := fr + 3          // the stem of the child edges
 
 	height := max(h, bottom, fy+len(t.Columns)+3)
 	notes := d.notes(t)
@@ -255,19 +213,15 @@ func Layout(s *schema.Schema, t *schema.Table, sel Selection, w, h int, o Option
 	// so that its style wins where lines cross.
 	selRow := -1
 	parentLine := func(e *edge, st glyph.Style) {
-		tx := fx - cmL - 1 - e.trunkIdx
-		x1 := pr + 1
-		if e.loop {
-			x1 = fx - 1
-		}
+		tx := fx - 2 - e.trunkIdx
 		d.g.Line(st, glyph.Point{X: fx - 1, Y: e.yF}, glyph.Point{X: tx, Y: e.yF},
-			glyph.Point{X: tx, Y: e.yN}, glyph.Point{X: x1, Y: e.yN})
+			glyph.Point{X: tx, Y: e.yN}, glyph.Point{X: pr + 1, Y: e.yN})
 	}
 	childLine := func(e *edge, st glyph.Style) {
 		d.g.Line(st, glyph.Point{X: sx, Y: pkY}, glyph.Point{X: sx, Y: e.yN}, glyph.Point{X: cx - 1, Y: e.yN})
 	}
 	selected := func(e *edge, side Side) bool {
-		return sel.Side == side && e.item == sel.Index && !e.loop
+		return sel.Side == side && e.item == sel.Index
 	}
 	for _, e := range pEdges {
 		parentLine(e, Dim)
@@ -306,83 +260,44 @@ func Layout(s *schema.Schema, t *schema.Table, sel Selection, w, h int, o Option
 		}
 	}
 
-	// Marks and labels.
-	for _, e := range pEdges {
-		st := Dim
-		if selected(e, Parents) {
-			st = Select
-		}
-		d.g.Put(fx-1-runewidth.StringWidth(e.childMark(d.lk))+1, e.yF, e.childMark(d.lk), st)
-		if e.loop {
-			d.g.Put(fx-1-runewidth.StringWidth(e.parentMark(d.lk))+1, e.yN, e.parentMark(d.lk), st)
-		}
-	}
-	d.parentSide(P, pr+2, pmL, labL, sel)
-	d.childSide(C, sx+2, pmR, cx, labR, sel)
+	// Labels.
+	d.parentSide(P, pr+2, labL, sel)
+	d.childSide(C, sx+2, labR, sel)
 	for i, l := range notes {
 		d.g.Put(fx, fy+len(t.Columns)+2+i, runewidth.Truncate(l, fw, d.lk.ell), Dim)
 	}
 	return d.g, selRow
 }
 
-// parentSide writes the marks and labels at the parent boxes. The
-// marks start at px, pm cells wide.
-func (d *drawer) parentSide(sd *sideData, px, pm, lab int, sel Selection) {
+// parentSide writes the labels at the parent boxes, from lx on.
+func (d *drawer) parentSide(sd *sideData, lx, lab int, sel Selection) {
 	for _, b := range sd.blocks {
-		d.ends(b, px, px+pm+1, lab, sel.Side == Parents, sel)
+		d.ends(b, lx, lab, sel.Side == Parents, sel)
 	}
 }
 
-// childSide writes the marks and labels at the child boxes.
-func (d *drawer) childSide(sd *sideData, px, pm, cx, lab int, sel Selection) {
+// childSide writes the labels at the child boxes.
+func (d *drawer) childSide(sd *sideData, lx, lab int, sel Selection) {
 	for _, b := range sd.blocks {
-		d.ends(b, px, px+pm+1, lab, sel.Side == Children, sel)
-		for _, e := range b.edges {
-			st := Dim
-			if sel.Side == Children && e.item == sel.Index {
-				st = Select
-			}
-			m := e.childMark(d.lk)
-			d.g.Put(cx-runewidth.StringWidth(m), e.yN, m, st)
-		}
+		d.ends(b, lx, lab, sel.Side == Children, sel)
 	}
 }
 
-// ends writes the parent mark at px and the label at lx for the edges
-// of a block. Edges that end in one row share the label.
-func (d *drawer) ends(b *block, px, lx, lab int, onSide bool, sel Selection) {
+// ends writes the label at lx for the edges of a block. Edges that end
+// in one row share the label.
+func (d *drawer) ends(b *block, lx, lab int, onSide bool, sel Selection) {
 	done := map[int]bool{}
 	for _, e := range b.edges {
-		st := Dim
-		if onSide && e.item == sel.Index {
-			st = Select
-		}
-		d.g.Put(px, e.yN, rowParentMark(b, e.yN, d.lk), st)
-		if lab == 0 || done[e.yN] {
+		if lab == 0 || done[e.yN] || b.kind == listBlock {
 			continue
 		}
 		done[e.yN] = true
 		text, rst := edgeLabel(b, e.yN, lab)
-		if st == Select {
+		if onSide && e.item == sel.Index {
 			rst = Select
 		}
 		d.g.Put(lx, e.yN, text, rst)
 	}
-}
-
-// rowParentMark is the mark at the parent end of the edges that end in
-// row y. A key that can be NULL wins.
-func rowParentMark(b *block, y int, c chars) string {
-	m := ""
-	for _, e := range b.edges {
-		if e.yN != y {
-			continue
-		}
-		if mk := e.parentMark(c); m == "" || e.nullable() {
-			m = mk
-		}
-	}
-	return m
 }
 
 // rankTrunks gives each left edge a vertical line. The shortest edges
@@ -429,17 +344,18 @@ func span(e *edge) int {
 // notes are the lines under the focused table about keys that the
 // edges do not tell: self references and keys with a missing parent.
 func (d *drawer) notes(t *schema.Table) []string {
-	loop := ""
+	loop := "o "
 	if d.o.Unicode {
-		loop = "↺ "
+		loop = "↻ "
 	}
 	var out []string
-	for _, fk := range t.ForeignKeys {
+	for i := range t.ForeignKeys {
+		fk := &t.ForeignKeys[i]
 		switch {
 		case fk.Parent == "" && fk.ParentName != "":
 			out = append(out, "missing parent "+fk.ParentName+" ("+strings.Join(fk.ChildColumns(), ", ")+")")
 		case fk.Parent == t.ID:
-			out = append(out, loop+"self "+columnsText(fk.ChildColumns())+"  "+fk.OnDelete.String())
+			out = append(out, loop+"self "+columnsText(fk.ChildColumns())+"  "+render.DeleteWord(fk))
 		}
 	}
 	return out

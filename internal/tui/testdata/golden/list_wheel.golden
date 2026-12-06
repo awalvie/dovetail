@@ -1,0 +1,40 @@
+ dovetail  ·  test.db                                                                                                   
+┏━ Tables  1-33/36 ━━━━━━━━┓┌─ api_keys  1 parent · 0 children ────────────────────────────────────────────────────────┐
+┃ / filter                 ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃   addresses              ┃│                                                                                          │
+┃ ▶ api_keys               ┃│                                                                                          │
+┃   attachments            ┃│                                                                                          │
+┃   cart_items             ┃│                                                                                          │
+┃   carts                  ┃│                                                                                          │
+┃   categories             ┃│                                                                                          │
+┃   comments               ┃│                                                                                          │
+┃   employees              ┃│                                                                                          │
+┃   events                 ┃│                                                                                          │
+┃   invoices               ┃│                                                                                          │
+┃   messages               ┃│                                                                                          │
+┃   order_items            ┃│                                                                                          │
+┃   orders                 ┃│                 ┌─ users ┐           ┌─ api_keys ─────────────────────┐                  │
+┃   payments               ┃│                 │ PK id  │─removes─┐ │ PK id           INTEGER        │                  │
+┃   payouts                ┃│                 └────────┘         └─│ FK user_id      bigint         │                  │
+┃   permissions            ┃│                                      │    token_hash   BLOB    uniq   │                  │
+┃   product_tags           ┃│                                      │    last_used_at TEXT         ? │                  │
+┃   product_variants       ┃│                                      │    expires_at   TEXT           │                  │
+┃   products               ┃│                                      └────────────────────────────────┘                  │
+┃   refunds                ┃│                                                                                          │
+┃   reviews                ┃│                                                                                          │
+┃   role_permissions       ┃│                                                                                          │
+┃   roles                  ┃│                                                                                          │
+┃   seller_revenue  [view] ┃│                                                                                          │
+┃   sellers                ┃│                                                                                          │
+┃   shipment_items         ┃│                                                                                          │
+┃   shipments              ┃│                                                                                          │
+┃   tags                   ┃│                                                                                          │
+┃   team_members           ┃│                                                                                          │
+┃   teams                  ┃│                                                                                          │
+┃   user_profiles          ┃│                                                                                          │
+┃   user_roles             ┃│                                                                                          │
+┃   users             [16] ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
+ j/k move  d diagram  / filter  x impact  c detail  [ hide list  v canvas  space menu  ? help  q quit

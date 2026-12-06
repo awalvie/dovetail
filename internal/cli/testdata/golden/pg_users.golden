@@ -15,27 +15,27 @@ deleted_at       timestamp with time zone  yes
 PARENTS
 COLUMNS          TABLE       ON DELETE  ROWS  NOTES
 invited_by_id    users (id)  SET NULL   ~3
-primary_team_id  teams (id)  NO ACTION  ?     deferrable
+primary_team_id  teams (id)  NO ACTION        deferrable
 
 CHILDREN
 COLUMNS  TABLE                      ON DELETE  ROWS  NOTES
 id       audit.events (actor_id)    NO ACTION  ~5
-id       addresses (user_id)        CASCADE    ?
-id       api_keys (user_id)         CASCADE    ?
-id       attachments (uploader_id)  NO ACTION  ?
-id       carts (user_id)            CASCADE    ?
-id       comments (author_id)       NO ACTION  ?
-id       employees (user_id)        NO ACTION  ?     one-to-one
-id       messages (recipient_id)    NO ACTION  ?
-id       messages (sender_id)       NO ACTION  ?
-id       orders (buyer_id)          NO ACTION  ?
-id       products (created_by_id)   NO ACTION  ?
-id       products (updated_by_id)   NO ACTION  ?
-id       reviews (author_id)        NO ACTION  ?
-id       sellers (owner_id)         NO ACTION  ?
-id       team_members (user_id)     CASCADE    ?
-id       teams (lead_id)            SET NULL   ?
-id       tickets (assignee_id)      NO ACTION  ?
-id       tickets (reporter_id)      RESTRICT   ?
-id       user_profiles (user_id)    CASCADE    ?     one-to-one
-id       user_roles (user_id)       CASCADE    ?
+id       addresses (user_id)        CASCADE
+id       api_keys (user_id)         CASCADE
+id       attachments (uploader_id)  NO ACTION
+id       carts (user_id)            CASCADE
+id       comments (author_id)       NO ACTION
+id       employees (user_id)        NO ACTION        one-to-one
+id       messages (recipient_id)    NO ACTION
+id       messages (sender_id)       NO ACTION
+id       orders (buyer_id)          NO ACTION
+id       products (created_by_id)   NO ACTION
+id       products (updated_by_id)   NO ACTION
+id       reviews (author_id)        NO ACTION
+id       sellers (owner_id)         NO ACTION
+id       team_members (user_id)     CASCADE
+id       teams (lead_id)            SET NULL
+id       tickets (assignee_id)      NO ACTION
+id       tickets (reporter_id)      RESTRICT
+id       user_profiles (user_id)    CASCADE          one-to-one
+id       user_roles (user_id)       CASCADE

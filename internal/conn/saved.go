@@ -74,7 +74,15 @@ func LoadSaved() ([]Saved, error) {
 
 // AddSaved validates s, strips the password from its URL, and saves it.
 // It returns what it saved.
-func AddSaved(s Saved) (Saved, error) {
+func AddSaved(s Saved) (Saved, error) { return saveAs("", s) }
+
+// UpdateSaved is AddSaved for a connection that exists: it replaces the
+// connection named old, in place. The name may change, but not to the
+// name of another connection.
+func UpdateSaved(old string, s Saved) (Saved, error) { return saveAs(old, s) }
+
+// saveAs saves s. With old set it replaces the connection of that name.
+func saveAs(old string, s Saved) (Saved, error) {
 	s.Name = strings.TrimSpace(s.Name)
 	s.URL = strings.TrimSpace(s.URL)
 	s.PasswordCommand = strings.TrimSpace(s.PasswordCommand)
@@ -104,12 +112,22 @@ func AddSaved(s Saved) (Saved, error) {
 	if err != nil {
 		return s, err
 	}
-	for _, o := range list {
-		if o.Name == s.Name {
+	at := -1
+	for i, o := range list {
+		if old != "" && o.Name == old {
+			at = i
+		} else if o.Name == s.Name {
 			return s, fmt.Errorf("a connection named %q exists", s.Name)
 		}
 	}
-	return s, writeSaved(append(list, s))
+	if old == "" {
+		return s, writeSaved(append(list, s))
+	}
+	if at < 0 {
+		return s, fmt.Errorf("no connection named %q", old)
+	}
+	list[at] = s
+	return s, writeSaved(list)
 }
 
 // DeleteSaved removes the saved connection with this name.

@@ -1,7 +1,6 @@
 product_ratings
 
 kind: materialized view
-rows: ?
 
 COLUMN        TYPE          NULL  PK
 product_id    bigint        yes

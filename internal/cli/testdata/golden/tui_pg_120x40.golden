@@ -1,40 +1,40 @@
  dovetail  ·  db                                                                                                        
-┏━ Tables 45 ━━━━━━━━━━━━━━┓┌─ addresses  ·  table  ·  1 parent  ·  2 children ────────────────────────────────────────┐
-┃/ filter                  ┃│                                                                                          │
-┃                          ┃│ ┌─ users ┐     ┌─ addresses ────────────────────┐        ┌─ orders ×2 ───────────────┐   │
-┃▾ public                  ┃│ │ PK id  │─┼─┐ │ PK id          bigint          │─┬─┼───<│ FK billing_address_id     │   │
-┃▶ addresses              ?┃│ └────────┘   └<│ FK user_id     bigint          │ └─○┼─○<│ FK shipping_address_id  ? │   │
-┃  api_keys               ?┃│                │    line1       text            │        └───────────────────────────┘   │
-┃  attachments            ?┃│                │    line2       text          ? │                                        │
-┃  cart_items             ?┃│                │    postal_code text            │                                        │
-┃  carts                  ?┃│                │    city        text            │                                        │
-┃  categories             ?┃│                │    country     character(2)    │                                        │
-┃  comments               ?┃│                └────────────────────────────────┘                                        │
-┃  employees              ?┃│                                                                                          │
-┃  messages               ?┃│                                                                                          │
-┃  order_items            ?┃│                                                                                          │
-┃  orders                 ?┃│                                                                                          │
-┃  permissions            ?┃│                                                                                          │
-┃  product_ratings    mview┃│                                                                                          │
-┃  product_tags           ?┃│                                                                                          │
-┃  product_variants       ?┃│                                                                                          │
-┃  products               ?┃│                                                                                          │
-┃  reviews                ?┃│                                                                                          │
-┃  role_permissions       ?┃│                                                                                          │
-┃  roles                  ?┃│                                                                                          │
-┃  seller_revenue      view┃│                                                                                          │
-┃  sellers                ?┃│                                                                                          │
-┃  shipment_items         ?┃│                                                                                          │
-┃  shipments              ?┃│                                                                                          │
-┃  tags                   ?┃│                                                                                          │
-┃  team_members           ?┃│                                                                                          │
-┃  teams                  ?┃│                                                                                          │
-┃  teams_archive          ?┃│                                                                                          │
-┃  ticket_queues          ?┃│                                                                                          │
-┃  tickets                ?┃│                                                                                          │
-┃  user_profiles          ?┃│                                                                                          │
-┃  user_roles             ?┃│                                                                                          │
-┃  users             ◆20 ~3┃│                                                                                          │
-┃◆N = hub table            ┃│                                                                                          │
+┏━ Tables  1-32/45 ━━━━━━━━┓┌─ addresses  1 parent · 1 child ──────────────────────────────────────────────────────────┐
+┃ / filter                 ┃│                                                                                          │
+┃                          ┃│                                                                                          │
+┃ ▾ public                 ┃│                                                                                          │
+┃ ▶ addresses              ┃│                                                                                          │
+┃   api_keys               ┃│                                                                                          │
+┃   attachments            ┃│                                                                                          │
+┃   cart_items             ┃│                                                                                          │
+┃   carts                  ┃│                                                                                          │
+┃   categories             ┃│                                                                                          │
+┃   comments               ┃│                                                                                          │
+┃   employees              ┃│                                                                                          │
+┃   messages               ┃│                                                                                          │
+┃   order_items            ┃│                                                                                          │
+┃   orders                 ┃│ ┌─ users ┐           ┌─ addresses ───────────────────┐     ┌─ orders ×2 ──────────────┐  │
+┃   permissions            ┃│ │ PK id  │─removes─┐ │ PK id          bigint         │──┬──│ FK billing_address_id    │  │
+┃   product_ratin… [mview] ┃│ └────────┘         └─│ FK user_id     bigint         │  └──│ FK shipping_address_id ? │  │
+┃   product_tags           ┃│                      │    line1       text           │     └──────────────────────────┘  │
+┃   product_variants       ┃│                      │    line2       text         ? │                                   │
+┃   products               ┃│                      │    postal_code text           │                                   │
+┃   reviews                ┃│                      │    city        text           │                                   │
+┃   role_permissions       ┃│                      │    country     character(2)   │                                   │
+┃   roles                  ┃│                      └───────────────────────────────┘                                   │
+┃   seller_revenue  [view] ┃│                                                                                          │
+┃   sellers                ┃│                                                                                          │
+┃   shipment_items         ┃│                                                                                          │
+┃   shipments              ┃│                                                                                          │
+┃   tags                   ┃│                                                                                          │
+┃   team_members           ┃│                                                                                          │
+┃   teams                  ┃│                                                                                          │
+┃   teams_archive          ┃│                                                                                          │
+┃   ticket_queues          ┃│                                                                                          │
+┃   tickets                ┃│                                                                                          │
+┃   user_profiles          ┃│                                                                                          │
+┃   user_roles             ┃│                                                                                          │
+┃   users             [17] ┃│                                                                                          │
+┃                          ┃│                                                                                          │
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛└──────────────────────────────────────────────────────────────────────────────────────────┘
- j/k move  d diagram  / filter  x impact  c detail  [ hide list  tab canvas  space menu  ? help  q quit
+ j/k move  d diagram  / filter  x impact  c detail  [ hide list  v canvas  space menu  ? help  q quit

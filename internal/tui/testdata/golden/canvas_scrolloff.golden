@@ -1,0 +1,40 @@
+ dovetail  ·  test.db                                                                                                   
+┌─ Tables  1-24/36 ────────┐┏━ Canvas  4 parents · 4 children ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+│ / filter                 │┃                                                                                          ┃
+│                          │┃                                                                                  ┌─┐     ┃
+│   addresses              │┃                                                                                  │ │     ┃
+│   api_keys               │┃                                                                       ┌─ users ───┐│     ┃
+│   attachments            │┃                                                                       └─ ~3 rows ─┘├↻┐   ┃
+│   cart_items             │┃                                                                        │││││    ││ ├─┘   ┃
+│   carts                  │┃                                                                        │││││    ││ │     ┃
+│   categories             │┃                              ┌─────────────────────────────────────────┼┼┼┘│    ││ │     ┃
+│   comments               │┃──────────────────────────────┼─────────────────────────────────────────┼┼┘ │    ││ │     ┃
+│   employees              │┃                              │                    ┌────────────────────┼┘  │    │└─┼─────┃
+│   events                 │┃                              │                    │                    │   │    │  │     ┃
+│   invoices               │┃                   ┌─ carts ───┐    ┌─ addresses ───┐    ┌─ events ───┐ │   │    │  │     ┃
+│   messages               │┃                   └───────────┘    └───────────────┘    └────────────┘ │   │    │  │     ┃
+│   order_items            │┃                              │                    │                    │   │    │  │     ┃
+│ ▶ orders                 │┃                              │                    │                    │   │    │  └─────┃
+│   payments               │┃    ┌─────────────────────────┼────────────────────┼────────────────────┼───┘    │        ┃
+│   payouts                │┃    │                         │                    └────────────────────┼┐       │        ┃
+│   permissions            │┃    │                         └────────────────────────────────────────┐││ ×2    │    +3 ▸┃
+│   product_tags           │┃    │                                                                  │││       └────────┃
+│   product_variants       │┃    │                                                                 ┏━ ▶ orders ━┓      ┃
+│   products               │┃    │                                                                 ┗━━━━━━━━━━━━┛      ┃
+│   refunds                │┃    │                                                                  │         ││       ┃
+│   reviews                │┃    │                                                                  │         ││       ┃
+│   role_permissions       │┃    │                                                                  │         ││       ┃
+│   roles                  │┃    │                                                                  │         ││       ┃
+│   seller_revenue  [view] │┃    │                                                                  │         │└───────┃
+│                          │┃    │                                                                  │         │        ┃
+└──────────────────────────┘┃    │                                                                  │         │        ┃
+┌─ Neighbours ─────────────┐┃    │                                                                  │         │        ┃
+│   ↑ addresses         ×2 │┃    │                                                                  │         │        ┃
+│   ↑ carts                │┃    │                                                                  │         │        ┃
+│   ↑ users                │┃    │                                                                  │         │        ┃
+│   ↓ invoices             │┃    │                                                                  │         │        ┃
+│   ↓ messages             │┃    │                                                                  │         │        ┃
+│   ↓ order_items          │┃    │                                                                  │         │        ┃
+│   ↓ shipments            │┃s ───┐                                                                 │         │        ┃
+└──────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━+1 ▾━┛
+ h/j/k/l move  H/J/K/L pan  0 centre  / jump  enter open  x impact  c detail  tab pane  esc back  space menu  ? help

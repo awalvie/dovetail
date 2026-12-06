@@ -1,0 +1,13 @@
+
+ ┌─ teams ┐          ┌─ users ───────────────────────────┐     ┌─ children 16 ────────────────────────────┐
+ │ PK id  │─blocks─┐ │ PK id              INTEGER        │──┬──│ addresses      user_id           removes │
+ └────────┘        │ │    email           TEXT    uniq   │  ├──│ api_keys       user_id           removes │
+                   │ │    display_name    TEXT           │  ├──│ carts          user_id ?         removes │
+                   └─│ FK primary_team_id bigint       ? │  ├──│ team_members   user_id           removes │
+                     │ FK invited_by_id   bigint       ? │  ├──│ user_profiles  user_id ?    1:1  removes │
+                     │    created_at      TEXT           │  ├──│ user_roles     user_id           removes │
+                     │    deleted_at      TEXT         ? │  ├──│ teams          lead_id ?         nulls   │
+                     └───────────────────────────────────┘  └──│ attachments    uploader_id       blocks  │
+                     ↻ self invited_by_id  nulls               │ ↓ 10 more                                │
+                                                               └──────────────────────────────────────────┘
+

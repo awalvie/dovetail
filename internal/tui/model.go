@@ -11,11 +11,13 @@ import (
 )
 
 // Minimum sizes. Below minW x minH the app only says it is too small.
-// Below listW columns the table list is hidden unless you open it.
+// Below listW columns the table list is hidden unless you open it, and
+// then it takes the whole screen: beside it the right pane would be
+// under 70 columns wide.
 const (
 	minW  = 80
 	minH  = 24
-	listW = 100
+	listW = listWidth + 72
 )
 
 // Options set up the model.
@@ -26,13 +28,16 @@ type Options struct {
 	// turns on the 16 ANSI colours and Unicode glyphs. Less turns on
 	// the plain look: no colour, ASCII glyphs.
 	Profile colorprofile.Profile
+	// CanPick turns on ctrl+o, which returns to the connection picker.
+	CanPick bool
 }
 
 type pane int
 
 const (
-	paneList pane = iota
-	paneDetail
+	paneList   pane = iota
+	paneDetail      // the right pane; on the canvas screen, the canvas
+	paneNeigh       // the Neighbours box, on the canvas screen
 )
 
 type overlay int
@@ -74,7 +79,10 @@ type Model struct {
 	overlay     overlay
 	menu        int
 
-	cv canvasState
+	cv      canvasState
+	nb      nbState
+	hp      helpState
+	canPick bool
 
 	sel   diagram.Selection // the selected neighbour in the diagram
 	trail []schema.TableID  // the tables that Enter left, oldest first
@@ -90,6 +98,7 @@ func New(s *schema.Schema, o Options) Model {
 		title:    o.Title,
 		groups:   buildGroups(s),
 		mode:     modeDiagram,
+		canPick:  o.CanPick,
 	}
 	m.settle("")
 	return m
@@ -104,11 +113,42 @@ func (m Model) tooSmall() bool { return m.w < minW || m.h < minH }
 // listShown reports whether the table list shows.
 func (m Model) listShown() bool { return (m.w >= listW) != m.listToggled }
 
-// Update implements tea.Model.
+// listOnly reports whether the list takes the whole screen: it is open
+// and the screen is too narrow for the right pane beside it.
+func (m Model) listOnly() bool { return m.listShown() && m.w < listW }
+
+// rightWidth is the outer width of the right pane.
+func (m Model) rightWidth() int {
+	if m.listShown() && !m.listOnly() {
+		return m.w - listWidth
+	}
+	return m.w
+}
+
+// pickerMsg asks the app to return to the connection picker.
+type pickerMsg struct{}
+
+// Update implements tea.Model. After each message the canvas follows
+// the list cursor.
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	n, cmd := m.update(msg)
+	if nm, ok := n.(Model); ok {
+		nm.syncCanvas()
+		return nm, cmd
+	}
+	return n, cmd
+}
+
+func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.w, m.h = msg.Width, msg.Height
+		if m.listOnly() && m.focus != paneNeigh {
+			m.focus = paneList
+		}
+		if m.cv.on && !m.listShown() {
+			m.focus = paneDetail
+		}
 		m.fitList()
 		m.clampScroll()
 		if m.cv.on {
@@ -116,6 +156,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 	case tea.KeyPressMsg:
 		return m.key(msg)
+	case tea.MouseMsg:
+		return m.mouse(msg), nil
 	}
 	return m, nil
 }
@@ -133,10 +175,7 @@ func (m Model) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	}
 	switch {
 	case m.overlay == overlayHelp:
-		switch k {
-		case "esc", "?", "q":
-			m.overlay = overlayNone
-		}
+		m.helpKey(msg)
 		return m, nil
 	case m.overlay == overlayMenu:
 		return m.menuKey(k)
@@ -150,7 +189,13 @@ func (m Model) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 
 // run does the action of a key in the normal state.
 func (m Model) run(k string) (tea.Model, tea.Cmd) {
-	if k == "tab" && !m.cv.on {
+	if k == "ctrl+o" {
+		if m.canPick {
+			return m, func() tea.Msg { return pickerMsg{} }
+		}
+		return m, nil
+	}
+	if k == "v" && !m.cv.on {
 		m.toggleCanvas()
 		return m, nil
 	}
@@ -167,19 +212,35 @@ func (m Model) run(k string) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 	}
+	if m.focus == paneList && m.focused() != nil && (k == "enter" || k == "l" || k == "right") {
+		m.focusDiagram()
+		return m, nil
+	}
 	switch k {
 	case "q":
+		// Only the top level quits; in the delete impact q closes it.
+		if m.mode == modeImpact {
+			m.closeImpact()
+			return m, nil
+		}
 		return m, tea.Quit
-	case "backspace":
-		m.goBack()
+	case "esc", "backspace":
+		m.stepBack()
 	case "?":
-		m.overlay = overlayHelp
+		m.openHelp()
 	case "space":
 		m.overlay, m.menu = overlayMenu, 0
 	case "t":
 		m.focusList()
 	case "d":
-		m.focus = paneDetail
+		m.focusDiagram()
+	case "tab":
+		// Cycle the two panes.
+		if m.focus == paneList {
+			m.focusDiagram()
+		} else {
+			m.focusList()
+		}
 	case "c":
 		// The diagram and detail mode swap.
 		if m.mode == modeImpact {
@@ -196,18 +257,14 @@ func (m Model) run(k string) (tea.Model, tea.Cmd) {
 		m.listToggled = !m.listToggled
 		if !m.listShown() {
 			m.focus = paneDetail
+		} else if m.listOnly() {
+			m.focus = paneList
 		}
 	case "/":
 		m.focusList()
 		m.filtering = true
 	case "x":
 		m.openImpact()
-	case "esc":
-		if m.mode == modeImpact {
-			m.closeImpact()
-		} else if m.filter != "" {
-			m.setFilter("")
-		}
 	case "j", "down":
 		m.step(1)
 	case "k", "up":
@@ -222,6 +279,28 @@ func (m Model) run(k string) (tea.Model, tea.Cmd) {
 		m.step(-m.pageSize())
 	}
 	return m, nil
+}
+
+// stepBack steps back one level: it closes the delete impact, else clears
+// the filter, else goes to the table before the last move.
+func (m *Model) stepBack() {
+	switch {
+	case m.mode == modeImpact:
+		m.closeImpact()
+	case m.filter != "":
+		m.setFilter("")
+	default:
+		m.goBack()
+	}
+}
+
+// focusDiagram moves focus to the right pane. A list that takes the
+// whole screen closes.
+func (m *Model) focusDiagram() {
+	m.focus = paneDetail
+	if m.listOnly() {
+		m.listToggled = !m.listToggled
+	}
 }
 
 // focusList moves focus to the table list, and opens it if hidden.
@@ -280,10 +359,12 @@ func (m Model) filterKey(msg tea.KeyPressMsg) Model {
 		m.filtering = false
 		m.setFilter("")
 	case "backspace":
-		if m.filter != "" {
-			_, n := utf8.DecodeLastRuneInString(m.filter)
-			m.setFilter(m.filter[:len(m.filter)-n])
+		if m.filter == "" {
+			m.filtering = false
+			break
 		}
+		_, n := utf8.DecodeLastRuneInString(m.filter)
+		m.setFilter(m.filter[:len(m.filter)-n])
 	case "down":
 		m.moveCursor(1)
 	case "up":
@@ -302,16 +383,40 @@ type command struct {
 	do         func(*Model) tea.Cmd
 }
 
-func commands() []command {
+func (m *Model) commands() []command {
+	cmds := m.baseCommands()
+	if m.canPick {
+		pick := command{"Back to the connections", "ctrl+o", func(m *Model) tea.Cmd { return func() tea.Msg { return pickerMsg{} } }}
+		// Before Help and Quit.
+		cmds = append(cmds[:len(cmds)-2:len(cmds)-2], append([]command{pick}, cmds[len(cmds)-2:]...)...)
+	}
+	return cmds
+}
+
+func (m *Model) baseCommands() []command {
+	if m.cv.on {
+		return []command{
+			{"Jump to a table by name", "/", func(m *Model) tea.Cmd { *m = m.runModel("/"); return nil }},
+			{"Centre on the focused table", "0", func(m *Model) tea.Cmd { m.centreOnFocus(); return nil }},
+			{"Show the delete impact", "x", func(m *Model) tea.Cmd { *m = m.runModel("x"); return nil }},
+			{"Show the table detail", "c", func(m *Model) tea.Cmd { *m = m.runModel("c"); return nil }},
+			{"Focus the next pane", "tab", func(m *Model) tea.Cmd { m.cyclePane(); return nil }},
+			{"Focus the table list", "t", func(m *Model) tea.Cmd { m.focusList(); return nil }},
+			{"Back to the table view", "v", func(m *Model) tea.Cmd { m.toggleCanvas(); return nil }},
+			{"Help", "?", func(m *Model) tea.Cmd { m.openHelp(); return nil }},
+			{"Quit", "q", func(m *Model) tea.Cmd { return tea.Quit }},
+		}
+	}
 	return []command{
 		{"Focus the table list", "t", func(m *Model) tea.Cmd { m.focusList(); return nil }},
-		{"Focus the diagram pane", "d", func(m *Model) tea.Cmd { m.focus = paneDetail; return nil }},
+		{"Focus the diagram pane", "d", func(m *Model) tea.Cmd { m.focusDiagram(); return nil }},
 		{"Swap detail mode and diagram", "c", func(m *Model) tea.Cmd { *m = m.runModel("c"); return nil }},
 		{"Show the delete impact", "x", func(m *Model) tea.Cmd { m.openImpact(); return nil }},
 		{"Filter the table list", "/", func(m *Model) tea.Cmd { *m = m.runModel("/"); return nil }},
 		{"Show or hide the table list", "[", func(m *Model) tea.Cmd { *m = m.runModel("["); return nil }},
-		{"Switch table view and canvas", "tab", func(m *Model) tea.Cmd { m.toggleCanvas(); return nil }},
-		{"Help", "?", func(m *Model) tea.Cmd { m.overlay = overlayHelp; return nil }},
+		{"Focus the other pane", "tab", func(m *Model) tea.Cmd { *m = m.runModel("tab"); return nil }},
+		{"Switch table view and canvas", "v", func(m *Model) tea.Cmd { m.toggleCanvas(); return nil }},
+		{"Help", "?", func(m *Model) tea.Cmd { m.openHelp(); return nil }},
 		{"Quit", "q", func(m *Model) tea.Cmd { return tea.Quit }},
 	}
 }
@@ -323,9 +428,9 @@ func (m Model) runModel(k string) Model {
 }
 
 func (m Model) menuKey(k string) (tea.Model, tea.Cmd) {
-	cmds := commands()
+	cmds := m.commands()
 	switch k {
-	case "esc", "space", "q":
+	case "esc", "backspace", "space", "q":
 		m.overlay = overlayNone
 	case "j", "down":
 		m.menu = min(m.menu+1, len(cmds)-1)
